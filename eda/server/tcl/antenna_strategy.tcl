@@ -44,6 +44,34 @@ proc eda_native_antenna_repair {prefix} {
             incr attempt
         }
         verifyProcessAntenna -report ${prefix}_final.rpt
+        if {[llength [eda_antenna_nets ${prefix}_final.rpt]] > 0} {
+            # NanoRoute's automatic diode insertion can leave a macro input
+            # unprotected. Attach a native diode only to pins still named in
+            # the independent report, then legalize and route its real wire.
+            set fd [open ${prefix}_final.rpt r];set text [read $fd];close $fd
+            set pins {}
+            foreach line [split $text "\n"] {
+                if {[regexp {^\s+(\S+)\s+\([^)]+\)\s+(\S+)\s*$} $line -> inst pin]} {
+                    lappend pins [list $inst $pin]
+                }
+            }
+            set pins [lsort -unique $pins]
+            if {[llength $pins] == 0 || [llength $pins] > 32} {
+                error "Unrecognized/excessive residual antenna pins: ${prefix}_final.rpt"
+            }
+            global antenna_cell
+            if {[llength $antenna_cell] != 1} {error "Expected one native antenna diode master"}
+            foreach pin $pins {
+                puts "EDA_NATIVE_ANTENNA_PIN_DIODE pin=$pin master=$antenna_cell"
+                attachDiode -diodeCell [lindex $antenna_cell 0] -pin $pin -prefix EDA_ANT_FIX
+            }
+            refinePlace -preserveRouting true
+            ecoRoute
+            verifyProcessAntenna -report ${prefix}_pin_diodes.rpt
+            if {[llength [eda_antenna_nets ${prefix}_pin_diodes.rpt]] > 0} {
+                error "Native pin diode fallback did not repair antenna: ${prefix}_pin_diodes.rpt"
+            }
+        }
     } result options]
     deselectAll
     eda_apply_antenna_strategy
