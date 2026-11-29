@@ -202,3 +202,5 @@ bash deploy/server/bin/eda.sh clean --work "$PWD/work"
 | ff0-min | FF0，MINIMUM |
 
 FF0的SDF从同一step34数据库的`func_ff0_io`视图只读导出到新后仿输入目录，不覆盖原始物理输出。输入清单记录所选视图和SDF SHA；未知视图或缺失四角配置会失败。各轮均保留原生时序检查、notifier及初始/工作/最终复位的事件记录，不以功能PASS代替动态时序检查。
+
+完整四角链路可运行`python eda/pipeline.py run --all-corners --strict-reset-timing --output <仓库外新目录>`。它按TT、SS125、FF-40、FF0串行后仿，任何初始/工作/最终复位时序事件均停止流程；通过后再进入版图完成与课程检查。`sram_timing.tcl`同时保留逐角SRAM输入/输出半周期报告。正式编排逻辑的主机回归为`python test/eda/test_corner_pipeline.py`。
