@@ -28,7 +28,7 @@ def main():
     ap.add_argument('--run-root',type=Path,required=True);ap.add_argument('--firmware',type=Path,required=True)
     ap.add_argument('--scenario-manifest',type=Path,required=True)
     ap.add_argument('--simulator',choices=['vcs','xcelium'],default='vcs')
-    ap.add_argument('--sdf-mode',choices=['tt','pvt-min','pvt-max'],default='tt')
+    ap.add_argument('--sdf-mode',choices=['tt','pvt-min','pvt-max','ff0-min'],default='tt')
     args=ap.parse_args();work=args.eda_work.resolve();root=args.run_root.resolve()
     if root.exists():raise ValueError('Choose a NEW post-simulation run directory')
     if not (work/'evidence/step_34.json').is_file():raise ValueError('Missing completed EDA input')
@@ -103,20 +103,23 @@ def main():
     out=work/'pnr/my_soc_top/outputs/manual_final'
     config=json.loads((work/'config/design.json').read_text())
     if config['system_period_ns']!=20:raise ValueError('Bench requires20ns matching physical timing')
+    sdf_views={'tt':'func_tt_io','pvt-max':'func_ss_io','pvt-min':'func_ffm40_io','ff0-min':'func_ff0_io'}
+    driver=root/'export.tcl'
+    extra='set export_sdf_view func_ff0_io\n' if args.sdf_mode=='ff0-min' else ''
+    driver.write_text('set eda_work {'+str(work)+'}\nset sim_inputs {'+str(inputs)+'}\n'+extra+'source {'+str(Path(__file__).resolve().with_name('export_view.tcl'))+'}\n')
+    execute(['innovus','-batch','-files',str(driver),'-log',str(root/'view_export')],root,'view_export.log')
+    if not (inputs/'netlist.v').is_file():raise ValueError('Missing same-database simulation view')
     paths={'netlist':out/'my_soc_top_hier_postpnr.v','sdf_gz':out/('my_soc_top_tt_io.sdf.gz' if args.sdf_mode=='tt' else 'my_soc_top_pvt.sdf.gz'),
            'firmware':args.firmware.resolve(),'scenario_manifest':manifest_path,
            'testbench':Path(__file__).resolve().with_name('tb_postsim.sv'),
            'standard_cells':Path('/lec/pdk/tsmc180/tcb018gbwp7t_290a/TSMCHOME/digital/Front_End/verilog/tcb018gbwp7t_270a/tcb018gbwp7t.v'),
            'io_cells':Path('/lec/pdk/tsmc180/tpd018nv_280a/TSMCHOME/digital/Front_End/verilog/tpd018nv_260a/tpd018nv.v'),
            'sram':work/'src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v'}
+    if args.sdf_mode=='ff0-min':paths['sdf_gz']=inputs/'my_soc_top_ff0_io.sdf.gz'
     record={k:{'source':str(p),'sha256':sha(p)} for k,p in paths.items()}
     for p in reset_firmware+[raw['path'] for raw in raw_cases]+[soc['path'] for soc in soc_cases]:
         record[p.stem]={'source':str(p.resolve()),'sha256':sha(p)}
-    (root/'input_manifest.json').write_text(json.dumps({'eda_work':str(work),'simulator':args.simulator,'sdf_mode':args.sdf_mode,'files':record},indent=2)+'\n')
-    driver=root/'export.tcl'
-    driver.write_text('set eda_work {'+str(work)+'}\nset sim_inputs {'+str(inputs)+'}\nsource {'+str(Path(__file__).resolve().with_name('export_view.tcl'))+'}\n')
-    execute(['innovus','-batch','-files',str(driver),'-log',str(root/'view_export')],root,'view_export.log')
-    if not (inputs/'netlist.v').is_file():raise ValueError('Missing same-database simulation view')
+    (root/'input_manifest.json').write_text(json.dumps({'eda_work':str(work),'simulator':args.simulator,'sdf_mode':args.sdf_mode,'selected_sdf_view':sdf_views[args.sdf_mode],'files':record},indent=2)+'\n')
     with gzip.open(paths['sdf_gz'],'rb') as source,(inputs/'timing.sdf').open('wb') as dest:shutil.copyfileobj(source,dest)
     shutil.copyfile(paths['firmware'],inputs/'firmware.hex');shutil.copyfile(paths['testbench'],inputs/'tb_postsim.sv')
     # Private native-model copy: bind the SDF's missing negedge period check.
@@ -128,7 +131,7 @@ def main():
     macro=inputs/'sram_period_adapter.v';macro.write_text(text)
     record['simulation_netlist']={'source':str(inputs/'netlist.v'),'sha256':sha(inputs/'netlist.v')}
     record['sram_simulation_adapter']={'source':str(macro),'sha256':sha(macro),'change':'Add negedge period declaration; native notifier, SDF limits; licensed copy retained server-only'}
-    (root/'input_manifest.json').write_text(json.dumps({'eda_work':str(work),'simulator':args.simulator,'sdf_mode':args.sdf_mode,'files':record},indent=2)+'\n')
+    (root/'input_manifest.json').write_text(json.dumps({'eda_work':str(work),'simulator':args.simulator,'sdf_mode':args.sdf_mode,'selected_sdf_view':sdf_views[args.sdf_mode],'files':record},indent=2)+'\n')
     build=root/'build';build.mkdir()
     # VCS precompiles literal $sdf_annotate inputs during elaboration.
     shutil.copyfile(inputs/'timing.sdf',build/'timing.sdf')
@@ -145,7 +148,7 @@ def main():
                  str(inputs/'tb_postsim.sv'),str(inputs/'netlist.v')]
         for key in ['standard_cells','io_cells']:command+=['-v',str(paths[key])]
         command+=['-v',str(macro)]
-    if args.sdf_mode=='pvt-min':
+    if args.sdf_mode in ('pvt-min','ff0-min'):
         command+=(['+define+SDF_MINIMUM'] if args.simulator=='vcs' else ['-define','SDF_MINIMUM'])
     execute(command,build,'compile.log')
     results={}

@@ -186,3 +186,19 @@ bash deploy/server/bin/eda.sh clean --work "$PWD/work"
 ## 继续执行SDF回标后仿
 
 物理实现完成后，按[后仿真操作指南](docs/后仿真操作指南.md)运行 `python eda/postsim.py run`、`status`、`fetch`。该流程新建独立上传，原版图work保持不变。
+
+
+## 四角验证
+
+`matched_TT_SS_FF0_FFm40_SI_off_native_low_RC`使用TT 1.80V/25°C、SS 1.62V/125°C、FF 1.98V/0°C和FF 1.98V/-40°C，标准单元、IO及SRAM库按角匹配。RC采用同一供应的typical表并设置对应温度，不宣称独立最小/最大RC角。
+
+完成同源四角布局布线后，分别使用`eda/postsim.py run --eda-upload <physical> --sdf-mode <mode>`：
+
+| mode | 实际库角与SDF选择 |
+| --- | --- |
+| tt | TT，MAXIMUM |
+| pvt-max | SS125，MAXIMUM |
+| pvt-min | FF-40，MINIMUM |
+| ff0-min | FF0，MINIMUM |
+
+FF0的SDF从同一step34数据库的`func_ff0_io`视图只读导出到新后仿输入目录，不覆盖原始物理输出。输入清单记录所选视图和SDF SHA；未知视图或缺失四角配置会失败。各轮均保留原生时序检查、notifier及初始/工作/最终复位的事件记录，不以功能PASS代替动态时序检查。
