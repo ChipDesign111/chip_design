@@ -252,11 +252,11 @@ def mapped_netlist_check(work):
     combo=json.loads(combo_policy.read_text()) if combo_policy.is_file() else {'mapping':'native_unrestricted'}
     excluded=set(combo.get('excluded_native_masters',{}))
     remaining_combo=[path for path,master in leaves.items() if master in excluded]
-    if config.get('combinational_cell_mapping')=='tt_nonnegative_tables' and remaining_combo:
+    if config.get('combinational_cell_mapping') in ['tt_nonnegative_tables','pvt_nonnegative_tables'] and remaining_combo:
         save(work/'evidence/combinational_mapping_mismatch.json',{
-            'requested_mapping':'tt_nonnegative_tables','remaining_instances':len(remaining_combo),
+            'requested_mapping':config['combinational_cell_mapping'],'remaining_instances':len(remaining_combo),
             'examples':remaining_combo[:20]})
-        raise ValueError('Selected native TT combinational mapping not applied: %d instances remain'%len(remaining_combo))
+        raise ValueError('Selected native combinational mapping not applied: %d instances remain'%len(remaining_combo))
     if config.get('functional_enable_mapping')=='mux_dff' and controlled_ffs:
         # Verify the selected implementation really happened. This is not a
         # new timing margin or a restriction on the native zero-slack profile.

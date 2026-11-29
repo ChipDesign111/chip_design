@@ -87,7 +87,7 @@ def read_config(path):
     if c['functional_enable_mapping'] not in ['library_enable','mux_dff']:
         raise ValueError('Unknown functional register-enable implementation')
     c.setdefault('combinational_cell_mapping','native_unrestricted')
-    if c['combinational_cell_mapping'] not in ['native_unrestricted','tt_nonnegative_tables']:
+    if c['combinational_cell_mapping'] not in ['native_unrestricted','tt_nonnegative_tables','pvt_nonnegative_tables']:
         raise ValueError('Unknown native combinational cell mapping')
     c.setdefault('implementation_effort','medium')
     if c['implementation_effort'] not in ['medium','high']:

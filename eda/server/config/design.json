@@ -22,7 +22,7 @@
   "cpu_clock_gate": "repository_passthrough",
   "insert_automatic_clock_gating": true,
   "functional_enable_mapping": "library_enable",
-  "combinational_cell_mapping": "tt_nonnegative_tables",
+  "combinational_cell_mapping": "pvt_nonnegative_tables",
   "implementation_effort": "medium",
   "setup_optimization_goal_ns": 0.1,
   "analysis_profile": "matched_TT_SS_FF0_FFm40_SI_off_native_low_RC",

@@ -7,7 +7,7 @@ set eda_controlled_ff_families {EDF* SDF* SEDF* GSDF* DFK* DFX*}
 
 proc eda_combination_names {} {
     if {![info exists ::eda_comb_mapping] || $::eda_comb_mapping eq "native_unrestricted"} {return {}}
-    if {$::eda_comb_mapping ne "tt_nonnegative_tables"} {error "Unknown combinational library mapping"}
+    if {$::eda_comb_mapping ni {tt_nonnegative_tables pvt_nonnegative_tables}} {error "Unknown combinational library mapping"}
     source [file join $::PROJECT_ROOT flow config combinational_mapping.tcl]
     if {[llength $::eda_tt_negative_table_masters] == 0} {error "Native TT table mapping list is empty"}
     return $::eda_tt_negative_table_masters

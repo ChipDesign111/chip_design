@@ -105,6 +105,8 @@ def main():
                 raise RuntimeError('SDF functional/binding/dynamic timing acceptance failed: '+mode)
             if a.strict_reset_timing and audit.get('all_phase_dynamic_timing_clean') is not True:
                 raise RuntimeError('Initial/active/final reset timing violation: '+mode)
+            if a.all_corners and audit.get('negative_path_delay_support_complete') is not True:
+                raise RuntimeError('Incomplete negative path delay support: '+mode)
         stage('layout_signoff')
         command('eda/signoff.py','run','--host',a.host,'--eda-upload',physical,'--output',a.output/'layout_signoff')
         journal['status']='completed'

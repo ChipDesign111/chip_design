@@ -7,7 +7,7 @@ spec=importlib.util.spec_from_file_location('corner_pipeline',ROOT/'eda/pipeline
 pipeline=importlib.util.module_from_spec(spec);spec.loader.exec_module(pipeline)
 
 class Corners(unittest.TestCase):
-    def exercise(self,all_corners=True,initial_clean=True,strict=True):
+    def exercise(self,all_corners=True,initial_clean=True,strict=True,negative_clean=True):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);dist=root/'eda/dist';dist.mkdir(parents=True)
             cfg=root/'eda/server/config';cfg.mkdir(parents=True)
@@ -24,13 +24,15 @@ class Corners(unittest.TestCase):
                     elif args[0]=='status':return json.dumps({'complete':True})
                     elif args[0]=='fetch':
                         out=Path(args[args.index('--output')+1]);out.mkdir()
-                        (out/'audit.json').write_text(json.dumps({'normal_postsim_pass':True,'all_phase_dynamic_timing_clean':initial_clean}))
+                        (out/'audit.json').write_text(json.dumps({'normal_postsim_pass':True,'all_phase_dynamic_timing_clean':initial_clean,'negative_path_delay_support_complete':negative_clean}))
             argv=['pipeline.py','run','--start-at','implementation','--output',str(root/'result')]
             if all_corners:argv.append('--all-corners')
             if strict:argv.append('--strict-reset-timing')
             with patch.object(pipeline,'ROOT',root),patch.object(pipeline,'command',side_effect=command),patch.object(sys,'argv',argv):
                 if strict and not initial_clean:
                     with self.assertRaisesRegex(RuntimeError,'Initial/active/final'):pipeline.main()
+                elif all_corners and not negative_clean:
+                    with self.assertRaisesRegex(RuntimeError,'negative path'):pipeline.main()
                 else:pipeline.main()
             journal=json.loads((root/'result/pipeline.json').read_text())
             return modes,calls,journal
@@ -44,6 +46,12 @@ class Corners(unittest.TestCase):
 
     def test_initial_reset_failure_stops_before_other_corners_and_signoff(self):
         modes,calls,journal=self.exercise(initial_clean=False)
+        self.assertEqual(modes,['tt'])
+        self.assertFalse(any(c[0]=='eda/signoff.py' for c in calls))
+        self.assertEqual(journal['status'],'failed_or_review_required')
+
+    def test_negative_delay_clamp_stops_before_signoff(self):
+        modes,calls,journal=self.exercise(negative_clean=False)
         self.assertEqual(modes,['tt'])
         self.assertFalse(any(c[0]=='eda/signoff.py' for c in calls))
         self.assertEqual(journal['status'],'failed_or_review_required')
