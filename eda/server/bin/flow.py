@@ -112,6 +112,10 @@ def read_config(path):
     if (not isinstance(hold_target,(int,float)) or not math.isfinite(hold_target) or
         not 0<=hold_target<c['system_period_ns']):
         raise ValueError('Hold acceptance WNS must be finite, nonnegative and below the clock period')
+    c.setdefault('hold_optimization_goal_ns',hold_target)
+    hold_goal=c['hold_optimization_goal_ns']
+    if not isinstance(hold_goal,(int,float)) or not math.isfinite(hold_goal) or not hold_target<=hold_goal<c['system_period_ns']:
+        raise ValueError('Hold optimization goal must be finite, at least the acceptance target and below the period')
     if not isinstance(c['max_repair_iterations'], int) or not 1 <= c['max_repair_iterations'] <= 10:
         raise ValueError('Invalid repair iteration count/target')
     if len(c['macro_xy_um']) != 2 or any(not isinstance(x, (int, float)) or not math.isfinite(x) or x < 200 for x in c['macro_xy_um']):
@@ -180,7 +184,7 @@ def prepare(args):
         shutil.copytree(str(work / 'flow' / name), str(work / name))
     (work / 'config/design.json').write_text(json.dumps(config, indent=2) + '\n', encoding='utf-8')
     shutil.copyfile(str(SERVER / 'config/io_plan.json'), str(work / 'config/io_plan.json'))
-    (work / 'flow/config/repair.tcl').write_text('set eda_repair_iterations %d\nset eda_setup_target %g\nset eda_hold_target %g\n' % (config['max_repair_iterations'],config['setup_target_ns'],config['hold_target_ns']),encoding='utf-8')
+    (work / 'flow/config/repair.tcl').write_text('set eda_repair_iterations %d\nset eda_setup_target %g\nset eda_hold_target %g\nset eda_hold_optimization_goal %g\n' % (config['max_repair_iterations'],config['setup_target_ns'],config['hold_target_ns'],config['hold_optimization_goal_ns']),encoding='utf-8')
     user = work / 'config/user_define.tcl'
     text = user.read_text(encoding='utf-8')
     for key, value in [('PROJECT_ROOT', tcl(work)), ('PDK_ROOT', tcl(pdk)), ('rm_clock_period', config['system_period_ns']), ('eda_opt_max_density', config['optimizer_max_density']), ('syn_cpus', config['cpus']), ('pnr_cpus', config['cpus'])]:
@@ -232,6 +236,7 @@ def prepare(args):
         'setup_optimization_goal_ns':config['setup_optimization_goal_ns'],
         'setup_acceptance_wns_ns':config['setup_target_ns'],
         'hold_acceptance_wns_ns':config['hold_target_ns'],
+        'hold_optimization_goal_ns':config['hold_optimization_goal_ns'],
         'implementation_effort':config['implementation_effort'],
         'antenna_fanout_reserve':config['antenna_fanout_reserve'],
         'antenna_repair_strategy':config['antenna_repair_strategy'],

@@ -206,3 +206,5 @@ FF0的SDF从同一step34数据库的`func_ff0_io`视图只读导出到新后仿�
 完整四角链路可运行`python eda/pipeline.py run --all-corners --strict-reset-timing --output <仓库外新目录>`。它按TT、SS125、FF-40、FF0串行后仿，任何初始/工作/最终复位时序事件均停止流程；通过后再进入版图完成与课程检查。`sram_timing.tcl`同时保留逐角SRAM输入/输出半周期报告。正式编排逻辑的主机回归为`python test/eda/test_corner_pipeline.py`。
 
 四角完整路径使用 `pvt_nonnegative_tables`，从原生 TT/SS125/FF0/FF−40 Liberty 的组合延时表生成禁用单元并集，Genus、Innovus 和 CTS 统一应用；库、SDF 和时序约束不改写。该筛选不能保证外推延时非负，仍以实际回标为准；`--all-corners` 会因负 IOPATH 截零或负路径调整失败停止。历史 `tt_nonnegative_tables` 保留供旧输入复现。
+
+`hold_optimization_goal_ns` 仅指定修复优化目标，默认等于 `hold_target_ns`，不得小于验收门槛。当前优化目标 Setup/Hold 为 0.20/0.07 ns，验收门槛仍为 0.10/0.05 ns；原生时序约束保持不变。
