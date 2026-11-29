@@ -26,6 +26,7 @@ proc eda_antenna_nets {report} {
 
 proc eda_native_antenna_repair {prefix} {
     file mkdir [file dirname $prefix]
+    set selected_mode [getNanoRouteMode -routeSelectedNetOnly]
     set code [catch {
         set attempt 0
         # First prefer native layer jumping. Only remaining independently
@@ -69,11 +70,46 @@ proc eda_native_antenna_repair {prefix} {
             ecoRoute
             verifyProcessAntenna -report ${prefix}_pin_diodes.rpt
             if {[llength [eda_antenna_nets ${prefix}_pin_diodes.rpt]] > 0} {
-                error "Native pin diode fallback did not repair antenna: ${prefix}_pin_diodes.rpt"
+                # Connecting a diode alone can preserve the original long
+                # metal segment. Rebuild only the remaining reported nets,
+                # preferring the layer above each actual violating layer.
+                set fd [open ${prefix}_pin_diodes.rpt r];set text [read $fd];close $fd
+                set layers [dict create];set net {}
+                foreach line [split $text "\n"] {
+                    if {[regexp {^(\S+) \([0-9]+\)$} [string trimright $line] -> name]} {set net $name}
+                    if {[regexp {^\[[0-9]+\]\s+METAL([0-9]+):} $line -> layer]} {
+                        if {$net eq {}} {error "Antenna layer without named net"}
+                        set bottom [expr {$layer+1}]
+                        if {![dict exists $layers $net] || $bottom > [dict get $layers $net]} {dict set layers $net $bottom}
+                    }
+                }
+                set residual [eda_antenna_nets ${prefix}_pin_diodes.rpt]
+                if {[lsort [dict keys $layers]] ne [lsort $residual]} {error "Unrecognized residual antenna layer report"}
+                foreach net $residual {
+                    set bottom [dict get $layers $net]
+                    if {$bottom > 6} {error "No higher routing layer for antenna net $net"}
+                    puts "EDA_NATIVE_ANTENNA_REBUILD net=$net bottom=$bottom top=6"
+                    setAttribute -net $net -bottom_preferred_routing_layer $bottom -top_preferred_routing_layer 6 -preferred_routing_layer_effort high
+                    deselectAll
+                    editSelect -net $net
+                    editDelete -selected -type Regular
+                }
+                deselectAll
+                foreach net $residual {selectNet $net}
+                setNanoRouteMode -routeSelectedNetOnly true
+                routeDesign
+                setNanoRouteMode -routeSelectedNetOnly $selected_mode
+                deselectAll
+                ecoRoute
+                verifyProcessAntenna -report ${prefix}_rebuilt.rpt
+                if {[llength [eda_antenna_nets ${prefix}_rebuilt.rpt]] > 0} {
+                    error "Native layer rebuilding did not repair antenna: ${prefix}_rebuilt.rpt"
+                }
             }
         }
     } result options]
     deselectAll
+    setNanoRouteMode -routeSelectedNetOnly $selected_mode
     eda_apply_antenna_strategy
     return -options $options $result
 }
