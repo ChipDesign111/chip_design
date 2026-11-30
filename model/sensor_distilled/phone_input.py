@@ -12,6 +12,7 @@ import queue
 import shutil
 import subprocess
 import threading
+import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,16 +24,19 @@ class SixAxisSampler:
     """Align two timestamped streams to 50 Hz; no missing axes or extrapolation.
 
 Interpolation waits until both real streams bracket a timestamp. A source gap
-over 60 ms discards the old window. Sensor timestamps, not USB arrival times,
-define the time grid. Less than 44.4 Hz sustained source input is rejected.
+    over 60 ms discards the old window. Sensor timestamps, not callback order,
+    define the time grid. Bounded delivery skew is buffered, not called a sensor
+    failure. A genuinely slow/interrupted stream resets warmup and can recover.
 """
     def __init__(self):
         self.reset()
 
-    def reset(self):
+    def reset(self, epoch_ns=None, reason=None):
         self.buffers = {1:deque(),4:deque()}
         self.times = {1:deque(maxlen=32),4:deque(maxlen=32)}
         self.next_ns = None
+        self.epoch_ns = epoch_ns
+        self.last_reason = reason
 
     def push(self, event):
         kind, timestamp = event['type'], event['time_ns']
@@ -41,28 +45,36 @@ define the time grid. Less than 44.4 Hz sustained source input is rejected.
             raise ValueError('Invalid physical sensor type or timestamp')
         if len(values)!=3 or not all(isinstance(v,(int,float)) and math.isfinite(v) for v in values):
             raise ValueError('Expected three finite physical sensor values')
+        # After a real gap, the other sensor may still deliver pre-gap callbacks.
+        if self.epoch_ns is not None and timestamp<self.epoch_ns:
+            return False,[]
         history = self.times[kind]
         gap = False
         if history:
             delta = timestamp-history[-1]
             if delta<=0:
-                self.reset()
-                raise ValueError('Non-monotonic physical sensor timestamp')
+                cutoff=max(timestamp,*(h[-1] for h in self.times.values() if h))
+                self.reset(cutoff,'传感器时间戳重复或倒退，重新预热')
+                return True,[]
             if delta>60_000_000:
-                self.reset()
+                self.reset(timestamp,f'传感器{kind}真实采样间隔{delta/1e6:.1f}ms，重新预热')
                 gap = True
         self.times[kind].append(timestamp)
         history = self.times[kind]
         if len(history)>=16 and (history[-1]-history[0])/(len(history)-1)>22_500_000:
-            self.reset()
-            raise ValueError('Physical sensor source rate is below the supported rate')
+            self.reset(timestamp,'物理采样率不足，等待恢复后重新预热')
+            return True,[]
         # Android acceleration is m/s^2, gyro already rad/s.
         scale = 1/9.80665 if kind==1 else 1.0
         self.buffers[kind].append((timestamp,[float(v)*scale for v in values]))
-        other = self.buffers[4 if kind==1 else 1]
-        if (len(self.buffers[kind])>16 and not other) or (other and timestamp-other[-1][0]>60_000_000):
-            self.reset()
-            raise ValueError('One of the two physical sensors stopped')
+        # Android can deliver one sensor's batch before the other batch, even
+        # though both timestamp sequences are continuous. Never infer a gap by
+        # comparing the two most recently DELIVERED timestamps. Bound storage.
+        if len(self.buffers[kind])>128:
+            self.reset(timestamp,'等待另一路传感器超时，清空缓冲并等待恢复')
+            self.times[kind].append(timestamp)
+            self.buffers[kind].append((timestamp,[float(v)*scale for v in values]))
+            return True,[]
         a,g = self.buffers[1],self.buffers[4]
         if not a or not g:
             return gap,[]
@@ -72,22 +84,25 @@ define the time grid. Less than 44.4 Hz sustained source input is rejected.
         output = []
         while a[-1][0]>=self.next_ns and g[-1][0]>=self.next_ns:
             axes = []
+            available_ns=self.next_ns
             for buf in (a,g):
                 while len(buf)>1 and buf[1][0]<=self.next_ns:
                     buf.popleft()
                 t0,v0 = buf[0]
                 if t0>self.next_ns:
-                    self.reset()
-                    raise ValueError('Missing physical samples at the common time grid')
+                    self.reset(max(a[-1][0],g[-1][0]),'缺少同一时刻的六轴测量，重新预热')
+                    return True,[]
                 if t0==self.next_ns:
                     axes.extend(v0)
                 else:
                     if len(buf)<2:
                         return gap,output
                     t1,v1 = buf[1]
+                    available_ns=max(available_ns,t1)
                     fraction = (self.next_ns-t0)/(t1-t0)
                     axes.extend(x+(y-x)*fraction for x,y in zip(v0,v1))
-            output.append(dict(kind='sample',time_s=self.next_ns/1e9,axes=axes))
+            output.append(dict(kind='sample',time_s=self.next_ns/1e9,axes=axes,
+                               alignment_ms=(available_ns-self.next_ns)/1e6))
             self.next_ns += PERIOD_NS
         return gap,output
 
@@ -106,6 +121,20 @@ class PhoneReader:
         self.thread = None
         self.raw_counts = {1:0,4:0}
         self.raw_times = {1:[],4:[]}
+        self.reset_count = 0
+        self.diagnostics_path = ROOT/'tools/local/android/phone_diagnostics.jsonl'
+
+    def log(self,event,**fields):
+        """Bounded host diagnostics: timing/errors only, no axes or phone ID."""
+        try:
+            self.diagnostics_path.parent.mkdir(parents=True,exist_ok=True)
+            if self.diagnostics_path.exists() and self.diagnostics_path.stat().st_size>262144:
+                return
+            with self.diagnostics_path.open('a',encoding='utf-8') as handle:
+                handle.write(json.dumps(dict(host_monotonic=time.monotonic(),event=event,
+                                             **fields),ensure_ascii=False)+'\n')
+        except OSError:
+            pass
 
     def command(self,*args,timeout=10):
         prefix = [self.adb]+(['-s',self.device] if self.device else [])
@@ -163,18 +192,24 @@ class PhoneReader:
                     self.emit(dict(kind='status',source='phone',ready=True,
                         message='USB 已接通：后台读取真实加速度和角速度，统一到50 Hz；正在积累128组。'))
                 elif event.get('kind')=='sensor':
+                    received=time.perf_counter()
                     typ = event['type']
                     gap,rows = sampler.push(event)
                     self.raw_counts[typ] += 1
                     self.raw_times[typ].append(event['time_ns'])
                     self.raw_times[typ] = self.raw_times[typ][-256:]
                     if gap:
-                        self.emit(dict(kind='reset',message='手机传感器时间戳断流，重新积累128组。'))
+                        self.reset_count+=1
+                        self.log('sampling_reset',reason=sampler.last_reason,source_type=typ,
+                                 source_time_ns=event['time_ns'],reset_count=self.reset_count)
+                        self.emit(dict(kind='reset',message=sampler.last_reason or '采样断流，重新积累128组。'))
                     for row in rows:
+                        row['host_received_at']=received
                         self.emit(row)
             if not self.stop_event.is_set():
                 raise RuntimeError('USB 采集进程已停止。'+' '.join(diagnostics))
         except Exception as exc:
+            self.log('reader_error',reason=str(exc))
             if not self.stop_event.is_set():
                 try:
                     self.emit(dict(kind='error',message=str(exc)))
@@ -182,6 +217,7 @@ class PhoneReader:
                     pass
         finally:
             self._cleanup()
+            self.log('reader_stopped',reset_count=self.reset_count)
 
     def _cleanup(self):
         if self.device and self.pid:

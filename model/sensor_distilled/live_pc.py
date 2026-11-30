@@ -57,7 +57,9 @@ class LiveEngine:
         if gap:
             self.reset()
         self.last_time = timestamp
+        compute_start = time.perf_counter()
         feature = self.stream.push(raw)
+        feature_done = time.perf_counter()
         self.total += 1
         result = dict(samples=self.stream.samples, total=self.total, gap=gap, prediction=None)
         if feature is not None:
@@ -66,7 +68,9 @@ class LiveEngine:
             self.prediction = dict(label=int(np.argmax(scores))+1, scores=scores.tolist(),
                                    features=feature.tolist(), hidden=hidden.tolist(),
                                    sample=self.stream.samples,
-                                   host_compute_ms=(time.perf_counter()-start)*1000)
+                                   feature_compute_ms=(feature_done-compute_start)*1000,
+                                   network_compute_ms=(time.perf_counter()-start)*1000,
+                                   host_compute_ms=(time.perf_counter()-compute_start)*1000)
             result['prediction'] = self.prediction
         return result
 
@@ -148,6 +152,8 @@ class Window:
         ttk.Label(frame, textvariable=self.prediction, font=('Microsoft YaHei UI', 30, 'bold')).pack(pady=(16, 6))
         self.stats = tk.StringVar(value='采样 0 组 · 首窗需要128组（2.56秒），之后每16组（0.32秒）更新')
         ttk.Label(frame, textvariable=self.stats).pack()
+        self.latency = tk.StringVar(value='窗口2.56秒 · 每0.32秒更新 · 等待计算延迟测量')
+        ttk.Label(frame,textvariable=self.latency,foreground='#555555').pack(pady=(4,0))
         self.progress = ttk.Progressbar(frame, maximum=128)
         self.progress.pack(fill='x', pady=(10, 14))
         self.axes = tk.StringVar(value='加速度 [g]：— / — / —       角速度 [rad/s]：— / — / —')
@@ -173,7 +179,11 @@ class Window:
                   if self.phone else '模型训练场景是腰部佩戴。移动电脑只验证输入/计算链路；电脑姿态与佩戴位置未经校准，')+
                   '预测不能作为动作识别准确率。缺失轴不会补零；断流会清空滑窗。',
                   foreground='#666666', wraplength=960).pack(anchor='w')
-        ttk.Button(frame, text='重新预热滑窗', command=self.reset).pack(anchor='e', pady=(10, 0))
+        controls=ttk.Frame(frame)
+        controls.pack(fill='x',pady=(10,0))
+        ttk.Button(controls, text='重新预热滑窗', command=self.reset).pack(side='right')
+        if self.phone:
+            ttk.Button(controls,text='重新连接手机',command=self.reconnect).pack(side='right',padx=8)
         self.engine = LiveEngine()
         self.history = deque(maxlen=250)
         self.last_sample = None
@@ -190,6 +200,17 @@ class Window:
         self.prediction.set('等待128组新采样')
         for value in self.score_text:
             value.set('—')
+
+    def reconnect(self):
+        from phone_input import PhoneReader
+        previous=self.reader
+        previous.close()
+        self.reader=PhoneReader(previous.adb,previous.dex)
+        self.sensor_ready=False
+        self.last_sample=None
+        self.reset()
+        self.status.set('正在重新连接手机…')
+        self.reader.start()
 
     def event(self, event):
         kind = event.get('kind')
@@ -210,6 +231,7 @@ class Window:
             self.light.set(f"实时光照：{event['lux']:.1f} lux（光照不能替代加速度与角速度，不输入动作模型）")
         elif kind == 'reset':
             self.engine.reset()
+            self.last_sample=None
             self.reset_display(event['message'])
         elif kind == 'sample':
             result = self.engine.push(event['axes'], event['time_s'])
@@ -227,6 +249,12 @@ class Window:
                 for value, score in zip(self.score_text, prediction['scores']):
                     value.set(str(score))
                 self.status.set(f"整数功能仿真 · 当前窗口结束于第 {prediction['sample']} 组 · 输入50 Hz · 未做佩戴方向校准")
+                queue_ms=((time.perf_counter()-event['host_received_at'])*1000
+                          if 'host_received_at' in event else None)
+                text=f"窗口2.56秒 · 更新0.32秒 · PC计算 {prediction['host_compute_ms']:.2f}ms"
+                if queue_ms is not None:
+                    text+=f' · 收到数据至处理 {queue_ms:.1f}ms（不含USB传输）'
+                self.latency.set(text)
         elif kind == 'error':
             self.sensor_ready = False
             self.engine.reset()
@@ -237,6 +265,7 @@ class Window:
         self.prediction.set('输入无效 · 等待重新预热')
         self.progress['value'] = 0
         self.status.set(message)
+        self.latency.set('旧结果已撤销；真实数据恢复后，重新积累128组再预测')
         for value in self.score_text:
             value.set('—')
 
