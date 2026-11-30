@@ -19,19 +19,21 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from integer_features import ReferenceStream, coefficients, encode, native_network
+from calibration import StandingCalibration, PoseCapture
 
 LABELS = ('走路', '上楼', '下楼', '坐姿', '站姿', '躺姿')
 
 
 class LiveEngine:
     """Exact deployed integer rules; reset the past window on invalid input/gaps."""
-    def __init__(self):
+    def __init__(self, calibration=None):
         meta = json.loads((HERE/'six_results.json').read_text(encoding='utf-8'))['native_quant']
         with np.load(HERE/'export6/deployment.npz') as d:
             self.mult, self.bias = coefficients(d['mean'], d['std'], meta['input_scale'])
         with np.load(HERE/'export6/weights_int8.npz') as w:
             self.weights = tuple(w[k].copy() for k in ('_0_weight','_0_bias','_2_weight','_2_bias'))
         self.native_mult, self.native_shift = meta['mult'], meta['shift']
+        self.calibration = calibration
         self.total = 0
         self.reset()
 
@@ -48,6 +50,10 @@ class LiveEngine:
             raw = encode(axes)
             if raw.shape != (6,):
                 raise ValueError('Expected exactly six axes')
+            calibration_start = time.perf_counter()
+            if self.calibration is not None:
+                raw = self.calibration.apply_q8(raw)
+            calibration_ms = (time.perf_counter()-calibration_start)*1000
             if self.last_time is not None and timestamp <= self.last_time:
                 raise ValueError('Sensor timestamps must increase')
         except (ValueError, TypeError, OverflowError):
@@ -61,7 +67,8 @@ class LiveEngine:
         feature = self.stream.push(raw)
         feature_done = time.perf_counter()
         self.total += 1
-        result = dict(samples=self.stream.samples, total=self.total, gap=gap, prediction=None)
+        result = dict(samples=self.stream.samples, total=self.total, gap=gap, prediction=None,
+                      model_axes=(raw.astype(np.float64)/256).tolist())
         if feature is not None:
             start = time.perf_counter()
             hidden, scores = native_network(feature, *self.weights, self.native_mult, self.native_shift)
@@ -70,7 +77,8 @@ class LiveEngine:
                                    sample=self.stream.samples,
                                    feature_compute_ms=(feature_done-compute_start)*1000,
                                    network_compute_ms=(time.perf_counter()-start)*1000,
-                                   host_compute_ms=(time.perf_counter()-compute_start)*1000)
+                                   calibration_compute_ms=calibration_ms,
+                                   host_compute_ms=(time.perf_counter()-compute_start)*1000+calibration_ms)
             result['prediction'] = self.prediction
         return result
 
@@ -131,11 +139,16 @@ class SensorReader:
 
 
 class Window:
-    def __init__(self, root, reader=None):
+    def __init__(self, root, reader=None, calibration_path=None):
         import tkinter as tk
         from tkinter import ttk
         self.root, self.tk, self.ttk = root, tk, ttk
         self.phone = reader is not None
+        self.calibration_path = Path(calibration_path or HERE.parents[1]/'tools/local/sensor_distilled/calibration.json')
+        self.profile = None
+        self.capture = None
+        self.record_profile = None
+        self.calibration_enabled = tk.BooleanVar(value=False)
         root.title('六轴动作识别 · '+('USB手机后台采集' if self.phone else '电脑实时传感器测试'))
         root.geometry('1040x790')
         root.minsize(900, 720)
@@ -144,7 +157,7 @@ class Window:
         frame.pack(fill='both', expand=True)
         ttk.Label(frame, text='真实传感器 → 64维整数特征 → 64→32→6',
                   font=('Microsoft YaHei UI', 19, 'bold')).pack(anchor='w')
-        ttk.Label(frame, text='整数功能仿真 · 规则已与完整 SoC RTL 核对 · 本窗口不运行 RTL/计时仿真',
+        ttk.Label(frame, text='整数功能仿真 · FC沿用已核对规则；可选校准为电脑端前处理 · 本窗口不运行RTL',
                   foreground='#555555').pack(anchor='w', pady=(6, 14))
         self.status = tk.StringVar(value='正在连接 USB 手机…' if self.phone else '正在检测 Windows 运动传感器…')
         ttk.Label(frame, textvariable=self.status, wraplength=960, foreground='#a24c00').pack(anchor='w')
@@ -158,7 +171,7 @@ class Window:
         self.progress.pack(fill='x', pady=(10, 14))
         self.axes = tk.StringVar(value='加速度 [g]：— / — / —       角速度 [rad/s]：— / — / —')
         ttk.Label(frame, textvariable=self.axes, font=('Consolas', 11)).pack(anchor='w')
-        self.canvas = tk.Canvas(frame, height=175, background='#f4f6f8', highlightthickness=0)
+        self.canvas = tk.Canvas(frame, height=120, background='#f4f6f8', highlightthickness=0)
         self.canvas.pack(fill='x', pady=(8, 12))
         ttk.Label(frame, text='六类 INT22 原始分数（不是概率）').pack(anchor='w')
         scores = ttk.Frame(frame)
@@ -175,10 +188,22 @@ class Window:
         self.light = tk.StringVar(value=('手机仅后台订阅加速度计和陀螺仪；无前台页面，关闭本窗口后停止并清理临时采集器。'
                                        if self.phone else '光照传感器：检测中（仅作设备诊断，不输入动作模型）'))
         ttk.Label(frame, textvariable=self.light, wraplength=960).pack(anchor='w', pady=(8, 8))
-        ttk.Label(frame, text=('模型训练场景是腰部佩戴；手机需固定在腰部，当前佩戴方向未经校准。'
+        ttk.Label(frame, text=('模型训练场景是腰部佩戴；手机需固定在腰部。站立校准仅校正倾角与陀螺零偏，绕重力轴方向仍未知。'
                   if self.phone else '模型训练场景是腰部佩戴。移动电脑只验证输入/计算链路；电脑姿态与佩戴位置未经校准，')+
                   '预测不能作为动作识别准确率。缺失轴不会补零；断流会清空滑窗。',
                   foreground='#666666', wraplength=960).pack(anchor='w')
+        calibration_panel=ttk.LabelFrame(frame,text='本机校准与站坐验证',padding=6)
+        calibration_panel.pack(fill='x',pady=(6,0))
+        row=ttk.Frame(calibration_panel)
+        row.pack(fill='x')
+        ttk.Button(row,text='站立校准（7秒）',command=lambda:self.begin_capture('calibrate')).pack(side='left')
+        ttk.Checkbutton(row,text='启用固定校准',variable=self.calibration_enabled,
+                        command=self.toggle_calibration).pack(side='left',padx=8)
+        ttk.Button(row,text='记录站立（10秒）',command=lambda:self.begin_capture('record',5)).pack(side='left',padx=4)
+        ttk.Button(row,text='记录坐姿（10秒）',command=lambda:self.begin_capture('record',4)).pack(side='left',padx=4)
+        ttk.Button(row,text='取消采集',command=self.cancel_capture).pack(side='right')
+        self.calibration_state=tk.StringVar(value='未校准；记录按钮会将带标签的真实样本保存到本电脑忽略目录，供校准前后比较。')
+        ttk.Label(calibration_panel,textvariable=self.calibration_state,wraplength=940).pack(anchor='w',pady=(4,0))
         controls=ttk.Frame(frame)
         controls.pack(fill='x',pady=(10,0))
         ttk.Button(controls, text='重新预热滑窗', command=self.reset).pack(side='right')
@@ -188,18 +213,101 @@ class Window:
         self.history = deque(maxlen=250)
         self.last_sample = None
         self.sensor_ready = False
+        try:
+            if self.calibration_path.exists():
+                self.profile=StandingCalibration.load(self.calibration_path)
+                self.calibration_enabled.set(True)
+                self.engine.calibration=self.profile
+                self.calibration_state.set('已加载上次站立校准；设备或佩戴改变请重新校准，绕重力轴方向仍未知。')
+        except (ValueError,OSError,KeyError,TypeError) as exc:
+            self.calibration_state.set('校准文件未启用：'+str(exc))
         self.reader = reader if reader is not None else SensorReader()
         self.reader.start()
         root.protocol('WM_DELETE_WINDOW', self.close)
         root.after(50, self.poll)
 
     def reset(self):
+        self.cancel_capture()
         self.engine.reset()
         self.history.clear()
         self.progress['value'] = 0
         self.prediction.set('等待128组新采样')
         for value in self.score_text:
             value.set('—')
+
+    def cancel_capture(self):
+        if self.capture is not None:
+            self.capture=None
+            self.calibration_state.set('采集已取消，原校准参数保留。')
+
+    def toggle_calibration(self):
+        self.reset()
+        if self.calibration_enabled.get() and self.profile is None:
+            self.calibration_enabled.set(False)
+            self.calibration_state.set('请先完成站立校准。')
+            self.engine.calibration=None
+            return
+        self.engine.calibration=self.profile if self.calibration_enabled.get() else None
+        self.calibration_state.set('已启用固定校准；请重新预热。' if self.engine.calibration else '校准已关闭，正在使用原模型输入。')
+
+    def begin_capture(self,purpose,label=None):
+        if not self.sensor_ready or self.last_sample is None or time.monotonic()-self.last_sample>.3:
+            self.calibration_state.set('没有连续六轴输入，请先连接并等待采样恢复。')
+            return
+        if purpose=='record' and self.profile is None:
+            self.calibration_state.set('请先完成站立校准，再记录站姿/坐姿以比较校准前后效果。')
+            return
+        if self.capture is not None:
+            self.calibration_state.set('已有采集正在进行，请等待或先取消。')
+            return
+        self.reset()
+        self.capture=PoseCapture(purpose,label)
+        self.record_profile=self.profile
+        pose='站立' if purpose=='calibrate' or label==5 else '坐姿'
+        self.calibration_state.set(f'请保持{pose}并固定手机：先准备2秒，再静止采样。')
+        if purpose=='calibrate':self.prediction.set('站立校准中 · 请保持静止')
+
+    def finish_capture(self,capture):
+        if capture.purpose=='calibrate':
+            profile=StandingCalibration.fit(capture.samples)
+            profile.save(self.calibration_path)
+            self.profile=profile
+            self.calibration_enabled.set(True)
+            self.engine.calibration=profile
+            self.engine.reset()
+            self.history.clear()
+            self.progress['value']=0
+            self.prediction.set('校准完成 · 等待128组新采样')
+            self.calibration_state.set('站立校准已保存并固定；可记录站立/坐姿验证，仍不能保证区分两者。')
+            return
+        # Independent, fresh windows within this user-labeled recording. Do not
+        # count preparation or the preceding calibration window as validation.
+        baseline=LiveEngine()
+        calibrated=LiveEngine(self.record_profile)
+        base_scores=[];cal_scores=[]
+        for axes,timestamp in zip(capture.samples,capture.timestamps):
+            a=baseline.push(axes,timestamp)['prediction']
+            b=calibrated.push(axes,timestamp)['prediction']
+            if a is not None:
+                base_scores.append(a['scores']);cal_scores.append(b['scores'])
+        base_scores=np.asarray(base_scores,dtype=np.int32)
+        cal_scores=np.asarray(cal_scores,dtype=np.int32)
+        before=int((base_scores.argmax(1)+1==capture.label).sum())
+        after=int((cal_scores.argmax(1)+1==capture.label).sum())
+        from datetime import datetime
+        directory=self.calibration_path.parent/'calibration_samples'
+        directory.mkdir(parents=True,exist_ok=True)
+        path=directory/(datetime.now().strftime('%Y%m%d_%H%M%S_%f')+f'_label{capture.label}.npz')
+        np.savez_compressed(path,raw_q8=encode(capture.samples),timestamps=capture.timestamps,
+            label=capture.label,baseline_scores=base_scores,calibrated_scores=cal_scores,
+            profile_json=json.dumps(self.record_profile.document,ensure_ascii=False),
+            scope='User-labeled local recording; overlapping windows, not an independent test set')
+        self.calibration_state.set(f'{LABELS[capture.label-1]}片段已保存：原始{before}/{len(base_scores)}，校准后{after}/{len(cal_scores)}；仅本次重叠窗口，非独立测试准确率。')
+
+    def show_axes(self,axes,calibrated=False):
+        self.history.append(axes)
+        prefix='校准后' if calibrated else '原始'
+        self.axes.set(prefix+'加速度[g]：%+.3f / %+.3f / %+.3f    角速度[rad/s]：%+.3f / %+.3f / %+.3f' % tuple(axes))
 
     def reconnect(self):
         from phone_input import PhoneReader
@@ -234,13 +342,26 @@ class Window:
             self.last_sample=None
             self.reset_display(event['message'])
         elif kind == 'sample':
-            result = self.engine.push(event['axes'], event['time_s'])
             self.last_sample = time.monotonic()
+            capture=self.capture
+            if capture is not None:
+                done=capture.push(event['axes'],event['time_s'])
+                self.calibration_state.set(capture.progress)
+                if done:
+                    self.capture=None
+                    try:
+                        self.finish_capture(capture)
+                    except (ValueError,OSError,KeyError,TypeError) as exc:
+                        self.calibration_state.set('采集未应用：'+str(exc))
+                if capture.purpose=='calibrate':
+                    if done:self.history.clear()
+                    else:self.show_axes(event['axes'])
+                    return
+            result = self.engine.push(event['axes'], event['time_s'])
             if result['gap']:
                 self.reset_display('输入中断超过60 ms，重新积累128组采样。')
-            self.history.append(event['axes'])
-            x = event['axes']
-            self.axes.set('加速度 [g]：%+.3f / %+.3f / %+.3f       角速度 [rad/s]：%+.3f / %+.3f / %+.3f' % tuple(x))
+            self.show_axes(result['model_axes'] if self.engine.calibration else event['axes'],
+                           self.engine.calibration is not None)
             self.progress['value'] = min(128, result['samples'])
             self.stats.set(f"当前连续采样 {result['samples']} 组 · 总采样 {result['total']} 组 · 每16组更新一次")
             prediction = result['prediction']
@@ -248,7 +369,8 @@ class Window:
                 self.prediction.set(LABELS[prediction['label']-1]+'（模型输出）')
                 for value, score in zip(self.score_text, prediction['scores']):
                     value.set(str(score))
-                self.status.set(f"整数功能仿真 · 当前窗口结束于第 {prediction['sample']} 组 · 输入50 Hz · 未做佩戴方向校准")
+                mode='固定倾角/零偏校准' if self.engine.calibration else '未校准'
+                self.status.set(f"整数功能仿真 · 当前窗口结束于第 {prediction['sample']} 组 · 输入50 Hz · {mode}")
                 queue_ms=((time.perf_counter()-event['host_received_at'])*1000
                           if 'host_received_at' in event else None)
                 text=f"窗口2.56秒 · 更新0.32秒 · PC计算 {prediction['host_compute_ms']:.2f}ms"
@@ -261,6 +383,7 @@ class Window:
             self.reset_display('传感器读取错误：'+event.get('message', 'unknown'))
 
     def reset_display(self, message):
+        self.cancel_capture()
         self.history.clear()
         self.prediction.set('输入无效 · 等待重新预热')
         self.progress['value'] = 0
@@ -273,23 +396,24 @@ class Window:
         c = self.canvas
         c.delete('all')
         width = max(800, c.winfo_width())
+        height=max(100,c.winfo_height());center=(height+8)/2;amplitude=max(20,(height-48)/2)
         colors = ('#2a72bd','#269878','#d27c27')
         for group, title in ((0, '加速度 g'), (3, '角速度 rad/s')):
             left = 12+(width/2)*(group//3)
             c.create_text(left, 12, anchor='w', text=title+'    X / Y / Z', fill='#444444')
             mid, span = left+width/4-15, width/2-30
-            c.create_line(left, 94, left+span, 94, fill='#d2d7dc')
+            c.create_line(left, center, left+span, center, fill='#d2d7dc')
             if len(self.history)<2:
-                c.create_text(mid, 90, text='等待真实六轴采样', fill='#888888')
+                c.create_text(mid, center, text='等待真实六轴采样', fill='#888888')
                 continue
             values = np.asarray(self.history)
             scale = max(1.0, float(np.max(np.abs(values[:, group:group+3]))))
             for axis in range(3):
                 points = []
                 for i, sample in enumerate(values):
-                    points += [left+i*span/249, 94-float(sample[group+axis])*65/scale]
+                    points += [left+i*span/249, center-float(sample[group+axis])*amplitude/scale]
                 c.create_line(*points, fill=colors[axis], width=2)
-            c.create_text(left+span, 160, anchor='e', text=f'纵轴 ±{scale:.2f}', fill='#777777')
+            c.create_text(left+span, height-8, anchor='e', text=f'纵轴 ±{scale:.2f}', fill='#777777')
 
     def poll(self):
         for _ in range(256):
@@ -321,6 +445,7 @@ def main():
     parser.add_argument('--phone',action='store_true',help='Authorized temporary background Android USB sensor reader')
     parser.add_argument('--adb',type=Path,help='ADB executable, for --phone')
     parser.add_argument('--dex',type=Path,help='Built sensor-reader.zip, for --phone')
+    parser.add_argument('--calibration',type=Path,help='Local calibration profile (ignored tools/local default)')
     args = parser.parse_args()
     if args.phone and (args.probe or args.headless is not None):
         parser.error('--phone uses the live GUI; --probe/--headless are Windows-reader options')
@@ -341,9 +466,9 @@ def main():
     root = tk.Tk()
     if args.phone:
         from phone_input import PhoneReader
-        Window(root,PhoneReader(args.adb,args.dex))
+        Window(root,PhoneReader(args.adb,args.dex),args.calibration)
     else:
-        Window(root)
+        Window(root,calibration_path=args.calibration)
     root.mainloop()
 
 
