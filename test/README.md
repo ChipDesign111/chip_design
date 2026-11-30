@@ -2,6 +2,8 @@
 
 传感器 12 类新模型及常驻请求流验证见 [sensor_distilled](../model/sensor_distilled/README.md)。它包含独立人员测试、真实六轴连续回放、CPU/NPU 整数逐值比较和邮箱协议检查，保留原 HAR 回归。
 
+当前六轴原始输入用`model/sensor_distilled/run_onchip.py`和`int8/tb_sensor_raw.sv`验证：CPU逐样本维护滑窗并提取特征，两遍原生NPU完成网络，不补齐权重。`test_onchip_features.py`检查整数统计、输入范围、窗口边界和原生拆分布局；完整流另检查栈、20 ms预算、非法输入及处理中复位。具体证据在模型目录的`onchip_results.json`。
+
 先查 [当前 RTL 前仿汇总](../report/presim_summary.md)：列出全部测试入口、覆盖范围、源码一致性、现有结果与历史专项；下述默认命令只运行其中的主 HAR 套件。
 
 ```bash
