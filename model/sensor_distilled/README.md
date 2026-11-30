@@ -37,6 +37,14 @@ CUDA_VISIBLE_DEVICES=<one-GPU-UUID> CUBLAS_WORKSPACE_CONFIG=:4096:8 python model
 
 仍通过Debug SBA主端测试原始数据输入，没有修改RTL、扩充SRAM或新增SPI/I2C；真实FPGA/传感器接口吞吐尚未实测。旧版12类如需复现，显式使用`--artifacts model/sensor_distilled/export`；重训旧版显式指定`--classes 12`。
 
+## 本电脑实时传感器窗口
+
+运行`python model/sensor_distilled/live_pc.py`，窗口显示真实六轴测量、连续采样数、滑窗预热、六个INT22分数和预测类别。需要Python、NumPy与Tkinter；读取器自动调用Windows PowerShell 5.1的WinRT接口，无需安装WinRT Python包。`--probe`只检查可用设备，`--headless 5`读取5秒真实传感器消息。
+
+该窗口使用与完整SoC回放逐值核对过的**整数功能参考模型**，不运行CPU指令、RTL或SDF，不报告硬件实时吞吐。输入是包含重力的加速度g与角速度rad/s；读取器将Windows陀螺仪的deg/s换算为rad/s。要求两个运动传感器都存在并支持50Hz；缺失轴不补零，断流清空滑窗并撤销旧预测。此电脑实际探测到光照传感器，但加速度计和陀螺仪均为null：窗口只显示真实光照诊断，停止动作预测。光照不能替代六轴输入。
+
+电脑方向与腰部佩戴坐标未校准，移动电脑可检查数据链路，不能据此认定六类动作识别准确。传感器API依据[Microsoft加速度计说明](https://learn.microsoft.com/en-us/windows/apps/develop/devices-sensors/use-the-accelerometer)与[陀螺仪说明](https://learn.microsoft.com/en-us/windows/apps/develop/devices-sensors/use-the-gyrometer)。功能测试：`python -m unittest discover -s test/int8 -p test_live_sensor.py`。
+
 ## 历史记录：十二类与两遍原生NPU
 
 ### 片内CPU特征＋不补齐的两遍NPU计算
