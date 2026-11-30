@@ -36,7 +36,7 @@ def build(out):
     (stage/'android').mkdir(exist_ok=True)
     shutil.copyfile(HERE/'android/SensorStream.java',stage/'android/SensorStream.java')
     android=stage/'tools/android';(android/'platform-tools').mkdir(parents=True,exist_ok=True)
-    for filename in ('sensor-reader.zip','sensor-reader.json'):
+    for filename in ('sensor-reader.zip','sensor-reader.json','sensor-stream-app.json'):
         shutil.copyfile(ROOT/'tools/local/android'/filename,android/filename)
     for filename in ('adb.exe','AdbWinApi.dll','AdbWinUsbApi.dll','NOTICE.txt'):
         source=ROOT/'tools/local/android/platform-tools'/filename
@@ -59,9 +59,10 @@ def build(out):
     shutil.copyfile(executable,out)
     metadata=dict(passed=True,backend='soc-rtl',pyinstaller=importlib.metadata.version('pyinstaller'),
         executable=str(out),bytes=out.stat().st_size,sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
+        cryptography=importlib.metadata.version('cryptography'),
         selftest=result,source_sha256={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
             for p in [HERE/name for name in ('live_pc.py','rtl_runtime.py','calibration.py','phone_input.py',
-                                             'desktop_entry.py','app_paths.py','integer_features.py')]})
+                                             'wifi_input.py','desktop_entry.py','app_paths.py','integer_features.py')]})
     out.with_suffix('.json').write_text(json.dumps(metadata,indent=2)+'\n',encoding='utf-8')
     print('BUILT_AND_RTL_TESTED',out,'bytes',out.stat().st_size,flush=True)
 

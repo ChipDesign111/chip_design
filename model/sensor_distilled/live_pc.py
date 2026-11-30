@@ -1,6 +1,6 @@
-"""Real Windows sensor input -> RTL-checked integer reference -> live display.
+"""Real USB/Wi-Fi/Windows sensors -> genuine SoC RTL -> live display.
 
-This is functional integer simulation, not execution of the SoC RTL simulator.
+Python integer reference is available only through --backend reference.
 Missing accelerometer/gyrometer data never produce an activity prediction.
 """
 import argparse
@@ -146,13 +146,14 @@ class Window:
         from tkinter import ttk
         self.root, self.tk, self.ttk = root, tk, ttk
         self.phone = reader is not None
+        self.reconnect_pending=False
         self.rtl = backend=='rtl'
         self.calibration_path = Path(calibration_path or state_dir()/'calibration.json')
         self.profile = None
         self.capture = None
         self.record_profile = None
         self.calibration_enabled = tk.BooleanVar(value=False)
-        root.title('六轴动作识别 · '+('USB手机后台采集' if self.phone else '电脑实时传感器测试')+
+        root.title('六轴动作识别 · '+('USB / Wi-Fi 手机采集' if self.phone else '电脑实时传感器测试')+
                    (' · SoC RTL' if self.rtl else ' · Python参考'))
         root.geometry('1040x790')
         root.minsize(900, 720)
@@ -191,7 +192,7 @@ class Window:
             value = tk.StringVar(value='—')
             ttk.Label(cell, textvariable=value, font=('Consolas', 14, 'bold')).pack()
             self.score_text.append(value)
-        self.light = tk.StringVar(value=('手机仅后台订阅加速度计和陀螺仪；无前台页面，关闭本窗口后停止并清理临时采集器。'
+        self.light = tk.StringVar(value=('手机仅后台读取加速度计和陀螺仪；关闭电脑窗口结束采集。App模式可从通知栏停止，App本身保留。'
                                        if self.phone else '光照传感器：检测中（仅作设备诊断，不输入动作模型）'))
         ttk.Label(frame, textvariable=self.light, wraplength=960).pack(anchor='w', pady=(8, 8))
         ttk.Label(frame, text=('模型训练场景是腰部佩戴；手机需固定在腰部。站立校准仅校正倾角与陀螺零偏，绕重力轴方向仍未知。'
@@ -214,6 +215,10 @@ class Window:
         controls.pack(fill='x',pady=(10,0))
         ttk.Button(controls, text='重新预热滑窗', command=self.reset).pack(side='right')
         if self.phone:
+            self.transport=tk.StringVar(value=getattr(reader,'transport','USB'))
+            ttk.Combobox(controls,textvariable=self.transport,values=('USB','Wi-Fi','Wi-Fi App'),
+                         state='readonly',width=11).pack(side='left')
+            ttk.Label(controls,text='先接USB启动；拔线需Wi-Fi App模式（安装前需批准）').pack(side='left',padx=8)
             ttk.Button(controls,text='重新连接手机',command=self.reconnect).pack(side='right',padx=8)
         if self.rtl:
             from rtl_runtime import RtlWindowEngine
@@ -329,10 +334,24 @@ class Window:
         self.axes.set(prefix+'加速度[g]：%+.3f / %+.3f / %+.3f    角速度[rad/s]：%+.3f / %+.3f / %+.3f' % tuple(axes))
 
     def reconnect(self):
+        if self.reconnect_pending:return
+        previous=self.reader;mode=self.transport.get()
+        self.reconnect_pending=True
+        def check_usb():
+            try:
+                previous.usb_device();message=None
+            except Exception:
+                message='重新启动采集器需要先接回 USB；当前连接已保留，请勿反复重连。'
+            previous.emit(dict(kind='reconnect_preflight',reader=previous,mode=mode,message=message))
+        threading.Thread(target=check_usb,daemon=True).start()
+
+    def connect_phone(self,mode):
         from phone_input import PhoneReader
+        from wifi_input import WifiPhoneReader,WifiAppPhoneReader
         previous=self.reader
         previous.close()
-        self.reader=PhoneReader(previous.adb,previous.dex)
+        reader_type={'Wi-Fi':WifiPhoneReader,'Wi-Fi App':WifiAppPhoneReader}.get(mode,PhoneReader)
+        self.reader=reader_type(previous.adb,previous.dex)
         if self.rtl:
             from rtl_runtime import RtlWindowEngine
             self.engine.close()
@@ -345,7 +364,15 @@ class Window:
 
     def event(self, event):
         kind = event.get('kind')
-        if kind == 'status':
+        if kind=='reconnect_preflight':
+            self.reconnect_pending=False
+            if event['reader'] is not self.reader:return
+            if event['message']:
+                self.light.set(event['message'])
+            else:
+                self.light.set('手机仅后台读取加速度计和陀螺仪；关闭电脑窗口结束采集。App模式可从通知栏停止，App本身保留。')
+                self.connect_phone(event['mode'])
+        elif kind == 'status':
             self.sensor_ready = bool(event['ready'])
             if event.get('source') == 'phone':
                 self.status.set(event['message'])
@@ -481,11 +508,14 @@ def main():
     parser.add_argument('--probe', action='store_true', help='Print real Windows sensor availability and exit')
     parser.add_argument('--headless', type=float, metavar='SECONDS', help='Read real sensor messages without a GUI')
     parser.add_argument('--phone',action='store_true',help='Authorized temporary background Android USB sensor reader')
+    parser.add_argument('--wifi',action='store_true',help='USB bootstrap, then pinned TLS sensor input over local Wi-Fi')
+    parser.add_argument('--wifi-app',action='store_true',help='Explicitly installed read-only sensor app; USB session setup, then wireless collection')
     parser.add_argument('--adb',type=Path,help='ADB executable, for --phone')
     parser.add_argument('--dex',type=Path,help='Built sensor-reader.zip, for --phone')
     parser.add_argument('--calibration',type=Path,help='Local calibration profile (ignored tools/local default)')
     parser.add_argument('--backend',choices=('rtl','reference'),default='rtl',help='Default actual SoC RTL; reference must be requested explicitly')
     args = parser.parse_args()
+    if args.wifi or args.wifi_app:args.phone=True
     if args.phone and (args.probe or args.headless is not None):
         parser.error('--phone uses the live GUI; --probe/--headless are Windows-reader options')
     if args.probe or args.headless is not None:
@@ -505,7 +535,9 @@ def main():
     root = tk.Tk()
     if args.phone:
         from phone_input import PhoneReader
-        Window(root,PhoneReader(args.adb,args.dex),args.calibration,args.backend)
+        from wifi_input import WifiPhoneReader,WifiAppPhoneReader
+        reader_type=WifiAppPhoneReader if args.wifi_app else WifiPhoneReader if args.wifi else PhoneReader
+        Window(root,reader_type(args.adb,args.dex),args.calibration,args.backend)
     else:
         Window(root,calibration_path=args.calibration,backend=args.backend)
     root.mainloop()

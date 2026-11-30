@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -16,11 +17,12 @@ def build(d8, out):
     d8, out = Path(d8).resolve(), Path(out).resolve()
     source = Path(__file__).with_name('SensorStream.java')
     out.parent.mkdir(parents=True, exist_ok=True)
-    classes = out.parent/'collector'
-    classes.mkdir(exist_ok=True)
-    subprocess.run(['javac','--release','8','-Xlint:-options','-d',str(classes),str(source)], check=True)
-    subprocess.run(['java','-cp',str(d8),'com.android.tools.r8.D8','--min-api','26',
-                    '--output',str(out),*[str(p) for p in classes.rglob('*.class')]], check=True)
+    # Isolate each build so removed anonymous classes cannot enter the new dex.
+    with tempfile.TemporaryDirectory(prefix='collector_',dir=out.parent) as directory:
+        classes=Path(directory)
+        subprocess.run(['javac','--release','8','-Xlint:-options','-d',str(classes),str(source)], check=True)
+        subprocess.run(['java','-cp',str(d8),'com.android.tools.r8.D8','--min-api','26',
+                        '--output',str(out),*[str(p) for p in classes.rglob('*.class')]], check=True)
     meta = {name:hashlib.sha256(path.read_bytes()).hexdigest() for name,path in
             (('source_sha256',source),('d8_sha256',d8),('dex_sha256',out))}
     out.with_suffix('.json').write_text(json.dumps(meta,indent=2)+'\n', encoding='utf-8')

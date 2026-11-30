@@ -2,8 +2,8 @@
   "passed": true,
   "backend": "current-full-soc-rtl",
   "executable": "SensorHAR_RTL.exe",
-  "bytes": 30169569,
-  "executable_sha256": "56233b6020770d6511b93aaee44bfad632b36cee7c841caa903c2277ac8d8ede",
+  "bytes": 33993101,
+  "executable_sha256": "5f0105aff1dd019c117e6d6c722e35cf1a3269ff4225158358690fa10c8b0652",
   "clean_environment_selftest": {
     "passed": true,
     "backend": "soc-rtl",
@@ -11,7 +11,7 @@
     "inferences": 3,
     "source": "public HAPT fixture, no phone access",
     "all_features_hidden_scores_match": true,
-    "seconds": 4.207551700004842,
+    "seconds": 4.800966599999811,
     "final_counters": {
       "npu_starts": 3,
       "dma_descriptors": 108,
@@ -121,10 +121,11 @@
     "test/int8/soc_sensor_host.cpp": "a0d6b041352ec333faa2258e5dbebde7142758baccdd3fe0d40dae5a930e98d4"
   },
   "runtime_source_sha256": {
-    "model/sensor_distilled/live_pc.py": "156a96c21586efb891a6ff0b4e9ea420a5165b02c0f47bf19068091cc768a6d7",
+    "model/sensor_distilled/live_pc.py": "b7331ce423b2e92335a33ab7878981035007359300c51ea0a60fe5216e6930c6",
     "model/sensor_distilled/rtl_runtime.py": "b2c765fae41efb9179a5770b0a01bfcb74256ac5fca5ae7c9e2e73126ad0fcfe",
     "model/sensor_distilled/calibration.py": "e5a25f2c8191622b8997d5b6f26075e3bf23d0232790a4f18847b59a813a4503",
-    "model/sensor_distilled/phone_input.py": "31e27dd993ed8f495699e20ee0c18443f354de6f39bc59afe031b87a369e8e4e",
+    "model/sensor_distilled/phone_input.py": "04f0002999cfd87e444080ac7b832a10eb39a09000706e332fe0c9031807d10d",
+    "model/sensor_distilled/wifi_input.py": "35ddc25509a963450c23705039450041685775b87c27772011ca24da35cd0651",
     "model/sensor_distilled/desktop_entry.py": "308a278435c5cb7871f8a8df0f183e75b93524933197128bf19724cfd80bf546",
     "model/sensor_distilled/app_paths.py": "7a3071874f2acf4e8020c3023f83f85777411f01d6ae6c71d0b6f8f618aaa42b",
     "model/sensor_distilled/integer_features.py": "fec2672c7ffb197e6fa78318fc8b4968d652a86d5450431a118e93a0e482e343"
@@ -135,8 +136,78 @@
     "reference_stream": 4,
     "phone_alignment_recovery": 7,
     "actual_rtl_runtime": 2,
-    "total": 21,
+    "two_pose_calibration": 4,
+    "wifi_auth_route_reconnect": 10,
+    "total": 35,
     "passed": true
   },
-  "gui_verification": "EXE window started; final live visual check pending desktop unlock"
+  "gui_verification": "Standalone EXE Wi-Fi App input observed producing SoC RTL output after physical USB removal; ADB listing empty",
+  "wifi_input": {
+    "transport": "PC connects to phone over TLS 1.2+, per-session certificate pin and 256-bit token supplied over authorized USB",
+    "network_adb_enabled": false,
+    "phone_settings_changed_by_agent": false,
+    "shell_mode": {
+      "real_wifi_samples": 300,
+      "sensor_resets_in_short_probe": 0,
+      "usb_unplug_passed": false,
+      "limitation": "HarmonyOS4.2 temporary shell collector exits after USB removal; not a successful cable-free mode"
+    },
+    "calibrated_wifi_rtl_probe": {
+      "samples": 160,
+      "inferences": 3,
+      "all_features_hidden_scores_match": true,
+      "counters": {
+        "npu_starts": 3,
+        "dma_descriptors": 108,
+        "dma_bytes": 6720,
+        "stack_used": 192
+      },
+      "scope": "Real Wi-Fi transport with USB still connected; separate from App unplug observation"
+    },
+    "app_mode": {
+      "package": "org.chipdesign.sensorstream",
+      "bytes": 20883,
+      "apk_sha256": "6f48ce873709fa4e9aedbec68ee47e4cab665dfce9bba82f84324c04d7303a49",
+      "source_sha256": "4fa152f50a3ab12c3a51e2fea4433568c51de636668605bc87f760b8180cfb8c",
+      "source_files": {
+        "model/sensor_distilled/android/app/AndroidManifest.xml": "9608b28ef3bd93e291169b610c699ecfeae6e0402624c117b01fb671a2b52d77",
+        "model/sensor_distilled/android/app/MainActivity.java": "3f69f885138524fd5a8e7643e370f7c00780d101ff71f0fbe42e7bcd9adab05d",
+        "model/sensor_distilled/android/app/SensorService.java": "fb0c736d2ce2aaa0b68684ae24c9355a86dd07cd8bda0060216a808978262a4b",
+        "model/sensor_distilled/android/SensorStream.java": "bf83b7414c5214261453a10aec8efafa4da2e6f8387f8866a194240fc34978b1"
+      },
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE"
+      ],
+      "installed_with_explicit_user_approval": true,
+      "user_taps_start": true,
+      "usb_unplug_passed": true,
+      "adb_devices_empty": true,
+      "observed_total_samples_at_least": 10200,
+      "physical_sensor_gaps_observed": 4,
+      "largest_sensor_gap_ms": 127.1,
+      "gaps_rewarm_and_recover": true,
+      "max_session_minutes": 30,
+      "screen_off_endurance_tested": false,
+      "scope": "Mate60/HarmonyOS4.2 phone hotspot, actual standalone EXE and current SoC RTL; live functionality, not labeled accuracy or long-term stability measurement",
+      "connection_remained_open_during_unplug_observation": true,
+      "later_session_end": "After about206.6s from ready, stream ended with a partial-line/EOF error; whether user stop, OS stop or network cause is not established. No long-duration stability claim."
+    },
+    "host_runtime_writes_tls_key_files": false
+  },
+  "packaged_selftest": {
+    "passed": true,
+    "backend": "soc-rtl",
+    "samples": 160,
+    "inferences": 3,
+    "source": "public HAPT fixture, no phone access",
+    "all_features_hidden_scores_match": true,
+    "seconds": 4.394986399987829,
+    "final_counters": {
+      "npu_starts": 3,
+      "dma_descriptors": 108,
+      "dma_bytes": 6720,
+      "stack_used": 192
+    }
+  }
 }

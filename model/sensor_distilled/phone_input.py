@@ -129,13 +129,15 @@ class PhoneReader:
         self.events = queue.Queue(maxsize=512)
         self.stop_event = threading.Event()
         self.process = None
-        self.remote = '/data/local/tmp/chipdesign_sensor_'+uuid.uuid4().hex[:12]+'.zip'
+        self.session_id=uuid.uuid4().hex[:12]
+        self.remote = '/data/local/tmp/chipdesign_sensor_'+self.session_id+'.zip'
         self.device = None
         self.pid = None
         self.thread = None
         self.raw_counts = {1:0,4:0}
         self.raw_times = {1:[],4:[]}
         self.reset_count = 0
+        self.sampler = SixAxisSampler()
         self.diagnostics_path = state_dir()/'phone_diagnostics.jsonl'
 
     def log(self,event,**fields):
@@ -145,7 +147,7 @@ class PhoneReader:
             if self.diagnostics_path.exists() and self.diagnostics_path.stat().st_size>262144:
                 return
             with self.diagnostics_path.open('a',encoding='utf-8') as handle:
-                handle.write(json.dumps(dict(host_monotonic=time.monotonic(),event=event,
+                handle.write(json.dumps(dict(host_monotonic=time.monotonic(),event=event,reader_id=self.session_id,
                                              **fields),ensure_ascii=False)+'\n')
         except OSError:
             pass
@@ -164,32 +166,64 @@ class PhoneReader:
         self.thread = threading.Thread(target=self._read,daemon=True)
         self.thread.start()
 
+    def prepare(self):
+        manifest = json.loads(self.dex.with_suffix('.json').read_text())
+        source = Path(__file__).parent/'android/SensorStream.java'
+        if hashlib.sha256(source.read_bytes()).hexdigest()!=manifest['source_sha256']:
+            raise ValueError('Collector source changed; rebuild android/build.py first')
+        if hashlib.sha256(self.dex.read_bytes()).hexdigest()!=manifest['dex_sha256']:
+            raise ValueError('Collector package SHA-256 mismatch')
+        self.device=self.usb_device()
+        if not self.stop_event.is_set():
+            self.command('push',str(self.dex),self.remote,timeout=30)
+
+    def usb_device(self):
+        listing = self.command('devices').stdout.splitlines()[1:]
+        devices = [line.split()[0] for line in listing if len(line.split())>=2
+                   and line.split()[1]=='device' and ':' not in line.split()[0]]
+        if len(devices)!=1:
+            raise RuntimeError('启动采集器需要且仅支持一台已授权的 USB 手机；Wi-Fi 模式也需先接 USB 启动一次。')
+        return devices[0]
+
+    def handle(self,event,transport='USB'):
+        if event.get('kind')=='ready':
+            pid = event['pid']
+            if not isinstance(pid,int) or pid<=1:
+                raise ValueError('Invalid collector PID')
+            self.pid = pid
+            self.log('collector_ready',transport=transport)
+            hint=('；现在可以拔掉 USB 线' if transport=='Wi-Fi App' else
+                  '；免安装模式在本机需保留 USB' if transport=='Wi-Fi' else '')
+            self.emit(dict(kind='status',source='phone',ready=True,
+                message=transport+' 已接通：真实六轴输入50 Hz'+hint+'；正在积累128组。'))
+        elif event.get('kind')=='sensor':
+            received=time.perf_counter()
+            typ = event['type']
+            gap,rows = self.sampler.push(event)
+            self.raw_counts[typ] += 1
+            self.raw_times[typ].append(event['time_ns'])
+            self.raw_times[typ] = self.raw_times[typ][-256:]
+            if gap:
+                self.reset_count+=1
+                self.log('sampling_reset',reason=self.sampler.last_reason,source_type=typ,
+                         source_time_ns=event['time_ns'],reset_count=self.reset_count)
+                self.emit(dict(kind='reset',message=self.sampler.last_reason or '采样断流，重新积累128组。'))
+            for row in rows:
+                row['host_received_at']=received
+                self.emit(row)
+
     def _read(self):
         diagnostics = []
         try:
             self.emit(dict(kind='status',source='phone',ready=False,
                            message='正在连接 USB 手机后台六轴采集器…'))
-            manifest = json.loads(self.dex.with_suffix('.json').read_text())
-            source = Path(__file__).parent/'android/SensorStream.java'
-            if hashlib.sha256(source.read_bytes()).hexdigest()!=manifest['source_sha256']:
-                raise ValueError('Collector source changed; rebuild android/build.py first')
-            if hashlib.sha256(self.dex.read_bytes()).hexdigest()!=manifest['dex_sha256']:
-                raise ValueError('Collector package SHA-256 mismatch')
-            listing = self.command('devices').stdout.splitlines()[1:]
-            devices = [line.split()[0] for line in listing if len(line.split())>=2 and line.split()[1]=='device']
-            if len(devices)!=1:
-                raise RuntimeError('需要且仅支持一台已授权的 USB 调试手机，请检查手机授权状态。')
-            self.device = devices[0]
-            if self.stop_event.is_set():
-                return
-            self.command('push',str(self.dex),self.remote,timeout=30)
+            self.prepare()
             if self.stop_event.is_set():
                 return
             self.process = subprocess.Popen([self.adb,'-s',self.device,'exec-out','env',
                 'CLASSPATH='+self.remote,'app_process','/system/bin',CLASS],stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',
                 creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-            sampler = SixAxisSampler()
             for line in self.process.stdout:
                 if self.stop_event.is_set():
                     break
@@ -198,28 +232,7 @@ class PhoneReader:
                 except ValueError:
                     diagnostics = (diagnostics+[line.strip()])[-4:]
                     continue
-                if event.get('kind')=='ready':
-                    pid = event['pid']
-                    if not isinstance(pid,int) or pid<=1:
-                        raise ValueError('Invalid collector PID')
-                    self.pid = pid
-                    self.emit(dict(kind='status',source='phone',ready=True,
-                        message='USB 已接通：后台读取真实加速度和角速度，统一到50 Hz；正在积累128组。'))
-                elif event.get('kind')=='sensor':
-                    received=time.perf_counter()
-                    typ = event['type']
-                    gap,rows = sampler.push(event)
-                    self.raw_counts[typ] += 1
-                    self.raw_times[typ].append(event['time_ns'])
-                    self.raw_times[typ] = self.raw_times[typ][-256:]
-                    if gap:
-                        self.reset_count+=1
-                        self.log('sampling_reset',reason=sampler.last_reason,source_type=typ,
-                                 source_time_ns=event['time_ns'],reset_count=self.reset_count)
-                        self.emit(dict(kind='reset',message=sampler.last_reason or '采样断流，重新积累128组。'))
-                    for row in rows:
-                        row['host_received_at']=received
-                        self.emit(row)
+                self.handle(event)
             if not self.stop_event.is_set():
                 raise RuntimeError('USB 采集进程已停止。'+' '.join(diagnostics))
         except Exception as exc:

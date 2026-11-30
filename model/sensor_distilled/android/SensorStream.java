@@ -7,14 +7,89 @@ import java.lang.reflect.Proxy;
 import java.util.Locale;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.io.PrintStream;
+import java.net.InetAddress;
+import java.security.KeyStore;
+import java.security.MessageDigest;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLServerSocket;
+import java.util.Base64;
+import java.io.ByteArrayInputStream;
 
 /** Temporary shell process: only accelerometer and gyroscope subscriptions.
- * No Activity, APK installation, network, storage API or settings changes.
+ * No Activity, APK installation or settings changes. Optional pinned TLS output.
  * Android classes are reflected so building needs javac and D8, not android.jar.
  */
 public final class SensorStream {
+    private static volatile long lastWrite = System.nanoTime();
+    private static void sent() {
+        System.out.flush();
+        if (System.out.checkError()) System.exit(0);
+        lastWrite = System.nanoTime();
+    }
+
+    public static SSLSocket openWifiSocket(String[] args) throws Exception {
+        if (args.length != 6 || !args[5].matches("[0-9a-f]{64}"))
+            throw new IllegalArgumentException("Invalid Wi-Fi listener parameters");
+        KeyStore store = KeyStore.getInstance("PKCS12");
+        store.load(new ByteArrayInputStream(Base64.getDecoder().decode(args[4])), args[5].toCharArray());
+        KeyManagerFactory keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+        keys.init(store, args[5].toCharArray());
+        SSLContext tls = SSLContext.getInstance("TLSv1.2");
+        tls.init(keys.getKeyManagers(), null, null);
+        SSLServerSocket server = (SSLServerSocket)tls.getServerSocketFactory()
+            .createServerSocket(Integer.parseInt(args[2]), 2, InetAddress.getByName(args[1]));
+        server.setSoTimeout(10000);
+        final SSLSocket socket = (SSLSocket)server.accept();
+        server.close();
+        if (!socket.getInetAddress().getHostAddress().equals(args[3])) {
+            socket.close();throw new SecurityException("Unexpected computer address");
+        }
+        socket.setSoTimeout(5000);socket.setTcpNoDelay(true);socket.startHandshake();
+        byte[] auth = new byte[65];
+        for (int i=0; i<auth.length; i++) {
+            int value = socket.getInputStream().read();
+            if (value < 0) throw new SecurityException("Missing authentication token");
+            auth[i] = (byte)value;
+        }
+        if (!MessageDigest.isEqual(auth,(args[5]+"\n").getBytes("UTF-8"))) {
+            socket.close();throw new SecurityException("Authentication failed");
+        }
+        return socket;
+    }
+
+    private static void wifiListen(String[] args) throws Exception {
+        SSLSocket socket=openWifiSocket(args);
+        System.setOut(new PrintStream(socket.getOutputStream(), true, "UTF-8"));
+        System.out.println("{\"kind\":\"hello\",\"token\":\""+args[5]+"\"}");
+        sent();
+    }
+
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.US);
+        // Cleanup also runs if network initialization fails, before subscription.
+        Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
+            public void run() {
+                String path = System.getenv("CLASSPATH");
+                if (path != null && path.matches("/data/local/tmp/chipdesign_sensor_[0-9a-f]{12}\\.zip"))
+                    new java.io.File(path).delete();
+            }
+        }));
+        final long start = System.nanoTime();
+        // Independent of the output timer: a blocked socket must not keep the
+        // sensor listener alive indefinitely after the computer disconnects.
+        new Timer(true).scheduleAtFixedRate(new TimerTask() {
+            public void run() {
+                long now = System.nanoTime();
+                if (now-lastWrite > 15000000000L || now-start > 1800000000000L) System.exit(0);
+            }
+        }, 1000, 1000);
+        if (args.length > 0) {
+            if (!args[0].equals("--wifi-listen")) throw new IllegalArgumentException("Unknown mode");
+            wifiListen(args);
+        }
         final Class<?> looperClass = Class.forName("android.os.Looper");
         if (looperClass.getMethod("myLooper").invoke(null) == null) {
             looperClass.getMethod("prepareMainLooper").invoke(null);
@@ -57,8 +132,7 @@ public final class SensorStream {
                             System.out.printf(Locale.US,
                                 "{\"kind\":\"sensor\",\"type\":%d,\"time_ns\":%d,\"values\":[%.9g,%.9g,%.9g]}%n",
                                 type, timestamp, axes[0], axes[1], axes[2]);
-                            System.out.flush();
-                            if (System.out.checkError()) System.exit(0);
+                            sent();
                         }
                     }
                     return null;
@@ -68,9 +142,6 @@ public final class SensorStream {
         Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
             public void run() {
                 try { unregister.invoke(manager, listener); } catch (Exception ignored) { }
-                String path = System.getenv("CLASSPATH");
-                if (path != null && path.startsWith("/data/local/tmp/chipdesign_sensor_")
-                    && path.endsWith(".zip")) new java.io.File(path).delete();
             }
         }));
         Method register = managerClass.getMethod("registerListener", listenerClass, sensorClass, int.class);
@@ -81,15 +152,12 @@ public final class SensorStream {
         }
         int pid = (Integer)Class.forName("android.os.Process").getMethod("myPid").invoke(null);
         System.out.println("{\"kind\":\"ready\",\"pid\":" + pid + ",\"period_us\":20000}");
-        System.out.flush();
+        sent();
         // A heartbeat detects a closed USB pipe even when the phone suspends sensors.
-        final long start = System.nanoTime();
         new Timer(true).scheduleAtFixedRate(new TimerTask() {
             public void run() {
                 System.out.println("{\"kind\":\"heartbeat\"}");
-                System.out.flush();
-                if (System.out.checkError() || System.nanoTime()-start > 1800000000000L)
-                    System.exit(0);
+                sent();
             }
         }, 1000, 1000);
         looperClass.getMethod("loop").invoke(null);

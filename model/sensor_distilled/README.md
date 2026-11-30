@@ -22,6 +22,18 @@ EXE自检使用公开HAPT的160组输入，核对3帧全部64特征、32隐藏�
 
 独立EXE的个人校准、记录和诊断保存在`%LOCALAPPDATA%/AdvancedChipStudy/SensorHAR/`，不会写入单文件EXE的临时解压目录。个人参数与记录不包含在分发EXE中。默认打开USB手机模式；`--windows`选电脑传感器，`--backend reference`才启用明确标注的Python参考。校准仍是电脑端固定前处理，SoC CPU从校准后的六轴输入开始计算；当前固件没有执行这一步几何校准。
 
+### Wi-Fi 手机输入
+
+手机和电脑先连接允许设备互访的同一局域网，也可让电脑连接手机热点。`Wi-Fi`/`--wifi`是免安装的临时进程方式：在Mate60/HarmonyOS4.2已验证数据确实走Wi-Fi，但实际拔USB会退出，**不能将它当作拔线成功方案**。没有无线调试开关也无需更改该设置。
+
+独立无线采集另提供[六轴只读App源码](android/app/MainActivity.java)、[后台服务](android/app/SensorService.java)和[权限清单](android/app/AndroidManifest.xml)。**安装和打开前必须取得用户明确授权；编译脚本、电脑EXE均不自动安装。** App仅声明联网和前台服务权限，无文件、位置、相机、麦克风或通讯录权限。每次仍先接USB，在电脑选择`Wi-Fi App`/`--wifi-app`传入一次性会话，再由用户在手机页面点击“开始”；随后页面退出，可继续正常使用手机。运行时显示可停止的持续通知，最长30分钟，不开机自启、不重启服务、不持久保存配对密钥或六轴数据；关闭电脑数据连接会停止服务。该App的拔线结果须以实际验证记录为准，不能沿用免安装方式的数值自检替代。
+
+[wifi_input.py](wifi_input.py)使电脑主动连接手机Wi-Fi接口上的随机端口，避免要求电脑接受入站连接；自动选择直接共享网段，兼容Mate60的`wlan1`热点。每次会话生成证书和256位令牌，仅经USB传给采集器；电脑验证证书及SHA-256指纹，手机检查电脑来源地址和令牌，六轴流走TLS 1.2以上。密钥不写盘、不写诊断；不开网络ADB，不改网络/防火墙/手机设置。输出错误、独立15秒输出停滞监测和30分钟上限均终止采集。网络抖动仍按传感器原时间戳对齐到50Hz，缺失数据不补零。未接USB时点击重连会保留已有连接，避免误关正在使用的无线流。
+
+Wi-Fi只替换输入传输，后续校准、记录和SoC RTL执行规则相同。开发打包另需`cryptography`；用户EXE已内置。验证：`python -m unittest discover -s test/int8 -p test_wifi_input.py`，覆盖热点选路、证书/指纹/令牌拒绝和消息长度限制。实际手机热点测试结果保存在[desktop_results.json](desktop_results.json)，不包含个人传感器原始值。
+
+App构建需官方Android SDK platform31/build-tools34和现有D8：`python model/sensor_distilled/android/app/build.py --sdk tools/local/android/sdk --d8 tools/local/android/r8.jar`。只在忽略目录生成APK、签名校验和来源清单，不接触手机。构建使用本地演示签名键，禁止作为正式商用发布签名。
+
 ## 当前默认：64→32→6，一次原生NPU
 
 当前类别为：**走路、上楼、下楼、坐姿、站姿、躺姿**，类别ID依次为1～6。模型结构与现有专用NPU完全一致，每帧只启动一次NPU；两层FC、隐藏量化、ReLU以及最终Argmax均在NPU执行，没有权重补齐或CPU FC。CPU负责逐组六轴输入、128组滑窗、64维整数特征和结果读取。
