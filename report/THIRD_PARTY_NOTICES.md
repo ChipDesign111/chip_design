@@ -7,6 +7,7 @@
 | 集成、时钟/复位、Boot | rtl/soc、clk_rst、memory | 提供的参考 SoC；不推定所有集成文件使用同一许可证 |
 | MLP / 训练产物 | model | 原模型版本、参数、特征/量化/标签与历史指标 |
 | UCI HAR 固定输入 | test/int8/har_uci24.json | Reyes-Ortiz 等（2013），DOI 10.24432/C54S4K；CC BY 4.0、来源行号及 SHA 保存在 fixture |
+| UCI HAPT 传感器回放与派生特征 | model/sensor_distilled/export | Reyes-Ortiz、Anguita、Oneto、Parra（2015），DOI 10.24432/C54G7M；CC BY 4.0；数据来源、归档 SHA 和人员划分见该目录的 README 与训练指标 |
 | 可选 SRAM 厂商视图 | tools/local/vendor | 授权本地依赖，不由公开仓库分发 |
 
 75 个保留外围文件在 rtl/manifest.json 记录原相对来源和字节 SHA。集成覆盖项明确记录 upstream_sha256 与当前 sha256，保留 vendor 文件原版权头。原课程 NPU、专用测试及导入脚本不再保留在当前源码。

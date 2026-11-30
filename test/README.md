@@ -1,5 +1,7 @@
 # 当前功能回归
 
+传感器 12 类新模型及常驻请求流验证见 [sensor_distilled](../model/sensor_distilled/README.md)。它包含独立人员测试、真实六轴连续回放、CPU/NPU 整数逐值比较和邮箱协议检查，保留原 HAR 回归。
+
 先查 [当前 RTL 前仿汇总](../report/presim_summary.md)：列出全部测试入口、覆盖范围、源码一致性、现有结果与历史专项；下述默认命令只运行其中的主 HAR 套件。
 
 ```bash

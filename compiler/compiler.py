@@ -131,41 +131,48 @@ class Package:
         return values
 
 
-def compile_model(model, example_input, calibration_inputs=None, force_cpu=False, *, reuse_batch_weights=True):
+def compile_model(model, example_input, calibration_inputs=None, force_cpu=False, *, reuse_batch_weights=True, resident=False, tail_policy='cpu'):
+    if tail_policy not in ('cpu', 'npu'):
+        raise CompileError('tail_policy must be cpu or npu')
     # FX executes the model during calibration. A supported in-place activation
     # must not mutate the caller's representative or reusable calibration data.
     calibration = None if calibration_inputs is None else [x.detach().clone() for x in calibration_inputs]
     graph = capture(model, example_input.detach().clone(), calibration)
     try:
-        return _compile_graph(graph, force_cpu, reuse_batch_weights)
+        return _compile_graph(graph, force_cpu, reuse_batch_weights, resident, tail_policy)
     except CapacityError as error:
         if force_cpu or not reuse_batch_weights:
             raise
         # A larger batch scratch/code must not reject an existing deployment.
-        package = _compile_graph(graph, force_cpu, False)
+        package = _compile_graph(graph, force_cpu, False, resident, tail_policy)
         package.metadata['batch_weight_reuse_requested'] = True
         package.metadata['batch_weight_reuse_fallback'] = str(error)
         return package
 
 
-def _compile_graph(captured, force_cpu, reuse_batch_weights):
+def _compile_graph(captured, force_cpu, reuse_batch_weights, resident=False, tail_policy='cpu'):
     # Allocation/codegen mutate these dictionaries. A capacity retry starts
     # from the same calibrated graph and exact integer contract.
     graph = dict(captured, nodes=deepcopy(captured['nodes']), tensors=deepcopy(captured['tensors']))
     nodes, tensors, memory = graph['nodes'], graph['tensors'], Memory()
     if not nodes:
         raise CompileError('At least one supported graph operator is required')
+    pad_raw = tail_policy == 'npu' and not force_cpu
+    padded_inputs = {n['inputs'][0] for n in nodes if n['op'] == 'linear'} if pad_raw else set()
     for name, tensor in tensors.items():
         batch, width = tensor['shape']
-        tensor['stride'] = (width+3)//4*4
+        tensor['stride'] = (width+63)//64*64 if name in padded_inputs else (width+3)//4*4
         tensor['address'] = memory.alloc('tensor:'+name, batch*tensor['stride'])
     linears = [node for node in nodes if node['op'] == 'linear']
     for node in linears:
         batch, n = tensors[node['name']]['shape']
         k = tensors[node['inputs'][0]]['shape'][1]
-        node['batch_weight_reuse'] = bool(reuse_batch_weights and not force_cpu and batch > 1 and n >= 32 and k >= 64)
+        node['compute_n'] = (n+31)//32*32 if pad_raw else n
+        node['compute_k'] = (k+63)//64*64 if pad_raw else k
+        node['batch_weight_reuse'] = bool(reuse_batch_weights and not force_cpu and batch > 1 and n >= 32 and k >= 64
+                                         and (not pad_raw or (n % 32 == 0 and k % 64 == 0)))
     scratch_words = max((tensors[n['name']]['shape'][0]*32 if n['batch_weight_reuse']
-                         else tensors[n['name']]['shape'][1] for n in linears), default=0)
+                         else n['compute_n'] for n in linears), default=0)
     accumulator = memory.alloc('cpu_int32_accumulators', scratch_words*4) if linears else 0
     raw_starts = 0
     dma_ranges = []
@@ -189,11 +196,14 @@ def _compile_graph(captured, force_cpu, reuse_batch_weights):
             node.update(qweight=qw, qbias=qb, accumulator_bound=bound, weight_scale=sw)
             node['mult'], node['shift'] = coefficients([src[0]['scale']*sw/output['scale']], [bound])
             batch, k = src[0]['shape']; n = output['shape'][1]
-            packed, nf, kf = pack_layer(Layer(qw.tolist(), qb.tolist()))
+            cn, ck = node['compute_n'], node['compute_k']
+            stored_qw = np.pad(qw, ((0, cn-n), (0, ck-k)))
+            stored_qb = np.pad(qb, (0, cn-n)).astype('<i4')
+            packed, nf, kf = pack_layer(Layer(stored_qw.tolist(), stored_qb.tolist()))
             if force_cpu:
                 packed, nf, kf = qw.tobytes(), 0, 0
             weights_address = memory.alloc(node['name']+':weights', len(packed), packed)
-            bias_address = memory.alloc(node['name']+':bias', qb.nbytes, qb.astype('<i4').tobytes())
+            bias_address = memory.alloc(node['name']+':bias', stored_qb.nbytes, stored_qb.tobytes())
             if node['batch_weight_reuse']:
                 descriptor = [src[0]['address'], weights_address, bias_address, output['address'], n, k,
                               batch, src[0]['stride'], output['stride'], nf, kf,
@@ -203,13 +213,16 @@ def _compile_graph(captured, force_cpu, reuse_batch_weights):
                 node['extension'] = memory.words(node['name']+':dispatch', [nf, kf, weights_address+nf*kf, weights_address+nf*k])
                 node['descriptors'] = [memory.words(node['name']+':sample_%d' % b,
                                       [src[0]['address']+b*src[0]['stride'], weights_address, bias_address,
-                                       output['address']+b*output['stride'], n, k]) for b in range(batch)]
+                                       output['address']+b*output['stride'], cn, ck]) for b in range(batch)]
             count = nf//32*(kf//64)*(1 if node['batch_weight_reuse'] else batch)
             node.update(raw_tiles=count,
-                        raw_macs=nf*kf*batch, cpu_macs=(n*k-nf*kf)*batch,
+                        raw_macs=nf*kf*batch, cpu_macs=0 if pad_raw else (n*k-nf*kf)*batch,
                         weight_address=weights_address, weight_bytes=len(packed), bias_address=bias_address)
             if count:
                 node.update(backend='RAW+CPU', reason='Prepacked full 32x64 blocks; CPU INT32 reduction and compact fringes')
+                if pad_raw:
+                    node.update(reason='All FC MACs on RAW; zero-padded tails; CPU INT32 reduction and exact original quantization',
+                                padding_macs=(cn*ck-n*k)*batch)
                 dma_ranges.append([weights_address, weights_address+nf*kf])
             raw_starts += count
         elif op == 'softmax':
@@ -245,7 +258,7 @@ def _compile_graph(captured, force_cpu, reuse_batch_weights):
                 node.update(negative_mult=mult[0], negative_shift=shift)
     batched_raw = any(n['batch_weight_reuse'] for n in linears)
     single_raw = any(n['raw_tiles'] and not n['batch_weight_reuse'] for n in linears)
-    generator = Codegen(memory, tensors, accumulator, bool(raw_starts), single_raw=single_raw, batched_raw=batched_raw)
+    generator = Codegen(memory, tensors, accumulator, bool(raw_starts), single_raw=single_raw, batched_raw=batched_raw, resident=resident)
     for node in nodes:
         node['start_pc'] = BASE+len(generator.a.words)*4
         getattr(generator, 'linear' if node['op'] == 'linear' else 'softmax' if node['op'] == 'softmax' else 'elementwise')(node)
@@ -272,4 +285,10 @@ def _compile_graph(captured, force_cpu, reuse_batch_weights):
                     free_bytes=memory.top-len(program.words)*4, allocations=memory.allocations,
                     code_sha256=hashlib.sha256(memory.image[:len(program.words)*4]).hexdigest(),
                     source_sha256=source_hashes())
+    if resident:
+        metadata['resident'] = dict(version=1, request=BASE+0x1fc8, completed=BASE+0x1fcc,
+                                    cycles=BASE+0x1fd0, status=BASE+0x1fd4,
+                                    protocol='one outstanding request; publish input then request=completed+1 modulo 2^32; read output only after completed matches; status 1 ready, 2 busy, 0xdeadbeef fatal')
+    if tail_policy != 'cpu':
+        metadata['tail_policy'] = tail_policy
     return Package(graph, nodes, memory, program, metadata)

@@ -1,5 +1,7 @@
 # HAR MLP 模型
 
+新增的传感器 12 类蒸馏模型在并列目录 [sensor_distilled](sensor_distilled/README.md)，包含真实六轴数据训练、权重和连续 SoC 回放；下述原六类模型保持不变。
+
 保留 main 的 64→32→6 训练模型、INT8 权重、偏置和量化参数。MULT=1064、SHIFT=20；数值契约见 [numerics](numerics.md)。历史全测试集整数准确率 84.9678% 是既有模型指标，不是本轮重新训练/全量验证的结果。
 
 当前 RTL 回归已对固定 24 条六类 UCI 输入逐值比较隐藏层、六个分数和类别；完整 SoC CPU 另跑其中两个样本。数据来源、行号与哈希保存在 test/int8/har_uci24.json。硬件与整数参考一致，不表示所有分类标签都正确。
