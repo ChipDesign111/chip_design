@@ -209,5 +209,99 @@
       "dma_bytes": 6720,
       "stack_used": 192
     }
+  },
+  "sampling_fix": {
+    "functional_tests_passed": true,
+    "total_regressions": 40,
+    "phone_fast_transition_stability_passed": false,
+    "executable": "SensorHAR_RTL_StreamFix.exe",
+    "bytes": 33994224,
+    "executable_sha256": "870170a292f2df5a80c5c5ca6a4f3012015c85938069bd23889b68fc9fba3871",
+    "runtime_source_sha256": {
+      "model/sensor_distilled/live_pc.py": "7d37b781f6c86656b180f89fc3a645af1c3a37d0f98081ca2cd129a61e253308",
+      "model/sensor_distilled/rtl_runtime.py": "0866b019a2a272578d8ffb3757cdf308fcd63a14ed081f20e19d44082ee92ec3",
+      "model/sensor_distilled/calibration.py": "e5a25f2c8191622b8997d5b6f26075e3bf23d0232790a4f18847b59a813a4503",
+      "model/sensor_distilled/phone_input.py": "4d2dbbfcccc51a81697533d64439eac83acceab0ba9bc29bd6d2fa8ae4a4762c",
+      "model/sensor_distilled/wifi_input.py": "9e1f35a39182c40000d762fc3aa1772e5518e901ef10852e56a582eb4d9800b4",
+      "model/sensor_distilled/desktop_entry.py": "308a278435c5cb7871f8a8df0f183e75b93524933197128bf19724cfd80bf546",
+      "model/sensor_distilled/app_paths.py": "7a3071874f2acf4e8020c3023f83f85777411f01d6ae6c71d0b6f8f618aaa42b",
+      "model/sensor_distilled/integer_features.py": "9d433101696df9ec37af1b9ad8fd0b1c9e07fdba38ff5d67a699f7a4dc9ba22e"
+    },
+    "packaged_rtl_selftest": {
+      "passed": true,
+      "backend": "soc-rtl",
+      "samples": 160,
+      "inferences": 3,
+      "source": "public HAPT fixture, no phone access",
+      "all_features_hidden_scores_match": true,
+      "seconds": 4.659157699992647,
+      "final_counters": {
+        "npu_starts": 3,
+        "dma_descriptors": 108,
+        "dma_bytes": 6720,
+        "stack_used": 192
+      }
+    },
+    "app_apk_sha256": "c75ec77418da25c15eb3ecd31b5af00e84ef22d1415f20e1cd7061d61fed8b66",
+    "app_source_sha256": "627a8deb1b4399edef5e003f4cad788545b85337e70fc15be6dcd774dae8e96e",
+    "app_source_files": {
+      "model/sensor_distilled/android/app/AndroidManifest.xml": "9608b28ef3bd93e291169b610c699ecfeae6e0402624c117b01fb671a2b52d77",
+      "model/sensor_distilled/android/app/MainActivity.java": "3f69f885138524fd5a8e7643e370f7c00780d101ff71f0fbe42e7bcd9adab05d",
+      "model/sensor_distilled/android/app/SensorOutbox.java": "9f1d64466804a50f07e3476b5a89f0a76f11ae702b1a365fc4b90a10be368410",
+      "model/sensor_distilled/android/app/SensorService.java": "63e1c6edff7de162e0e4832056cc11f9f09dd1bc7fa7109e83cd614025a2ab78",
+      "model/sensor_distilled/android/SensorStream.java": "bf83b7414c5214261453a10aec8efafa4da2e6f8387f8866a194240fc34978b1"
+    },
+    "permissions_unchanged": true,
+    "installed_and_exercised_on_phone": true,
+    "changes": [
+      "Callback copies into bounded512-event queue; one network writer serializes and flushes complete records",
+      "200ms host delivery delay withdraws stale output and invalidates in-flight RTL without clearing timestamp-continuous history",
+      "Actual >60ms timestamp gaps, missing callback sequence, invalid data and overflow still invalidate history",
+      "Callback timing, sequence, sender queue and UI range errors diagnosed without storing axes"
+    ],
+    "regressions": {
+      "calibration": 8,
+      "reference_stream": 5,
+      "phone_alignment_recovery": 9,
+      "actual_rtl_runtime": 3,
+      "two_pose_calibration": 4,
+      "wifi_auth_route_reconnect": 10,
+      "jvm_outbox": 1
+    },
+    "live_trials": [
+      {
+        "seconds_from_ready_to_stop": 67.657,
+        "raw_event_counts": {
+          "1": 3369,
+          "4": 3374
+        },
+        "timestamp_gaps": 1,
+        "callback_lags_ms": [
+          9.928646
+        ],
+        "sender_queue_peak": 2,
+        "callback_sequences_missing": false,
+        "numeric_range_errors": 0
+      },
+      {
+        "seconds_from_ready_to_stop": 77.437,
+        "raw_event_counts": {
+          "1": 3847,
+          "4": 3858
+        },
+        "timestamp_gaps": 2,
+        "callback_lags_ms": [
+          9.531771,
+          10.040105
+        ],
+        "sender_queue_peak": 2,
+        "callback_sequences_missing": false,
+        "numeric_range_errors": 0
+      }
+    ],
+    "remaining_issue": "Android-delivered accelerometer measurements still have111-121ms timestamp gaps during user sit-down trials; low queue peak and callback latency give no evidence of TLS sender backlog. Exact sensor/HAL/framework cause not established.",
+    "connection_ends": "User confirmed manually stopping/reconnecting after invalid input; these EOF events are not evidence of spontaneous network failure.",
+    "alternate_channel_probe": "Incomplete: USB disconnected; only ready/channels=3 received, no timing summaries. Cannot compare calibrated versus uncalibrated channels.",
+    "scope": "Real phone trials, no labeled accuracy claim; hardware RTL, firmware and model unchanged. Fast-transition source continuity remains unresolved."
   }
 }

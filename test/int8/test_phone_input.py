@@ -5,10 +5,27 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'model/sensor_distilled'))
-from phone_input import SixAxisSampler
+from phone_input import SixAxisSampler,PhoneReader
 
 
 class PhoneInputTests(unittest.TestCase):
+    def test_reset_diagnostics_distinguish_source_and_network_queue(self):
+        r=PhoneReader();logs=[];r.log=lambda event,**fields:logs.append((event,fields))
+        r.handle(dict(kind='heartbeat',queue_peak=2,accel_count=20,gyro_count=20))
+        for kind in (1,4):
+            r.handle(dict(kind='sensor',type=kind,time_ns=0,callback_ns=2000000,seq=1,values=[0,0,0]))
+        r.handle(dict(kind='sensor',type=1,time_ns=120000000,callback_ns=122000000,seq=2,values=[0,0,0]))
+        self.assertEqual(r.reset_count,1)
+        self.assertEqual(logs[0][1]['callback_lag_ms'],2)
+        self.assertEqual(logs[0][1]['sender_metrics']['queue_peak'],2)
+        self.assertNotIn('values',logs[0][1])
+
+    def test_skipped_callback_sequence_invalidates_history(self):
+        r=PhoneReader();r.log=lambda *args,**kwargs:None
+        for kind in (1,4):r.handle(dict(kind='sensor',type=kind,time_ns=0,seq=1,values=[0,0,0]))
+        r.handle(dict(kind='sensor',type=1,time_ns=40000000,seq=3,values=[0,0,0]))
+        self.assertEqual(r.reset_count,1);self.assertFalse(r.sampler.buffers[4])
+
     def event(self,kind,t,values):
         return dict(type=kind,time_ns=t,values=values)
 

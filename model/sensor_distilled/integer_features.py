@@ -17,7 +17,9 @@ def encode(samples):
         raise ValueError('Expected finite six-axis samples')
     q=np.rint(a*RAW_SCALE)
     if np.any(np.abs(q)>RAW_LIMIT):
-        raise ValueError('Raw Q8 sample exceeds supported +/-4095 range')
+        axis=int(np.argwhere(np.abs(q)>RAW_LIMIT)[0][-1])
+        raise ValueError('加速度超出当前Q8输入范围（约±16 g）' if axis<3 else
+                         '角速度超出当前Q8输入范围（约±16 rad/s）')
     return q.astype(np.int16)
 
 

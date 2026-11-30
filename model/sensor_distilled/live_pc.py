@@ -44,6 +44,9 @@ class LiveEngine:
         self.last_time = None
         self.prediction = None
 
+    def invalidate_results(self):
+        self.prediction=None
+
     def push(self, axes, timestamp):
         try:
             timestamp = float(timestamp)
@@ -443,6 +446,16 @@ class Window:
         for value in self.score_text:
             value.set('—')
 
+    def wait_for_input(self):
+        self.cancel_capture()
+        self.engine.invalidate_results()
+        self.prediction.set('输入延迟 · 等待新数据')
+        self.status.set('超过200 ms未收到新数据，旧预测已撤销；测量时间戳连续时保留滑窗，确认缺样才重新预热。')
+        self.latency.set('等待真实输入恢复，不用旧预测冒充实时结果')
+        for value in self.score_text:value.set('—')
+        if hasattr(self.reader,'log'):self.reader.log('host_input_delayed')
+        self.last_sample=None
+
     def draw(self):
         c = self.canvas
         c.delete('all')
@@ -475,12 +488,11 @@ class Window:
             try:
                 self.event(event)
             except (ValueError, TypeError, KeyError, OverflowError) as exc:
+                if hasattr(self.reader,'log'):self.reader.log('ui_input_error',reason=str(exc))
                 self.engine.reset()
                 self.reset_display('无效采样，已撤销结果：'+str(exc))
         if self.sensor_ready and self.last_sample is not None and time.monotonic()-self.last_sample > 0.2:
-            self.engine.reset()
-            self.reset_display('六轴采样已断流，旧结果已撤销。')
-            self.last_sample = None
+            self.wait_for_input()
         if self.rtl:
             for _ in range(32):
                 try:result=self.engine.results.get_nowait()

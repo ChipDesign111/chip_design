@@ -58,7 +58,7 @@ Interpolation waits until both real streams bracket a timestamp. A source gap
                 self.reset(cutoff,'传感器时间戳重复或倒退，重新预热')
                 return True,[]
             if delta>60_000_000:
-                self.reset(timestamp,f'传感器{kind}真实采样间隔{delta/1e6:.1f}ms，重新预热')
+                self.reset(timestamp,f'传感器{kind}测量时间戳缺口{delta/1e6:.1f}ms，重新预热')
                 gap = True
         self.times[kind].append(timestamp)
         history = self.times[kind]
@@ -138,6 +138,8 @@ class PhoneReader:
         self.raw_times = {1:[],4:[]}
         self.reset_count = 0
         self.sampler = SixAxisSampler()
+        self.source_seq={}
+        self.transport_metrics={}
         self.diagnostics_path = state_dir()/'phone_diagnostics.jsonl'
 
     def log(self,event,**fields):
@@ -186,7 +188,12 @@ class PhoneReader:
         return devices[0]
 
     def handle(self,event,transport='USB'):
-        if event.get('kind')=='ready':
+        if event.get('kind')=='error':
+            raise RuntimeError('手机采集器：'+str(event.get('message','unknown')))
+        if event.get('kind')=='heartbeat':
+            self.transport_metrics={k:event[k] for k in ('queue_peak','accel_count','gyro_count')
+                                    if isinstance(event.get(k),int) and event[k]>=0}
+        elif event.get('kind')=='ready':
             pid = event['pid']
             if not isinstance(pid,int) or pid<=1:
                 raise ValueError('Invalid collector PID')
@@ -199,14 +206,27 @@ class PhoneReader:
         elif event.get('kind')=='sensor':
             received=time.perf_counter()
             typ = event['type']
+            skipped=False
+            if 'seq' in event:
+                seq=event['seq'];previous=self.source_seq.get(typ)
+                if not isinstance(seq,int) or seq<1 or (previous is not None and seq<=previous):
+                    raise ValueError('Invalid callback sequence')
+                skipped=previous is not None and seq!=previous+1
+                if skipped:self.sampler.reset(event['time_ns'],'手机回调序号缺失，重新预热')
+                self.source_seq[typ]=seq
             gap,rows = self.sampler.push(event)
+            gap=gap or skipped
             self.raw_counts[typ] += 1
             self.raw_times[typ].append(event['time_ns'])
             self.raw_times[typ] = self.raw_times[typ][-256:]
             if gap:
                 self.reset_count+=1
+                callback=event.get('callback_ns')
+                lag=(callback-event['time_ns'])/1e6 if isinstance(callback,int) else None
                 self.log('sampling_reset',reason=self.sampler.last_reason,source_type=typ,
-                         source_time_ns=event['time_ns'],reset_count=self.reset_count)
+                         source_time_ns=event['time_ns'],reset_count=self.reset_count,
+                         callback_lag_ms=lag,callback_sequence=event.get('seq'),
+                         sender_metrics=self.transport_metrics)
                 self.emit(dict(kind='reset',message=self.sampler.last_reason or '采样断流，重新积累128组。'))
             for row in rows:
                 row['host_received_at']=received

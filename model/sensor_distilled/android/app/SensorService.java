@@ -14,10 +14,11 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Process;
+import android.os.SystemClock;
 import android.util.Base64;
 import java.io.PrintStream;
+import java.io.BufferedOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 import java.util.Timer;
 import java.util.TimerTask;
 import javax.net.ssl.SSLSocket;
@@ -32,7 +33,8 @@ public final class SensorService extends Service implements SensorEventListener 
     private volatile boolean stopped;
     private SensorManager sensors;
     private HandlerThread callbacks;
-    private Timer heartbeat,watchdog;
+    private Timer watchdog;
+    private final SensorOutbox outbox=new SensorOutbox();
 
     public IBinder onBind(Intent intent) { return null; }
 
@@ -62,7 +64,7 @@ public final class SensorService extends Service implements SensorEventListener 
                 socket=SensorStream.openWifiSocket(new String[]{"--wifi-listen",c.getString("phone"),
                     c.getString("port"),c.getString("host"),c.getString("keys"),c.getString("token")});
                 if(stopped) {socket.close();return;}
-                output=new PrintStream(socket.getOutputStream(),true,"UTF-8");
+                output=new PrintStream(new BufferedOutputStream(socket.getOutputStream(),4096),false,"UTF-8");
                 output.println("{\"kind\":\"hello\",\"token\":\""+c.getString("token")+"\"}");
                 output.println("{\"kind\":\"ready\",\"pid\":"+Process.myPid()+",\"period_us\":20000,\"source_sha256\":\""+BuildInfo.SOURCE_SHA256+"\"}");sent();
                 synchronized(this) {
@@ -74,9 +76,20 @@ public final class SensorService extends Service implements SensorEventListener 
                     Handler handler=new Handler(callbacks.getLooper());
                     if(!sensors.registerListener(this,accel,20000,handler) || !sensors.registerListener(this,gyro,20000,handler))
                         throw new IllegalStateException("Subscription failed");
-                    heartbeat=new Timer(true);heartbeat.scheduleAtFixedRate(new TimerTask() {
-                        public void run() {PrintStream out=output;if(out!=null){out.println("{\"kind\":\"heartbeat\"}");sent();}}
-                    },1000,1000);
+                }
+                long heartbeatAt=System.nanoTime();
+                while(!stopped) {
+                    if(outbox.overflowed()) {
+                        output.println("{\"kind\":\"error\",\"message\":\"手机发送队列溢出，采集已停止；未补造丢失数据\"}");
+                        sent();stopSelf();return;
+                    }
+                    SensorOutbox.Sample sample=outbox.poll(500);
+                    if(sample!=null){output.println(sample.line());sent();}
+                    if(System.nanoTime()-heartbeatAt>=1000000000L) {
+                        output.println("{\"kind\":\"heartbeat\",\"queue_peak\":"+outbox.peak()+
+                            ",\"accel_count\":"+outbox.accelCount()+",\"gyro_count\":"+outbox.gyroCount()+"}");
+                        sent();heartbeatAt=System.nanoTime();
+                    }
                 }
             } catch(Exception error) {stopSelf();}
         },"sensor-tls").start();
@@ -89,19 +102,16 @@ public final class SensorService extends Service implements SensorEventListener 
     }
 
     public void onSensorChanged(SensorEvent event) {
-        PrintStream out=output;
         int type=event.sensor.getType();
-        if(!stopped && out!=null && (type==1 || type==4) && event.values.length>=3) {
-            out.printf(Locale.US,"{\"kind\":\"sensor\",\"type\":%d,\"time_ns\":%d,\"values\":[%.9g,%.9g,%.9g]}%n",
-                type,event.timestamp,event.values[0],event.values[1],event.values[2]);sent();
-        }
+        if(!stopped && (type==1 || type==4) && event.values.length>=3)
+            outbox.offer(type,event.timestamp,SystemClock.elapsedRealtimeNanos(),event.values);
     }
     public void onAccuracyChanged(Sensor sensor,int accuracy) { }
 
     public synchronized void onDestroy() {
         stopped=true;
         if(socket!=null)try{socket.close();}catch(Exception ignored){}
-        if(heartbeat!=null)heartbeat.cancel();if(watchdog!=null)watchdog.cancel();
+        if(watchdog!=null)watchdog.cancel();
         if(sensors!=null)sensors.unregisterListener(this);
         if(callbacks!=null)callbacks.quitSafely();
         stopForeground(true);super.onDestroy();

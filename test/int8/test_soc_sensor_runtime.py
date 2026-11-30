@@ -62,5 +62,24 @@ class DesktopRtlTests(unittest.TestCase):
             self.compare(last,self.frames[-1])
         finally:engine.close()
 
+    def test_delayed_delivery_preserves_window_and_discards_stale_rtl(self):
+        engine=RtlWindowEngine()
+        try:
+            for i,raw in enumerate(self.raw[:128]):engine.push(raw.astype(float)/256,i/50)
+            generation=engine.generation;engine.invalidate_results()
+            self.assertGreater(engine.generation,generation)
+            self.assertEqual(len(engine.raw),128);self.assertEqual(engine.samples,128)
+            for i in range(128,160):engine.push(self.raw[i].astype(float)/256,i/50)
+            deadline=time.monotonic()+30;last=None
+            while time.monotonic()<deadline:
+                try:result=engine.results.get(timeout=.2)
+                except queue.Empty:continue
+                self.assertNotIn('error',result)
+                if result['generation']==engine.generation and result['sample']==160:last=result;break
+            self.assertIsNotNone(last);self.compare(last,self.frames[-1])
+            result=engine.push(self.raw[0].astype(float)/256,10)
+            self.assertTrue(result['gap']);self.assertEqual(engine.samples,1)
+        finally:engine.close()
+
 
 if __name__=='__main__':unittest.main()

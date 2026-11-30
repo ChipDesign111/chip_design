@@ -93,8 +93,10 @@ class TlsSession:
     def message(stream):
         line=stream.readline(4097)
         if not line:raise EOFError('Wi-Fi 数据连接已关闭；重新启动需接回 USB')
-        if len(line)>4096 or not line.endswith(b'\n'):
+        if len(line)>4096:
             raise ValueError('Wi-Fi message exceeds limit')
+        if not line.endswith(b'\n'):
+            raise EOFError('Wi-Fi 连接在一条消息结束前关闭，当前输出已撤销')
         value=json.loads(line)
         if not isinstance(value,dict):raise ValueError('Expected Wi-Fi event object')
         return value

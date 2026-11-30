@@ -61,8 +61,9 @@ class WifiInputTests(unittest.TestCase):
                 phone_route('42: wlan0: <UP>\n    inet 10.7.1.2/16 scope global wlan0')
 
     def test_bounded_messages_and_eof(self):
-        for data in (b'x'*4097,b'{"kind":"sensor"}',b'[]\n'):
+        for data in (b'x'*4097,b'[]\n'):
             with self.assertRaises(ValueError):TlsSession.message(io.BytesIO(data))
+        with self.assertRaises(EOFError):TlsSession.message(io.BytesIO(b'{"kind":"sensor"}'))
         with self.assertRaises(EOFError):TlsSession.message(io.BytesIO(b''))
 
     def exchange(self,mode):

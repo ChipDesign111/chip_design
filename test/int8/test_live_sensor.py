@@ -2,15 +2,29 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import Mock
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'model/sensor_distilled'))
-from live_pc import LiveEngine
+from live_pc import LiveEngine,Window
 
 
 class LiveSensorTests(unittest.TestCase):
+    def test_delivery_pause_withdraws_result_but_retains_real_window(self):
+        engine=LiveEngine()
+        for i in range(128):engine.push([0,0,1,0,0,0],i/50)
+        window=Window.__new__(Window);window.engine=engine
+        for name in ('cancel_capture','prediction','status','latency','reader'):setattr(window,name,Mock())
+        window.score_text=[Mock() for _ in range(6)]
+        window.wait_for_input()
+        self.assertIsNone(engine.prediction);self.assertEqual(engine.stream.samples,128)
+        for i in range(128,144):result=engine.push([0,0,1,0,0,0],i/50)
+        self.assertIsNotNone(result['prediction']);self.assertEqual(result['samples'],144)
+        result=engine.push([0,0,1,0,0,0],10)
+        self.assertTrue(result['gap']);self.assertEqual(result['samples'],1)
+
     def test_frozen_soc_scores_and_causal_schedule(self):
         with np.load(ROOT/'model/sensor_distilled/export6/replay.npz') as z:
             samples = z['samples'][:160]

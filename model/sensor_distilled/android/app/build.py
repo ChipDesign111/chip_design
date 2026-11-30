@@ -19,7 +19,7 @@ def build(sdk,d8,out):
     sdk=Path(sdk).resolve();d8=Path(d8).resolve();out=Path(out).resolve()
     android=next(sdk.rglob('android.jar'));aapt=next(sdk.rglob('aapt2.exe'))
     signer=next(sdk.rglob('apksigner.jar'));zipalign=next(sdk.rglob('zipalign.exe'))
-    sources=[HERE/'AndroidManifest.xml',HERE/'MainActivity.java',HERE/'SensorService.java',HERE.parent/'SensorStream.java']
+    sources=[HERE/'AndroidManifest.xml',*sorted(HERE.glob('*.java')),HERE.parent/'SensorStream.java']
     hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
     fingerprint=hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()
     out.parent.mkdir(parents=True,exist_ok=True)

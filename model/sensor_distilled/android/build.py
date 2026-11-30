@@ -13,9 +13,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def build(d8, out):
+def build(d8, out, source=None):
     d8, out = Path(d8).resolve(), Path(out).resolve()
-    source = Path(__file__).with_name('SensorStream.java')
+    source = Path(source).resolve() if source else Path(__file__).with_name('SensorStream.java')
     out.parent.mkdir(parents=True, exist_ok=True)
     # Isolate each build so removed anonymous classes cannot enter the new dex.
     with tempfile.TemporaryDirectory(prefix='collector_',dir=out.parent) as directory:
@@ -33,5 +33,6 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--d8',type=Path,required=True)
     p.add_argument('--out',type=Path,default=ROOT/'tools/local/android/sensor-reader.zip')
+    p.add_argument('--source',type=Path,help='Optional standalone Java diagnostic source')
     a = p.parse_args()
-    build(a.d8,a.out)
+    build(a.d8,a.out,a.source)

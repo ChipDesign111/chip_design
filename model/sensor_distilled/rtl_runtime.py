@@ -86,6 +86,12 @@ class RtlWindowEngine:
             self.generation+=1;self.pending=None
         self.raw.clear();self.samples=0;self.last_time=None;self.prediction=None
 
+    def invalidate_results(self):
+        """Withdraw stale output, retain real history until timestamp continuity is known."""
+        with self.lock:
+            self.generation+=1;self.pending=None
+        self.prediction=None
+
     def push(self,axes,timestamp):
         try:
             timestamp=float(timestamp);raw=encode(axes)
