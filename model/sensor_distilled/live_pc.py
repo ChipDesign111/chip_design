@@ -127,11 +127,12 @@ class SensorReader:
 
 
 class Window:
-    def __init__(self, root):
+    def __init__(self, root, reader=None):
         import tkinter as tk
         from tkinter import ttk
         self.root, self.tk, self.ttk = root, tk, ttk
-        root.title('六轴动作识别 · 电脑实时传感器测试')
+        self.phone = reader is not None
+        root.title('六轴动作识别 · '+('USB手机后台采集' if self.phone else '电脑实时传感器测试'))
         root.geometry('1040x790')
         root.minsize(900, 720)
         ttk.Style().configure('TLabel', font=('Microsoft YaHei UI', 10))
@@ -141,7 +142,7 @@ class Window:
                   font=('Microsoft YaHei UI', 19, 'bold')).pack(anchor='w')
         ttk.Label(frame, text='整数功能仿真 · 规则已与完整 SoC RTL 核对 · 本窗口不运行 RTL/计时仿真',
                   foreground='#555555').pack(anchor='w', pady=(6, 14))
-        self.status = tk.StringVar(value='正在检测 Windows 运动传感器…')
+        self.status = tk.StringVar(value='正在连接 USB 手机…' if self.phone else '正在检测 Windows 运动传感器…')
         ttk.Label(frame, textvariable=self.status, wraplength=960, foreground='#a24c00').pack(anchor='w')
         self.prediction = tk.StringVar(value='等待真实六轴输入')
         ttk.Label(frame, textvariable=self.prediction, font=('Microsoft YaHei UI', 30, 'bold')).pack(pady=(16, 6))
@@ -165,9 +166,11 @@ class Window:
             value = tk.StringVar(value='—')
             ttk.Label(cell, textvariable=value, font=('Consolas', 14, 'bold')).pack()
             self.score_text.append(value)
-        self.light = tk.StringVar(value='光照传感器：检测中（仅作设备诊断，不输入动作模型）')
+        self.light = tk.StringVar(value=('手机仅后台订阅加速度计和陀螺仪；无前台页面，关闭本窗口后停止并清理临时采集器。'
+                                       if self.phone else '光照传感器：检测中（仅作设备诊断，不输入动作模型）'))
         ttk.Label(frame, textvariable=self.light, wraplength=960).pack(anchor='w', pady=(8, 8))
-        ttk.Label(frame, text='模型训练场景是腰部佩戴。移动电脑只验证输入/计算链路；电脑姿态与佩戴位置未经校准，'
+        ttk.Label(frame, text=('模型训练场景是腰部佩戴；手机需固定在腰部，当前佩戴方向未经校准。'
+                  if self.phone else '模型训练场景是腰部佩戴。移动电脑只验证输入/计算链路；电脑姿态与佩戴位置未经校准，')+
                   '预测不能作为动作识别准确率。缺失轴不会补零；断流会清空滑窗。',
                   foreground='#666666', wraplength=960).pack(anchor='w')
         ttk.Button(frame, text='重新预热滑窗', command=self.reset).pack(anchor='e', pady=(10, 0))
@@ -175,7 +178,7 @@ class Window:
         self.history = deque(maxlen=250)
         self.last_sample = None
         self.sensor_ready = False
-        self.reader = SensorReader()
+        self.reader = reader if reader is not None else SensorReader()
         self.reader.start()
         root.protocol('WM_DELETE_WINDOW', self.close)
         root.after(50, self.poll)
@@ -192,7 +195,9 @@ class Window:
         kind = event.get('kind')
         if kind == 'status':
             self.sensor_ready = bool(event['ready'])
-            if self.sensor_ready:
+            if event.get('source') == 'phone':
+                self.status.set(event['message'])
+            elif self.sensor_ready:
                 self.status.set('已连接真实加速度计和陀螺仪，50 Hz 采集；正在预热。')
             elif event.get('reason') == 'sensor_rate_below_50hz':
                 self.status.set('运动传感器不支持当前50 Hz输入，停止识别；不能冒充已满足采样率。')
@@ -203,6 +208,9 @@ class Window:
                 self.prediction.set('六轴输入不可用 · 不生成预测')
         elif kind == 'light':
             self.light.set(f"实时光照：{event['lux']:.1f} lux（光照不能替代加速度与角速度，不输入动作模型）")
+        elif kind == 'reset':
+            self.engine.reset()
+            self.reset_display(event['message'])
         elif kind == 'sample':
             result = self.engine.push(event['axes'], event['time_s'])
             self.last_sample = time.monotonic()
@@ -218,7 +226,7 @@ class Window:
                 self.prediction.set(LABELS[prediction['label']-1]+'（模型输出）')
                 for value, score in zip(self.score_text, prediction['scores']):
                     value.set(str(score))
-                self.status.set(f"整数功能仿真 · 当前窗口结束于第 {prediction['sample']} 组 · 输入50 Hz · 未做电脑佩戴校准")
+                self.status.set(f"整数功能仿真 · 当前窗口结束于第 {prediction['sample']} 组 · 输入50 Hz · 未做佩戴方向校准")
         elif kind == 'error':
             self.sensor_ready = False
             self.engine.reset()
@@ -281,7 +289,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--probe', action='store_true', help='Print real Windows sensor availability and exit')
     parser.add_argument('--headless', type=float, metavar='SECONDS', help='Read real sensor messages without a GUI')
+    parser.add_argument('--phone',action='store_true',help='Authorized temporary background Android USB sensor reader')
+    parser.add_argument('--adb',type=Path,help='ADB executable, for --phone')
+    parser.add_argument('--dex',type=Path,help='Built sensor-reader.zip, for --phone')
     args = parser.parse_args()
+    if args.phone and (args.probe or args.headless is not None):
+        parser.error('--phone uses the live GUI; --probe/--headless are Windows-reader options')
     if args.probe or args.headless is not None:
         if args.headless is not None and args.headless <= 0:
             parser.error('--headless requires a positive duration')
@@ -297,7 +310,11 @@ def main():
                 process.terminate()
     import tkinter as tk
     root = tk.Tk()
-    Window(root)
+    if args.phone:
+        from phone_input import PhoneReader
+        Window(root,PhoneReader(args.adb,args.dex))
+    else:
+        Window(root)
     root.mainloop()
 
 

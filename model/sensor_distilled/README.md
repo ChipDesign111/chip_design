@@ -45,6 +45,24 @@ CUDA_VISIBLE_DEVICES=<one-GPU-UUID> CUBLAS_WORKSPACE_CONFIG=:4096:8 python model
 
 电脑方向与腰部佩戴坐标未校准，移动电脑可检查数据链路，不能据此认定六类动作识别准确。传感器API依据[Microsoft加速度计说明](https://learn.microsoft.com/en-us/windows/apps/develop/devices-sensors/use-the-accelerometer)与[陀螺仪说明](https://learn.microsoft.com/en-us/windows/apps/develop/devices-sensors/use-the-gyrometer)。功能测试：`python -m unittest discover -s test/int8 -p test_live_sensor.py`。
 
+### USB手机后台六轴输入
+
+经用户确认后，`python model/sensor_distilled/live_pc.py --phone`在已授权USB调试的Android兼容手机上运行临时采集进程。本轮实测Mate 60、HarmonyOS 4.2.0（Android API 31），两种物理传感器约49.97Hz；有限流测试收到315组六轴输入并完成12次预测，结束后临时文件删除验证通过。实时窗口已核对真实读数、连续滑窗及模型分数更新；这仍是整数功能模型，不是SoC指令/RTL实时执行或六类准确率验证。
+
+采集器源码在[android/SensorStream.java](android/SensorStream.java)。它仅订阅包含重力的加速度计与陀螺仪，经ADB标准输出传回电脑；不安装APK，不启动手机界面，不读取个人文件或更改系统设置。传感器工作和后台进程会消耗少量资源；没有唤醒锁，手机休眠导致断流时窗口撤销旧结果。电脑按两种传感器的原始时间戳插值到统一50Hz，不补齐缺失轴，也不外推未来测量。模型使用g和rad/s，Android加速度m/s²除以9.80665；佩戴方向仍需匹配训练场景。
+
+仅向手机`/data/local/tmp/chipdesign_sensor_<随机名>.zip`写入本次临时采集器，退出时取消自己的订阅并删除自己的文件。关闭电脑窗口会停止采集；USB断开后进程通过输出心跳检查退出，本次采集另有30分钟自动结束上限。进程结束后再次采集需重新打开窗口。采集器和依赖留在忽略目录`tools/local/android/`，不随Git分发。
+
+本地构建需要JDK及[Google D8/R8](https://r8.googlesource.com/r8)（本轮9.5.34），USB连接使用[Google Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（本轮ADB 37.0.3）。准备依赖后执行：
+
+```bash
+python model/sensor_distilled/android/build.py --d8 tools/local/android/r8.jar
+python model/sensor_distilled/live_pc.py --phone
+python -m unittest discover -s test/int8 -p test_phone_input.py
+```
+
+默认ADB路径是`tools/local/android/platform-tools/adb.exe`；也可用`--adb`和`--dex`指定本地工具。连接前需要用户在手机开启USB调试并授权电脑，程序不会代为修改这些设置。
+
 ## 历史记录：十二类与两遍原生NPU
 
 ### 片内CPU特征＋不补齐的两遍NPU计算
