@@ -17,12 +17,13 @@ from .runtime import BASE,ROOT,source_hashes
 
 def header(package,mult,bias):
     first,activation,last=package.nodes
-    if first['qweight'].shape!=(32,64) or last['qweight'].shape!=(12,32) or activation['op']!='relu':
-        raise ValueError('This model frontend requires 64->32->12 with ReLU')
+    classes=last['qweight'].shape[0]
+    if first['qweight'].shape!=(32,64) or last['qweight'].shape!=(classes,32) or classes not in (6,12) or activation['op']!='relu':
+        raise ValueError('This model frontend requires 64->32->6/12 with ReLU')
     qw=last['qweight']
     from .runtime import pack_layer,Layer
     w1=pack_layer(Layer(first['qweight'].tolist(),first['qbias'].tolist()))[0]
-    w2=bytes(int(qw[g*6+o,k])&255 for g in range(2) for k in range(32) for o in range(6))
+    w2=bytes(int(qw[g*6+o,k])&255 for g in range(classes//6) for k in range(32) for o in range(6))
     if first['accumulator_bound']>=(1<<21) or np.max(np.abs(last['qbias'].astype(np.int64))+127*np.abs(qw.astype(np.int64)).sum(1))>=(1<<21):
         raise ValueError('Native INT22 accumulation could overflow')
     ratio=package.graph['tensors'][package.graph['input']]['scale']*first['weight_scale']/package.graph['tensors'][activation['name']]['scale']
@@ -37,7 +38,8 @@ def header(package,mult,bias):
     for typ,name,values,const in arrays:
         text.append('static %s%s %s[%d] __attribute__((aligned(8))) = {%s};' %
                     ('const ' if const else '',typ,name,len(values),','.join(str(int(v)) for v in values)))
-    text+=['#define NATIVE_MULT %d'%multiplier,'#define NATIVE_SHIFT %d'%shift]
+    text+=['#define NATIVE_MULT %d'%multiplier,'#define NATIVE_SHIFT %d'%shift,
+           '#define CLASS_COUNT %d'%classes,'#define NATIVE_GROUPS %d'%(classes//6)]
     return '\n'.join(text)+'\n'
 
 
@@ -78,10 +80,11 @@ def build(package,mult,bias,directory,*,host='hina'):
     image[symbols['__stack_bottom']['address']-BASE:symbols['__stack_top']['address']-BASE]=b'\xa5'*256
     native_mult=int((directory/'model_params.h').read_text().split('#define NATIVE_MULT ')[1].splitlines()[0])
     native_shift=int((directory/'model_params.h').read_text().split('#define NATIVE_SHIFT ')[1].splitlines()[0])
-    meta=dict(target='sensor-native-q8-v1',input='six INT16 Q8 values per request',sample_hz=50,window=128,hop=16,
-        fc_npu_starts=2,symbols=symbols,free_bytes=symbols['__stack_bottom']['address']-symbols['__bss_end']['address'],stack_bytes=256,
-        native_mult=native_mult,native_shift=native_shift,stored_weight_bytes=2432,weight_dma_bytes_per_inference=4480,
-        integer_contract='Q8 raw -> Q12 integer features -> ties-even affine INT8 -> native one-step UINT16 requant+ReLU -> two native 6-output INT22 score groups; global argmax on CPU',
+    classes=package.nodes[-1]['qweight'].shape[0]
+    meta=dict(target='sensor-native-q8-v1',classes=classes,input_scale=package.graph['tensors'][package.graph['input']]['scale'],input='six INT16 Q8 values per request',sample_hz=50,window=128,hop=16,
+        fc_npu_starts=classes//6,symbols=symbols,free_bytes=symbols['__stack_bottom']['address']-symbols['__bss_end']['address'],stack_bytes=256,
+        native_mult=native_mult,native_shift=native_shift,stored_weight_bytes=2048+classes*32,weight_dma_bytes_per_inference=2240*(classes//6),
+        integer_contract='Q8 raw -> Q12 integer features -> ties-even affine INT8 -> native one-step UINT16 requant+ReLU -> %d native 6-output INT22 score groups; '%(classes//6)+('NPU argmax' if classes==6 else 'global argmax on CPU'),
         source_sha256=source_hashes(),firmware_sha256=hashlib.sha256(image).hexdigest(),
         compiler='clang RV32IMC_Zicsr -Oz freestanding, no floating point',build_host=host)
     meta['generated_sha256']={name:hashlib.sha256((directory/name).read_bytes()).hexdigest()
@@ -115,8 +118,9 @@ def simulate(directory,raw_samples,frames,*,vsim='vsim',timeout=14400,prepare_on
     protected[:address('__bss_start')-BASE]=1
     protected[address('__bss_end')-BASE:address('__stack_bottom')-BASE]=1
     words(work/'protect.hex',[sum(int(protected[i+j])<<j for j in range(4)) for i in range(0,8192,4)])
+    classes=meta.get('classes',12)
     config=[len(raw_samples),address('sensor_sample'),address('feature_input'),address('hidden_output'),address('output_scores'),
-            address('history'),address('__stack_bottom'),address('__stack_top'),400000,0,0,0,address('fc1_weights'),address('fc2_weights'),0,0]
+            address('history'),address('__stack_bottom'),address('__stack_top'),400000,0,0,0,address('fc1_weights'),address('fc2_weights'),classes,classes//6]
     words(work/'config.hex',config)
     words(work/'samples.hex',struct.unpack('<%dI'%(raw_samples.size//2),raw_samples.astype('<i2').tobytes()))
     expected=[]
@@ -125,7 +129,7 @@ def simulate(directory,raw_samples,frames,*,vsim='vsim',timeout=14400,prepare_on
         expected.extend(struct.unpack('<8I',hidden.tobytes()))
         expected.extend(int(v)&0xffffffff for v in scores)
         expected.append(int(np.argmax(scores))+1)
-    if len(expected)//37!=(len(raw_samples)-128)//16+1:raise ValueError('Reference frame count mismatch')
+    if len(expected)//(25+classes)!=(len(raw_samples)-128)//16+1:raise ValueError('Reference frame count mismatch')
     words(work/'expected.hex',expected)
     sources=[]
     for line in (ROOT/'rtl/filelist.f').read_text().splitlines():

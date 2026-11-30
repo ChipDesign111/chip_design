@@ -22,7 +22,7 @@ from model import student, teacher
 
 def scores(logits, labels):
     pred = logits.argmax(1)
-    matrix = np.zeros((12, 12), dtype=int)
+    matrix = np.zeros((logits.shape[1], logits.shape[1]), dtype=int)
     np.add.at(matrix, (labels, pred), 1)
     recall = matrix.diagonal()/np.maximum(matrix.sum(1), 1)
     precision = matrix.diagonal()/np.maximum(matrix.sum(0), 1)
@@ -55,6 +55,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--epochs', type=int, default=180)
     p.add_argument('--seed', type=int, default=20261130)
+    p.add_argument('--classes', type=int, choices=(6,12), default=6)
     args = p.parse_args(); args.out.mkdir(parents=True, exist_ok=True)
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     torch.set_num_threads(4)
@@ -69,6 +70,8 @@ def main():
     else:
         x, y, people, exp, end = prepare(args.data)
         np.savez_compressed(cache, x=x, y=y, people=people, exp=exp, end=end)
+    keep=y<args.classes
+    x,y,people,exp,end=(a[keep] for a in (x,y,people,exp,end))
     official_train = set(np.loadtxt(args.data/'Train/subject_id_train.txt', dtype=int))
     validation_people = {5, 16, 23, 29}
     train = np.isin(people, sorted(official_train-validation_people))
@@ -78,14 +81,14 @@ def main():
     x = normalize(x, mean, std)
     tx = torch.tensor(x[train], device=device); ty = torch.tensor(y[train], dtype=torch.long, device=device)
     vx = torch.tensor(x[val], device=device); vy = y[val]
-    counts = np.bincount(y[train], minlength=12)
+    counts = np.bincount(y[train], minlength=args.classes)
     weights = torch.tensor(1/np.maximum(counts, 1), dtype=torch.float32)[ty.cpu()]
     reports = {}
     models = {}
     start = time.monotonic()
     for name in ('teacher', 'student_ce', 'student_kd'):
         torch.manual_seed(args.seed+(0 if name == 'teacher' else 1))
-        net = (teacher() if name == 'teacher' else student()).to(device)
+        net = (teacher(args.classes) if name == 'teacher' else student(args.classes)).to(device)
         optim = torch.optim.AdamW(net.parameters(), lr=0.002, weight_decay=0.001)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optim, args.epochs, eta_min=0.0001)
         best, state = -1, None
@@ -117,10 +120,10 @@ def main():
     acc = next((args.data/'RawData').glob('acc_exp%02d_user*.txt' % chosen))
     raw = np.concatenate([np.loadtxt(acc), np.loadtxt(acc.with_name(acc.name.replace('acc_', 'gyro_')))], axis=1).astype(np.float32)
     np.savez_compressed(args.out/'replay.npz', samples=raw, intervals=np.loadtxt(args.data/'RawData/labels.txt', dtype=int)[np.loadtxt(args.data/'RawData/labels.txt', dtype=int)[:, 0] == chosen], experiment=chosen)
-    report = dict(dataset='UCI HAPT 341 raw signals', seed=args.seed, epochs=args.epochs,
+    report = dict(dataset='UCI HAPT 341 raw signals', classes=args.classes, seed=args.seed, epochs=args.epochs,
         input='128 past samples, 50 Hz, hop 16; host-side 64 features', label='activity at last sample; gaps excluded from scoring',
         train_people=sorted(int(v) for v in official_train-validation_people), validation_people=sorted(validation_people),
-        test_people=sorted(set(int(v) for v in people[test])), counts={n: np.bincount(y[m], minlength=12).tolist() for n,m in [('train',train),('validation',val),('test',test)]},
+        test_people=sorted(set(int(v) for v in people[test])), counts={n: np.bincount(y[m], minlength=args.classes).tolist() for n,m in [('train',train),('validation',val),('test',test)]},
         gpu=torch.cuda.get_device_name(0), torch=torch.__version__, training_seconds=time.monotonic()-start,
         distillation=dict(temperature=3, ce_weight=0.5, kl_weight=0.5), models=reports,
         files_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in args.out.glob('*.pt')})

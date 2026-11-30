@@ -1,7 +1,8 @@
 /* Model-specific raw six-axis frontend. No floating point or external MCU.
  * Raw input: signed Q8 physical units (g and rad/s), each in [-4095,4095].
- * All FC, hidden requantization and ReLU use two native 64->32->6 executions.
- * Both executions share the single SRAM FC1 weight array; no weight padding.
+ * FC, hidden requantization and ReLU use native 64->32->6 executions.
+ * Six classes use one execution; the historical twelve-class case uses two.
+ * The SRAM FC1 weights are stored once; no weight padding.
  */
 #include <stdint.h>
 #include "model_params.h"
@@ -13,7 +14,7 @@ enum { MARK=0, REQUEST=2, ACK=3, CYCLES=4, STATUS=5, FEATURE_CYCLES=6,
 
 volatile int16_t sensor_sample[6] __attribute__((aligned(4)));
 int8_t feature_input[64] __attribute__((aligned(4)));
-int32_t output_scores[12];
+int32_t output_scores[CLASS_COUNT];
 uint8_t hidden_output[32] __attribute__((aligned(4)));
 static int16_t history[128*6];
 static uint32_t head, filled, samples, inferences;
@@ -100,7 +101,7 @@ static void network(void) {
     const uint32_t *input=(const uint32_t *)feature_input;
     for(uint32_t i=0;i<16;++i)NPU[16+i]=input[i];
     int32_t best=INT32_MIN;uint32_t label=0;
-    for(uint32_t group=0;group<2;++group) {
+    for(uint32_t group=0;group<NATIVE_GROUPS;++group) {
         run(fc2_weights+group*192,group);
         for(uint32_t i=0;i<8;++i) {
             uint32_t value=NPU[672+i];
@@ -109,8 +110,14 @@ static void network(void) {
         }
         for(uint32_t i=0;i<6;++i) {
             int32_t x=(int32_t)NPU[704+i];
-            output_scores[group*6+i]=x;if(x>best){best=x;label=group*6+i+1;}
+            output_scores[group*6+i]=x;
+#if CLASS_COUNT != 6
+            if(x>best){best=x;label=group*6+i+1;}
+#endif
         }
+#if CLASS_COUNT == 6
+        label=NPU[2]+1;
+#endif
         NPU[0]=2;
     }
     MB[CLASS]=label;

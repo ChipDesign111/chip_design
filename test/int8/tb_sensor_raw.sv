@@ -82,18 +82,18 @@ module tb_sensor_raw;
             sba_read(32'h80001fd0,observed);service_cycles=observed;
             if(service_cycles==0 || tick-frame_tick>=cfg[8])$fatal(1,"20ms sample deadline exceeded %0d",tick-frame_tick);
             expected_now=(index+1>=128 && ((index+1-128)%16)==0)?1:0;
-            if(starts-before_starts!=2*expected_now || descriptors-before_dma!=72*expected_now || dma_bytes-before_bytes!=4480*expected_now)
+            if(starts-before_starts!=cfg[15]*expected_now || descriptors-before_dma!=36*cfg[15]*expected_now || dma_bytes-before_bytes!=2240*cfg[15]*expected_now)
                 $fatal(1,"Unexpected NPU work before warmup or at wrong hop sample=%0d starts=%0d",index+1,starts-before_starts);
             expected_frames=index+1<128?0:(index+1-128)/16+1;
             wait_word(32'h80001fe0,expected_frames);wait_word(32'h80001fec,expected_frames==0?0:1);
             if(expected_now)begin
                 frame=(index+1-128)/16;
-                for(i=0;i<36;i=i+1)begin
+                for(i=0;i<24+cfg[14];i=i+1)begin
                     sba_read(i<16?cfg[2]+4*i:i<24?cfg[3]+4*(i-16):cfg[4]+4*(i-24),observed);
-                    wanted=golden[frame*37+i];
+                    wanted=golden[frame*(25+cfg[14])+i];
                     if(observed!==wanted)$fatal(1,"CPU feature/hidden/score mismatch sample=%0d word=%0d actual=%h expected=%h",index+1,i,observed,wanted);
                 end
-                wait_word(32'h80001fe4,golden[frame*37+36]);wait_word(32'h80001ff0,index+1);
+                wait_word(32'h80001fe4,golden[frame*(25+cfg[14])+24+cfg[14]]);wait_word(32'h80001ff0,index+1);
                 sba_read(32'h80001fd8,observed);feature_cycles=observed;
                 sba_read(32'h80001fdc,observed);network_cycles=observed;
                 $fdisplay(fd,"%0d,%0d,%0d,%0d,%0d,%0d,%0d",k,index+1,end_tick-begin_tick,feature_cycles,network_cycles,service_cycles,tick-frame_tick);
@@ -102,7 +102,7 @@ module tb_sensor_raw;
             if(index==126 || index==127 || index==143)begin
                 sba_write(32'h80001fc8,index+1);repeat(100)@(negedge clk);
                 wait_word(32'h80001fe8,index+1);
-                if(starts-before_starts!=2*expected_now)$fatal(1,"Duplicate sequence re-executed");
+                if(starts-before_starts!=cfg[15]*expected_now)$fatal(1,"Duplicate sequence re-executed");
             end
             total_samples=total_samples+1;
         end
@@ -132,7 +132,7 @@ module tb_sensor_raw;
             if(!active || (dut.auto_words!=16 && dut.auto_words!=12))$fatal(1,"Invalid DMA descriptor");
             if(dut.auto_words==16)begin
                 if(dut.auto_source<cfg[12] || dut.auto_source+64>cfg[12]+2048)$fatal(1,"W1 source range");
-            end else if(dut.auto_source<cfg[13] || dut.auto_source+48>cfg[13]+384)$fatal(1,"W2 source range");
+            end else if(dut.auto_source<cfg[13] || dut.auto_source+48>cfg[13]+cfg[14]*32)$fatal(1,"W2 source range");
             descriptors=descriptors+1;dma_bytes=dma_bytes+dut.auto_words*4;
         end
         done_before=dut.i_npu_subsystem.i_npu_core.done;

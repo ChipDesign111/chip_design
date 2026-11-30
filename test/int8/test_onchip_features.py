@@ -19,6 +19,16 @@ def load(name):
 
 
 class OnchipFeatures(unittest.TestCase):
+    def test_six_class_native_layout(self):
+        model=load('model').build_model().eval();torch.manual_seed(21)
+        x=torch.randn(1,64);package=compile_model(model,x,[x])
+        h=header(package,np.ones(64,dtype=np.int32),np.zeros(64,dtype=np.int32))
+        self.assertIn('fc2_weights[192]',h);self.assertIn('CLASS_COUNT 6',h);self.assertIn('NATIVE_GROUPS 1',h)
+        f=load('integer_features');first,_,last=package.nodes
+        mult=int(re.search(r'NATIVE_MULT (\d+)',h)[1]);shift=int(re.search(r'NATIVE_SHIFT (\d+)',h)[1])
+        _,out=f.native_network(np.zeros(64,dtype=np.int8),first['qweight'],first['qbias'],last['qweight'],last['qbias'],mult,shift)
+        self.assertEqual(out.shape,(6,))
+
     def test_physical_units_and_invalid_samples(self):
         f=load('integer_features')
         np.testing.assert_array_equal(f.encode([[1,-1,.5,0,0,0]]),[[256,-256,128,0,0,0]])

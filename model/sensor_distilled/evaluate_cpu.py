@@ -15,7 +15,7 @@ from integer_features import coefficients,encode,quantized_features,native_netwo
 
 
 def scores(logits,labels):
-    predicted=logits.argmax(1); matrix=np.zeros((12,12),dtype=int)
+    predicted=logits.argmax(1); matrix=np.zeros((logits.shape[1],logits.shape[1]),dtype=int)
     np.add.at(matrix,(labels,predicted),1)
     recall=matrix.diagonal()/np.maximum(matrix.sum(1),1)
     precision=matrix.diagonal()/np.maximum(matrix.sum(0),1)
@@ -31,7 +31,8 @@ def main():
     p.add_argument('--library',type=Path);p.add_argument('--out',type=Path,required=True)
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     z=np.load(a.artifacts/'deployment.npz');w=np.load(a.weights);meta=json.loads(a.runtime.read_text())
-    mult,bias=coefficients(z['mean'],z['std'],6/127)
+    scale=meta.get('input_scale',6/127)
+    mult,bias=coefficients(z['mean'],z['std'],scale)
     function=None
     if a.library:
         lib=ctypes.CDLL(str(a.library.resolve()));function=lib.host_features
@@ -60,14 +61,14 @@ def main():
             all_features.append((int(index),q))
     all_features.sort(key=lambda p:p[0]);features=np.asarray([q for _,q in all_features])
     def infer(q):return native_network(q,w['_0_weight'],w['_0_bias'],w['_2_weight'],w['_2_bias'],meta['native_mult'],meta['native_shift'])[1]
-    original=np.clip(np.rint(z['test_x']/(6/127)),-127,127).astype(np.int8)
+    original=np.clip(np.rint(z['test_x']/scale),-127,127).astype(np.int8)
     output=infer(features);baseline=infer(original)
     replay=np.load(a.artifacts/'replay.npz');raw=encode(replay['samples']);q=[];ends=[];labels=[]
     intervals=replay['intervals']
     for end in range(128,len(raw)+1,16):
         q.append(feature(raw[end-128:end]));ends.append(end)
         match=intervals[(intervals[:,3]<=end)&(intervals[:,4]>=end)]
-        labels.append(int(match[0,2]-1) if len(match) else -1)
+        labels.append(int(match[0,2]-1) if len(match) and match[0,2]<=w['_2_weight'].shape[0] else -1)
     replay_output=infer(np.asarray(q));labels=np.asarray(labels);valid=labels>=0
     report=dict(passed=True,contract=meta['integer_contract'],native_mult=meta['native_mult'],native_shift=meta['native_shift'],
         cpu_integer_features=scores(output,z['test_y']),native_network_float_features=scores(baseline,z['test_y']),

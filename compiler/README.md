@@ -1,6 +1,6 @@
 # PyTorch 前端与当前 INT22 RAW 后端
 
-新增模型应用入口 [片内六轴预处理](../model/sensor_distilled/README.md)：`compiler.sensor`将CPU整数特征程序和模型参数编译为8 KiB RV32IMC镜像，使用两遍原生64→32→6 NPU执行12输出，权重不补零。它采用明确的原生量化契约，target为`sensor-native-q8-v1`，不是下述通用INT8图的静默融合优化。原PyTorch/RAW编译路径和单次固件保持兼容。
+新增模型应用入口 [片内六轴预处理](../model/sensor_distilled/README.md)：`compiler.sensor`将CPU整数特征程序和模型参数编译为8 KiB RV32IMC镜像，当前默认六类，一次原生64→32→6 NPU完成FC、隐藏量化/ReLU和Argmax；兼容历史12类的两遍执行，均不补零。它采用明确的原生量化契约，target为`sensor-native-q8-v1`，不是下述通用INT8图的静默融合优化。原PyTorch/RAW编译路径和单次固件保持兼容。
 
 ## 常驻重复推理
 

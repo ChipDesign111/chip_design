@@ -17,14 +17,15 @@ from model import student
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out',type=Path,required=True)
-    p.add_argument('--artifacts',type=Path,default=Path(__file__).parent/'export')
+    p.add_argument('--artifacts',type=Path,default=Path(__file__).parent/'export6')
     p.add_argument('--samples',type=int,default=512,help='0 means entire record')
     p.add_argument('--build-host',default='hina')
     p.add_argument('--simulate',action='store_true')
     p.add_argument('--prepare-only',action='store_true')
     p.add_argument('--verilator',action='store_true')
     args=p.parse_args();z=np.load(args.artifacts/'deployment.npz')
-    model=student().eval();model.load_state_dict(torch.load(args.artifacts/'student_kd.pt',weights_only=True))
+    state=torch.load(args.artifacts/'student_kd.pt',weights_only=True)
+    model=student(state['2.weight'].shape[0]).eval();model.load_state_dict(state)
     calibration=[torch.tensor(x[None]) for x in z['calibration']]
     package=compile_model(model,calibration[0],calibration)
     mult,bias=coefficients(z['mean'],z['std'],package.graph['tensors'][package.graph['input']]['scale'])

@@ -1,6 +1,43 @@
-# 传感器 12 类蒸馏模型
+# 传感器六类模型
 
-## 当前实现：片内CPU特征＋不补齐的全NPU计算
+## 当前默认：64→32→6，一次原生NPU
+
+当前类别为：**走路、上楼、下楼、坐姿、站姿、躺姿**，类别ID依次为1～6。模型结构与现有专用NPU完全一致，每帧只启动一次NPU；两层FC、隐藏量化、ReLU以及最终Argmax均在NPU执行，没有权重补齐或CPU FC。CPU负责逐组六轴输入、128组滑窗、64维整数特征和结果读取。
+
+六类模型在单张A100上重新训练教师、普通学生和蒸馏学生，并非截取原12类权重。默认入口`run_onchip.py`使用 [export6](export6/provenance.json)，`model.py`的`build_model()`也返回64→32→6。原来的12类模型与结果保留在`export/`等历史文件中；原项目`model/training`及`model/export`没有被覆盖。
+
+训练仍为17人、验证4人、测试9人，归一化和校准只用训练人员。标签7～12的姿态转换不参加六类训练和准确率统计；完整回放仍送入所有原始样本，转换和空白时段不计分。模型没有“其他动作”或拒识类别，不能把这部分强制六分类结果当作正确识别。
+
+| 六类独立测试，13,521窗口 | 准确率 |
+| --- | ---: |
+| 教师FP32 | 88.7878% |
+| 普通学生FP32 | 88.6991% |
+| 蒸馏学生FP32 | 88.3810% |
+| 原生NPU规则＋浮点特征 | 88.4624% |
+| 片内整数特征＋原生NPU | 88.4550% |
+
+选择蒸馏学生依据验证集macro F1（87.6082%，普通学生87.2405%），没有按测试集挑模型；本次测试中蒸馏没有超过普通学生。片内整数版macro F1为88.4810%。六类与12类任务不同，不把准确率差值解释为同任务的算法提升。
+
+权重实存2,240 B、bias 152 B，原始滑窗1,536 B；完整代码、参数、状态、256 B栈及64 B邮箱均放在原8 KiB内，剩余1,260 B。网络阶段短流实测1,533拍，每帧36个DMA描述、2,240 B片内权重搬运。特征定义、50 Hz逐样本输入、2.56秒首窗和0.32秒更新间隔保持不变。六类验收证据见 [six_results.json](six_results.json)。
+
+六类完整流验收通过：18,026组原始样本、1,119帧识别，连同恢复用例共1,122次识别、1,122次NPU启动、40,392个DMA描述。每帧特征、隐藏值、六个分数和硬件Argmax均与整数参考一致。ModelSim与Verilator的6帧短流周期逐项相同，镜像逐字节相同；栈最高使用192 B。特征阶段最多154,599拍，网络固定1,533拍，每个请求含SBA测试读回最多156,728拍，按20 MHz为7.8364 ms，低于20 ms预算。
+
+连续记录中724个基础活动窗口参与评分，六类准确率85.0829%；转换及空白395个窗口不计分。坐姿仅4/107（3.74%）召回，仍需改善真实人员上的识别质量。本轮14项原编译器回归、5项前处理单测及仓库/硬件来源检查通过；RTL没有变化，未新增EDA或板测结论。
+
+```bash
+# 当前默认六类：编译＋短流SoC验证
+python model/sensor_distilled/run_onchip.py --out test/int8/runs/six_NEW --samples 160 --simulate
+# 同一份RTL/testbench的完整原始记录验证
+python model/sensor_distilled/run_onchip.py --out test/int8/runs/six_FULL_NEW --samples 0 --verilator
+# 重训六类；仅暴露一张空闲GPU
+CUDA_VISIBLE_DEVICES=<one-GPU-UUID> CUBLAS_WORKSPACE_CONFIG=:4096:8 python model/sensor_distilled/train.py --data model/data/sensor_distilled/hapt --out tools/local/six_retrain --classes 6
+```
+
+仍通过Debug SBA主端测试原始数据输入，没有修改RTL、扩充SRAM或新增SPI/I2C；真实FPGA/传感器接口吞吐尚未实测。旧版12类如需复现，显式使用`--artifacts model/sensor_distilled/export`；重训旧版显式指定`--classes 12`。
+
+## 历史记录：十二类与两遍原生NPU
+
+### 片内CPU特征＋不补齐的两遍NPU计算
 
 当前推荐入口是 [run_onchip.py](run_onchip.py)。电脑只编码并逐组传递原始六轴测量值；真正的滑窗、64维特征和归一化由芯片CPU执行 [runtime.c](runtime.c)。Python/PyTorch只在电脑编译及核对时使用，不在芯片内运行。
 

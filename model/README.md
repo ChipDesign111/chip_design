@@ -1,6 +1,6 @@
 # HAR MLP 模型
 
-新增的传感器 12 类蒸馏模型在并列目录 [sensor_distilled](sensor_distilled/README.md)，包含真实六轴数据训练、权重、片内CPU整数特征和不补零的两遍原生NPU连续回放；下述原六类模型保持不变。
+新增传感器模型在并列目录 [sensor_distilled](sensor_distilled/README.md)，当前默认六类、64→32→6，片内CPU提特征、一次原生NPU完成识别；12类版本保留作历史对照。下述原六类模型保持不变，两种模型的特征定义和权重不可混用。
 
 保留 main 的 64→32→6 训练模型、INT8 权重、偏置和量化参数。MULT=1064、SHIFT=20；数值契约见 [numerics](numerics.md)。历史全测试集整数准确率 84.9678% 是既有模型指标，不是本轮重新训练/全量验证的结果。
 
