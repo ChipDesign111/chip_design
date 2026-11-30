@@ -22,6 +22,8 @@
 
 六类完整流验收通过：18,026组原始样本、1,119帧识别，连同恢复用例共1,122次识别、1,122次NPU启动、40,392个DMA描述。每帧特征、隐藏值、六个分数和硬件Argmax均与整数参考一致。ModelSim与Verilator的6帧短流周期逐项相同，镜像逐字节相同；栈最高使用192 B。特征阶段最多154,599拍，网络固定1,533拍，每个请求含SBA测试读回最多156,728拍，按20 MHz为7.8364 ms，低于20 ms预算。
 
+完整流[通过日志](validation6/full.log)和[逐帧周期表](validation6/raw_cycles.csv)、Verilator短流[周期表](validation6/smoke_cycles.csv)随源码保留。构建目录中的镜像、临时脚本和仿真工作库不纳入版本管理。
+
 连续记录中724个基础活动窗口参与评分，六类准确率85.0829%；转换及空白395个窗口不计分。坐姿仅4/107（3.74%）召回，仍需改善真实人员上的识别质量。本轮14项原编译器回归、5项前处理单测及仓库/硬件来源检查通过；RTL没有变化，未新增EDA或板测结论。
 
 ```bash
@@ -39,7 +41,7 @@ CUDA_VISIBLE_DEVICES=<one-GPU-UUID> CUBLAS_WORKSPACE_CONFIG=:4096:8 python model
 
 ### 片内CPU特征＋不补齐的两遍NPU计算
 
-当前推荐入口是 [run_onchip.py](run_onchip.py)。电脑只编码并逐组传递原始六轴测量值；真正的滑窗、64维特征和归一化由芯片CPU执行 [runtime.c](runtime.c)。Python/PyTorch只在电脑编译及核对时使用，不在芯片内运行。
+该历史12类版本也通过 [run_onchip.py](run_onchip.py) 复现，须显式指定`--artifacts model/sensor_distilled/export`。电脑只编码并逐组传递原始六轴测量值；真正的滑窗、64维特征和归一化由芯片CPU执行 [runtime.c](runtime.c)。Python/PyTorch只在电脑编译及核对时使用，不在芯片内运行。
 
 ```text
 每20ms传入一组六轴INT16测量值
@@ -85,7 +87,7 @@ python -m unittest discover -s test/int8 -p test_onchip_features.py
 
 ## 历史对照：主机特征与补零路径
 
-下面保留前版的训练、主机特征和补零性能记录；当前执行方案以上面的片内CPU＋两遍原生NPU为准。
+下面保留前版的训练、主机特征和补零性能记录；当前执行方案以页首的片内CPU＋一次原生六类NPU为准。
 
 本目录与原 `training/`、`export/` 并列。原 64→32→6 HAR 模型和硬件保持不变；这里新增真实公开六轴数据训练的小模型，以及假装采集传感器的连续回放。没有连接实物传感器，也没有做新的 FPGA 板测。
 

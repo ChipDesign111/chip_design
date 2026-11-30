@@ -1,5 +1,7 @@
 # INT8 HAR 全芯片实现
 
+新增[六类传感器实时数据流示例](model/sensor_distilled/README.md)：片内CPU接收原始六轴采样并提取特征，一次原生64→32→6 NPU执行完成识别。完整18,026组回放和异常恢复通过；RTL保持已签核版本，结果见[六类验收记录](model/sensor_distilled/six_results.json)。
+
 当前版本保留 HAR 与可选 RAW GEMV，以 INT22/16-MAC 计算32×64小块，由CPU合并大矩阵并连接多层网络。基于main `5188d78` 的修复源码 `067017e` 已完成全新34步、TT/SS125/FF0/FF−40后仿、同DB SRAM STA和Lab5。四角全程动态时序事件与负IOPATH截零均0；最差Setup/Hold **0.194/0.069ns**，SoC **2706拍**不变，Density **83.666%**。详见[本轮结果与SHA](eda/results/main_5188d78_pvt_20261130/README.md)和[通用GEMV](report/generic_gemv.md)。DRC/ERC课程残项单列。
 
 PyTorch 模型可通过新增的 [compiler](compiler/README.md) 部署到当前 RAW 接口：复用 main 的 FX 前端，完整块离线预排，边缘和其他已注册算子由 CPU 执行，使用四项展开的 CPU 基线做相同整数模型对照。原整数模型与 HAR 入口保留，未引入硬件任务引擎。

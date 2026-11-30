@@ -150,7 +150,7 @@ def simulate(directory,raw_samples,frames,*,vsim='vsim',timeout=14400,prepare_on
                 primary_samples=len(raw_samples),primary_inferences=len(frames),measured=rows,elapsed_seconds=seconds,
                 firmware_sha256=meta['firmware_sha256'],raw_input_sha256=hashlib.sha256(raw_samples.tobytes()).hexdigest(),
                 testbench_sha256=hashlib.sha256(tb.read_bytes()).hexdigest(),
-                scope='Full SoC raw INT16 sample ingress; CPU sliding window, integer features and normalization; two native NPU passes with no padding; SBA readback of every feature, hidden value and INT22 score; compressed idle, 20MHz sample deadline checked')
+                scope=f'Full SoC raw INT16 sample ingress; CPU sliding window, integer features and normalization; {classes//6} native NPU execution(s) with no padding; SBA readback of every feature, hidden value and INT22 score; compressed idle, 20MHz sample deadline checked')
     (directory/'raw_result.json').write_text(json.dumps(result,indent=2)+'\n')
     return result
 

@@ -671,7 +671,9 @@
       "reset_during_features": 1
     },
     "elapsed_seconds": 834.485,
-    "tool": "Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261130"
+    "tool": "Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261130",
+    "compiler_sensor_sha256": "5a8832ee71a8e71618abece9f16b0330316cc898ef439965474c3678d04a42f5",
+    "metadata_note": "After the full replay, only the simulator result scope label was corrected to report 1 or 2 NPU executions from the class count. Firmware, RTL, stimuli and testbench unchanged; release ModelSim smoke verifies the same firmware and cycle rows."
   },
   "performance": {
     "clock_hz": 20000000,
@@ -710,7 +712,9 @@
     "modelsim_primary_inferences": 3,
     "recovery_inferences": 3,
     "matching_cycle_rows": 6,
-    "firmware_identical": true
+    "firmware_identical": true,
+    "release_smoke_passed": true,
+    "release_scope": "Full SoC raw INT16 sample ingress; CPU sliding window, integer features and normalization; 1 native NPU execution(s) with no padding; SBA readback of every feature, hidden value and INT22 score; compressed idle, 20MHz sample deadline checked"
   },
   "native_quant": {
     "mult": 45988,
@@ -729,7 +733,7 @@
     "compiler/integer.py": "7ab3402b93427c404bbe0ebdbc618810359aabf251c76a1f262d65b6ec23fd11",
     "compiler/runtime.py": "3e530b42be5c95ec4e7a4192c2cd62d48832af45c6ed719de66bb0cf5d3192b1",
     "compiler/rv32.py": "bf10b8575022ef354b3d629443162b89ff237d1cd317c478c82cf41a6180f1ad",
-    "compiler/sensor.py": "5a8832ee71a8e71618abece9f16b0330316cc898ef439965474c3678d04a42f5",
+    "compiler/sensor.py": "31eda3fa64263e3bd8cce5e3460740168345dd8bf64bc380eb125229353cd1cf",
     "compiler/sim.py": "932736813b4bc77dcbe71dbaf7c9dd282ddd9678f72a6dbb115f26df4fa0bd74",
     "compiler/stream.py": "88868a4d7ef66d0a06eb03b68652236dccb3d8a002c1861dcf81dfe27c671b27",
     "rtl/axi/addr_decode.sv": "84e2b6d49c834b21f13b12d94919efd9a7d541b191a0651d2cca97435a5ca85a",
@@ -838,7 +842,8 @@
       "runtime.ld": "2404a1f20960dd4b2f211d3bf5a8d32cdf711a938a74b9ef441a51a972e3291e",
       "model_params.h": "fe7e63ba4c75f5527a3cd3f46705c06a8a85c5f6fe73a66f37f827f05042d863",
       "runtime.elf": "d9bfff5019c73a5f2574612cbf05d469cd40b90f39dd27cdd2a48f0be543aa3a"
-    }
+    },
+    "retained_logs": "model/sensor_distilled/validation6"
   },
   "scope": "Functional full SoC RTL via Debug SBA master. Raw samples arrive individually; CPU calculates features. Idle compressed and 20ms compute budget checked. No physical sensor/FPGA, bit-level JTAG throughput, new PPA or SDF claim.",
   "limitations": [
@@ -850,6 +855,7 @@
     "full.log": "d95526c659d119f648afc73d78ee4ecb5cecf4721e546c199395d12cf17c802a",
     "raw_cycles.csv": "fd11aa57c6f802f5a403d9ca5058ead6e1f9ca5e9a68ae41e70c8eb2063f6512",
     "smoke.log": "bab4ac6e30d85e31599d00f817316d2a229f73ced479b8a2a0c1ecc2e236f435",
-    "smoke_cycles.csv": "ae369ac2f5ce12febc90d72236cfaa52f7bec272491213ae93d892e68e12a1a5"
+    "smoke_cycles.csv": "ae369ac2f5ce12febc90d72236cfaa52f7bec272491213ae93d892e68e12a1a5",
+    "modelsim_cycles.csv": "8b762f72c292ff942b7c9962caec8b95911812ef519393d4c01c23b34afe044b"
   }
 }
