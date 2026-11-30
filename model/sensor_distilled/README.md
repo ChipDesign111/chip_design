@@ -103,6 +103,20 @@ python -m unittest discover -s test/int8 -p test_phone_input.py
 
 若仍混淆，后续用多段不同时间的真实带标签片段做个人化微调，并混入原六类训练样本防止遗忘；训练/验证按整段采集隔离，不能随机拆分重叠窗口。保持64→32→6及原NPU布局，先比较校准前后，再决定是否重训。单测：`python -m unittest discover -s test/int8 -p test_sensor_calibration.py`；当前几何、定点变换、质量保护和窗口隔离单测通过，不代表真实识别率已经改善。
 
+### 离线RTL回放与双姿态候选
+
+[evaluate_recordings.py](evaluate_recordings.py)读取本机带标签片段，以原始输入、片段保存的校准、统一指定的校准分别重放；相同变换的数据只算一次。每个窗口都通过当前完整SoC RTL执行，不使用实时模式的快照跳过；独立整数参考只用于逐值核对CPU特征、隐藏值和分数。报告保存实际RTL类别、每段类别计数、采样质量和拟合片段标记。个人记录和报告默认不进入Git，也不上传服务器。
+
+[fit_two_pose.py](fit_two_pose.py)可从同一佩戴/校准会话的静止站立与坐姿两段记录估计一个额外的刚体旋转候选。训练参考来自[two_pose_reference.json](two_pose_reference.json)中17名训练人员的低运动窗口，不使用验证/测试人员。两条重力方向需夹角7～70°，两段都须通过静止质量检查。它保留个人姿态间夹角，使用同一个旋转处理加速度与角速度，不缩放姿态差异、不修改FC权重或按标签改写预测。
+
+候选保存到单独文件，工具拒绝直接命名为`calibration.json`，不会自动覆盖现用参数。其`fit_recordings`记录用于拟合的文件名；同一段坐姿既参与校准又被正确分类，只能说明拟合可用，不能算独立验证。启用前须用新采集、未参与拟合的坐姿/站姿片段做RTL验收，其他动作效果仍需另测。
+
+```bash
+python model/sensor_distilled/evaluate_recordings.py --recordings <本机片段目录> --profile <现用校准文件> --out <本机报告路径>
+python model/sensor_distilled/fit_two_pose.py --standing <站立片段.npz> --sitting <坐姿片段.npz> --out <本机双姿态候选.json>
+python model/sensor_distilled/evaluate_recordings.py --recordings <本机片段目录> --profile <本机双姿态候选.json> --out <候选报告路径> --only-profile
+```
+
 ## 历史记录：十二类与两遍原生NPU
 
 ### 片内CPU特征＋不补齐的两遍NPU计算
