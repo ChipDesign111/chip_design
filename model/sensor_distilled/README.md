@@ -1,5 +1,27 @@
 # 传感器六类模型
 
+**当前交互程序默认使用完整SoC RTL功能仿真。** `live_pc.py --phone`与独立EXE均运行由当前`rtl/filelist.f`编译出的SoC，真实CPU执行整数特征提取与归一化，真实NPU执行FC/隐藏量化/ReLU/Argmax，通过SRAM读回分数。此前的即时窗口是Python整数参考，仍可显式指定`--backend reference`，标题会标明“Python参考”，不会自动回退或混用为RTL结果。
+
+### 双击EXE与硬件仿真范围
+
+开发者用[build_soc_sim.py](build_soc_sim.py)编译当前RTL，用[build_desktop.py](build_desktop.py)打包`SensorHAR_RTL.exe`。EXE内置Python、NumPy、Tk、ADB工具、临时传感器采集器、编译后的RTL执行程序及8KiB固件镜像；运行者无需安装Python、Verilator或商业仿真器。开发构建需要PyInstaller与C++/Verilator工具，原命令行接口保留。
+
+```bash
+# 全新开发检出：先按原流程生成RV32镜像，再编译/打包；工具路径可用脚本参数指定。
+python model/sensor_distilled/run_onchip.py --out tools/local/sensor6_desktop_fw --samples 160 --prepare-only
+python model/sensor_distilled/android/build.py --d8 tools/local/android/r8.jar
+python model/sensor_distilled/build_soc_sim.py --firmware tools/local/sensor6_desktop_fw
+python model/sensor_distilled/build_desktop.py --out tools/local/desktop_dist/SensorHAR_RTL.exe
+```
+
+本机RTL仿真比50Hz采集慢，因此交互模式采用**最新128组快照**：每个快照通过Debug SBA逐组六轴写入，模拟CPU维护128组历史后计算特征，模拟NPU输出6个分数。每次快照重启并装载同一固件，旧的待算快照会被最新快照替换；界面显示跳过数、窗口结束采样位置、结果落后当前采样的时间和RTL墙钟耗时。这不等于芯片要求每次识别重新装载权重，也不代表连续运行吞吐；连续160组及快照重启的数值等价另有集成测试。采样间空闲时间被压缩，当前为双态RTL功能仿真，不是门级SDF、物理USB/JTAG或FPGA板测。
+
+桌面适配器仅驱动Debug SBA边界，SoC硬件源码没有变化。构建清单绑定RTL/驱动源码、仿真程序和固件SHA。当前本机Verilator4.225使用`COMMON_CELLS_ASSERTS_OFF`跳过其不支持的FIFO SVA解析，并使用`Wno-BLKANDNBLK`兼容CPU计数器的不同位段赋值；它不是完整断言/时序验收工具。NPU启动次数、DMA描述/字节、CPU栈、窗口调度、Argmax和邮箱有效性另由运行驱动检查。旧完整ModelSim/PVT验收仍分别绑定其注明版本。
+
+EXE自检使用公开HAPT的160组输入，核对3帧全部64特征、32隐藏值及6分数；已与独立参考逐值一致。还使用此前采集的Mate60真实六轴、经过个人校准的160组输入核对3帧，同样一致；这只是计算正确性检查，没有真实动作标签，不是识别准确率。自检：`SensorHAR_RTL.exe --self-test output.json`。开发集成：`python -m unittest discover -s test/int8 -p test_soc_sensor_runtime.py`。
+
+独立EXE的个人校准、记录和诊断保存在`%LOCALAPPDATA%/AdvancedChipStudy/SensorHAR/`，不会写入单文件EXE的临时解压目录。个人参数与记录不包含在分发EXE中。默认打开USB手机模式；`--windows`选电脑传感器，`--backend reference`才启用明确标注的Python参考。校准仍是电脑端固定前处理，SoC CPU从校准后的六轴输入开始计算；当前固件没有执行这一步几何校准。
+
 ## 当前默认：64→32→6，一次原生NPU
 
 当前类别为：**走路、上楼、下楼、坐姿、站姿、躺姿**，类别ID依次为1～6。模型结构与现有专用NPU完全一致，每帧只启动一次NPU；两层FC、隐藏量化、ReLU以及最终Argmax均在NPU执行，没有权重补齐或CPU FC。CPU负责逐组六轴输入、128组滑窗、64维整数特征和结果读取。
@@ -37,9 +59,9 @@ CUDA_VISIBLE_DEVICES=<one-GPU-UUID> CUBLAS_WORKSPACE_CONFIG=:4096:8 python model
 
 仍通过Debug SBA主端测试原始数据输入，没有修改RTL、扩充SRAM或新增SPI/I2C；真实FPGA/传感器接口吞吐尚未实测。旧版12类如需复现，显式使用`--artifacts model/sensor_distilled/export`；重训旧版显式指定`--classes 12`。
 
-## 本电脑实时传感器窗口
+## 显式参考模式：本电脑实时传感器窗口
 
-运行`python model/sensor_distilled/live_pc.py`，窗口显示真实六轴测量、连续采样数、滑窗预热、六个INT22分数和预测类别。需要Python、NumPy与Tkinter；读取器自动调用Windows PowerShell 5.1的WinRT接口，无需安装WinRT Python包。`--probe`只检查可用设备，`--headless 5`读取5秒真实传感器消息。
+运行`python model/sensor_distilled/live_pc.py --backend reference`，窗口显示真实六轴测量、连续采样数、滑窗预热、六个INT22分数和预测类别。需要Python、NumPy与Tkinter；读取器自动调用Windows PowerShell 5.1的WinRT接口，无需安装WinRT Python包。`--probe`只检查可用设备，`--headless 5`读取5秒真实传感器消息。
 
 该窗口使用与完整SoC回放逐值核对过的**整数功能参考模型**，不运行CPU指令、RTL或SDF，不报告硬件实时吞吐。输入是包含重力的加速度g与角速度rad/s；读取器将Windows陀螺仪的deg/s换算为rad/s。要求两个运动传感器都存在并支持50Hz；缺失轴不补零，断流清空滑窗并撤销旧预测。此电脑实际探测到光照传感器，但加速度计和陀螺仪均为null：窗口只显示真实光照诊断，停止动作预测。光照不能替代六轴输入。
 
@@ -47,7 +69,7 @@ CUDA_VISIBLE_DEVICES=<one-GPU-UUID> CUBLAS_WORKSPACE_CONFIG=:4096:8 python model
 
 ### USB手机后台六轴输入
 
-经用户确认后，`python model/sensor_distilled/live_pc.py --phone`在已授权USB调试的Android兼容手机上运行临时采集进程。本轮实测Mate 60、HarmonyOS 4.2.0（Android API 31），两种物理传感器约49.97Hz；有限流测试收到315组六轴输入并完成12次预测，结束后临时文件删除验证通过。实时窗口已核对真实读数、连续滑窗及模型分数更新；这仍是整数功能模型，不是SoC指令/RTL实时执行或六类准确率验证。
+经用户确认后，`python model/sensor_distilled/live_pc.py --phone --backend reference`在已授权USB调试的Android兼容手机上运行临时采集进程。该参考模式实测Mate 60、HarmonyOS 4.2.0（Android API 31），两种物理传感器约49.97Hz；有限流测试收到315组六轴输入并完成12次参考预测，结束后临时文件删除验证通过。这些历史即时预测是Python整数功能模型，不是SoC指令/RTL执行；当前默认RTL入口与验收在页首另列。
 
 采集器源码在[android/SensorStream.java](android/SensorStream.java)。它仅订阅包含重力的加速度计与陀螺仪，经ADB标准输出传回电脑；不安装APK，不启动手机界面，不读取个人文件或更改系统设置。传感器工作和后台进程会消耗少量资源；没有唤醒锁，手机休眠导致断流时窗口撤销旧结果。电脑按两种传感器的原始时间戳插值到统一50Hz，不补齐缺失轴，也不外推未来测量。模型使用g和rad/s，Android加速度m/s²除以9.80665；佩戴方向仍需匹配训练场景。
 
@@ -57,7 +79,7 @@ CUDA_VISIBLE_DEVICES=<one-GPU-UUID> CUBLAS_WORKSPACE_CONFIG=:4096:8 python model
 
 ```bash
 python model/sensor_distilled/android/build.py --d8 tools/local/android/r8.jar
-python model/sensor_distilled/live_pc.py --phone
+python model/sensor_distilled/live_pc.py --phone --backend reference
 python -m unittest discover -s test/int8 -p test_phone_input.py
 ```
 
@@ -77,7 +99,7 @@ python -m unittest discover -s test/int8 -p test_phone_input.py
 
 默认参数保存到忽略目录`tools/local/sensor_distilled/calibration.json`，绑定模型与参考SHA；可用`--calibration`指定本机文件，窗口中可勾选/关闭固定校准并重新预热。此校准是电脑端前处理，原神经网络权重、SoC固件和RTL没有改动；当前没有新增校准版本的芯片全流程或识别准确率结论。
 
-分别点击“记录站立（10秒）”“记录坐姿（10秒）”，由用户保持对应姿态，准备2秒后收集8秒/400组数据。程序在同一片段内从空窗口分别运行原输入和已保存校准，两者使用同一套原FC整数规则；窗口显示各自判对次数。片段包含18个相互重叠的推理窗口，不能当作18次独立测试，更不能当作整体模型准确率。原始Q8六轴、时间戳、用户标签、两组分数和校准参数保存在校准文件旁的`calibration_samples/`，只存本机，不上传、不提交Git。采集断流会取消片段，不保存不完整片段。
+分别点击“记录站立（10秒）”“记录坐姿（10秒）”，由用户保持对应姿态，准备2秒后收集8秒/400组数据。显式参考模式在同一片段内从空窗口分别运行原输入和已保存校准，显示各自判对次数；片段包含18个相互重叠的推理窗口，不能当作18次独立测试或整体准确率。RTL模式只保存真实带标签片段供后续离线RTL对照，不会显示Python分数冒充硬件结果。原始Q8六轴、时间戳、用户标签及校准参数保存在校准文件旁的`calibration_samples/`，参考模式另存两组参考分数；程序不执行上传，文件不提交Git。采集断流会取消片段，不保存不完整片段。
 
 若仍混淆，后续用多段不同时间的真实带标签片段做个人化微调，并混入原六类训练样本防止遗忘；训练/验证按整段采集隔离，不能随机拆分重叠窗口。保持64→32→6及原NPU布局，先比较校准前后，再决定是否重训。单测：`python -m unittest discover -s test/int8 -p test_sensor_calibration.py`；当前几何、定点变换、质量保护和窗口隔离单测通过，不代表真实识别率已经改善。
 

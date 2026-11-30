@@ -14,6 +14,7 @@ import subprocess
 import threading
 import time
 import uuid
+from app_paths import tool_assets,state_dir,FROZEN
 
 ROOT = Path(__file__).resolve().parents[2]
 CLASS = 'org.chipdesign.sensor.SensorStream'
@@ -109,9 +110,22 @@ Interpolation waits until both real streams bracket a timestamp. A source gap
 
 class PhoneReader:
     def __init__(self, adb=None, dex=None):
-        default = ROOT/'tools/local/android/platform-tools/adb.exe'
-        self.adb = str(adb or shutil.which('adb') or default)
-        self.dex = Path(dex or ROOT/'tools/local/android/sensor-reader.zip').resolve()
+        default = tool_assets()/'android/platform-tools/adb.exe'
+        if FROZEN and adb is None:
+            # ADB's shared daemon can outlive this GUI. Keep its files outside
+            # PyInstaller's temporary extraction directory; never kill a shared
+            # ADB server or overwrite an executable that another task is using.
+            version=hashlib.sha256(default.read_bytes()).hexdigest()[:16]
+            persistent=state_dir()/'tools'/('adb_'+version)
+            persistent.mkdir(parents=True,exist_ok=True)
+            for filename in ('adb.exe','AdbWinApi.dll','AdbWinUsbApi.dll'):
+                source=default.parent/filename;target=persistent/filename
+                if not target.exists():target.write_bytes(source.read_bytes())
+                if hashlib.sha256(target.read_bytes()).digest()!=hashlib.sha256(source.read_bytes()).digest():
+                    raise ValueError('Persistent ADB asset mismatch: '+filename)
+            default=persistent/'adb.exe'
+        self.adb = str(adb or (default if default.exists() else shutil.which('adb') or default))
+        self.dex = Path(dex or tool_assets()/'android/sensor-reader.zip').resolve()
         self.events = queue.Queue(maxsize=512)
         self.stop_event = threading.Event()
         self.process = None
@@ -122,7 +136,7 @@ class PhoneReader:
         self.raw_counts = {1:0,4:0}
         self.raw_times = {1:[],4:[]}
         self.reset_count = 0
-        self.diagnostics_path = ROOT/'tools/local/android/phone_diagnostics.jsonl'
+        self.diagnostics_path = state_dir()/'phone_diagnostics.jsonl'
 
     def log(self,event,**fields):
         """Bounded host diagnostics: timing/errors only, no axes or phone ID."""

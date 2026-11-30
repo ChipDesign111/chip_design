@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from integer_features import ReferenceStream, coefficients, encode, native_network
 from calibration import StandingCalibration, PoseCapture
+from app_paths import state_dir
 
 LABELS = ('走路', '上楼', '下楼', '坐姿', '站姿', '躺姿')
 
@@ -28,7 +29,8 @@ class LiveEngine:
     """Exact deployed integer rules; reset the past window on invalid input/gaps."""
     def __init__(self, calibration=None):
         meta = json.loads((HERE/'six_results.json').read_text(encoding='utf-8'))['native_quant']
-        with np.load(HERE/'export6/deployment.npz') as d:
+        normalizer=HERE/'export6/normalization.npz'
+        with np.load(normalizer if normalizer.exists() else HERE/'export6/deployment.npz') as d:
             self.mult, self.bias = coefficients(d['mean'], d['std'], meta['input_scale'])
         with np.load(HERE/'export6/weights_int8.npz') as w:
             self.weights = tuple(w[k].copy() for k in ('_0_weight','_0_bias','_2_weight','_2_bias'))
@@ -139,17 +141,19 @@ class SensorReader:
 
 
 class Window:
-    def __init__(self, root, reader=None, calibration_path=None):
+    def __init__(self, root, reader=None, calibration_path=None, backend='rtl'):
         import tkinter as tk
         from tkinter import ttk
         self.root, self.tk, self.ttk = root, tk, ttk
         self.phone = reader is not None
-        self.calibration_path = Path(calibration_path or HERE.parents[1]/'tools/local/sensor_distilled/calibration.json')
+        self.rtl = backend=='rtl'
+        self.calibration_path = Path(calibration_path or state_dir()/'calibration.json')
         self.profile = None
         self.capture = None
         self.record_profile = None
         self.calibration_enabled = tk.BooleanVar(value=False)
-        root.title('六轴动作识别 · '+('USB手机后台采集' if self.phone else '电脑实时传感器测试'))
+        root.title('六轴动作识别 · '+('USB手机后台采集' if self.phone else '电脑实时传感器测试')+
+                   (' · SoC RTL' if self.rtl else ' · Python参考'))
         root.geometry('1040x790')
         root.minsize(900, 720)
         ttk.Style().configure('TLabel', font=('Microsoft YaHei UI', 10))
@@ -157,15 +161,17 @@ class Window:
         frame.pack(fill='both', expand=True)
         ttk.Label(frame, text='真实传感器 → 64维整数特征 → 64→32→6',
                   font=('Microsoft YaHei UI', 19, 'bold')).pack(anchor='w')
-        ttk.Label(frame, text='整数功能仿真 · FC沿用已核对规则；可选校准为电脑端前处理 · 本窗口不运行RTL',
-                  foreground='#555555').pack(anchor='w', pady=(6, 14))
+        title=('当前SoC RTL：CPU提特征、NPU算FC；最新128组快照，仿真较慢时会跳过中间窗口'
+               if self.rtl else 'Python整数参考模型 · 不是硬件RTL仿真')
+        ttk.Label(frame, text=title,foreground='#245a32' if self.rtl else '#a24c00').pack(anchor='w', pady=(6,14))
         self.status = tk.StringVar(value='正在连接 USB 手机…' if self.phone else '正在检测 Windows 运动传感器…')
         ttk.Label(frame, textvariable=self.status, wraplength=960, foreground='#a24c00').pack(anchor='w')
         self.prediction = tk.StringVar(value='等待真实六轴输入')
         ttk.Label(frame, textvariable=self.prediction, font=('Microsoft YaHei UI', 30, 'bold')).pack(pady=(16, 6))
         self.stats = tk.StringVar(value='采样 0 组 · 首窗需要128组（2.56秒），之后每16组（0.32秒）更新')
         ttk.Label(frame, textvariable=self.stats).pack()
-        self.latency = tk.StringVar(value='窗口2.56秒 · 每0.32秒更新 · 等待计算延迟测量')
+        self.latency = tk.StringVar(value=('等待真实RTL结果；校准在电脑端，特征/FC由模拟SoC执行' if self.rtl
+                                          else '窗口2.56秒 · 每0.32秒更新 · 等待计算延迟测量'))
         ttk.Label(frame,textvariable=self.latency,foreground='#555555').pack(pady=(4,0))
         self.progress = ttk.Progressbar(frame, maximum=128)
         self.progress.pack(fill='x', pady=(10, 14))
@@ -209,7 +215,10 @@ class Window:
         ttk.Button(controls, text='重新预热滑窗', command=self.reset).pack(side='right')
         if self.phone:
             ttk.Button(controls,text='重新连接手机',command=self.reconnect).pack(side='right',padx=8)
-        self.engine = LiveEngine()
+        if self.rtl:
+            from rtl_runtime import RtlWindowEngine
+            self.engine=RtlWindowEngine()
+        else:self.engine = LiveEngine()
         self.history = deque(maxlen=250)
         self.last_sample = None
         self.sensor_ready = False
@@ -280,6 +289,16 @@ class Window:
             self.prediction.set('校准完成 · 等待128组新采样')
             self.calibration_state.set('站立校准已保存并固定；可记录站立/坐姿验证，仍不能保证区分两者。')
             return
+        if getattr(self,'rtl',False):
+            from datetime import datetime
+            directory=self.calibration_path.parent/'calibration_samples'
+            directory.mkdir(parents=True,exist_ok=True)
+            path=directory/(datetime.now().strftime('%Y%m%d_%H%M%S_%f')+f'_label{capture.label}.npz')
+            np.savez_compressed(path,raw_q8=encode(capture.samples),timestamps=capture.timestamps,
+                label=capture.label,profile_json=json.dumps(self.record_profile.document,ensure_ascii=False),
+                scope='User-labeled recording for offline RTL validation; no Python classification')
+            self.calibration_state.set(f'{LABELS[capture.label-1]}400组已保存，待离线RTL对照；未用Python分数代替硬件结果。')
+            return
         # Independent, fresh windows within this user-labeled recording. Do not
         # count preparation or the preceding calibration window as validation.
         baseline=LiveEngine()
@@ -314,6 +333,10 @@ class Window:
         previous=self.reader
         previous.close()
         self.reader=PhoneReader(previous.adb,previous.dex)
+        if self.rtl:
+            from rtl_runtime import RtlWindowEngine
+            self.engine.close()
+            self.engine=RtlWindowEngine(self.profile if self.calibration_enabled.get() else None)
         self.sensor_ready=False
         self.last_sample=None
         self.reset()
@@ -363,7 +386,8 @@ class Window:
             self.show_axes(result['model_axes'] if self.engine.calibration else event['axes'],
                            self.engine.calibration is not None)
             self.progress['value'] = min(128, result['samples'])
-            self.stats.set(f"当前连续采样 {result['samples']} 组 · 总采样 {result['total']} 组 · 每16组更新一次")
+            rate='每16组提交最新窗口，输出取决于RTL仿真速度' if self.rtl else '每16组更新一次'
+            self.stats.set(f"当前连续采样 {result['samples']} 组 · 总采样 {result['total']} 组 · {rate}")
             prediction = result['prediction']
             if prediction:
                 self.prediction.set(LABELS[prediction['label']-1]+'（模型输出）')
@@ -430,11 +454,25 @@ class Window:
             self.engine.reset()
             self.reset_display('六轴采样已断流，旧结果已撤销。')
             self.last_sample = None
+        if self.rtl:
+            for _ in range(32):
+                try:result=self.engine.results.get_nowait()
+                except queue.Empty:break
+                if 'error' in result:
+                    self.reset_display('RTL仿真失败：'+result['error'])
+                    continue
+                if result['generation']!=self.engine.generation:continue
+                self.prediction.set(LABELS[result['label']-1]+'（SoC RTL输出）')
+                for value,score in zip(self.score_text,result['scores']):value.set(str(score))
+                age=max(0,(self.engine.last_time or result['source_time'])-result['source_time'])
+                self.status.set(f"SoC RTL已算第{result['sample']}组结束的窗口；现场已采{self.engine.samples}组；跳过{result['skipped_windows']}个中间窗口")
+                self.latency.set(f"RTL墙钟耗时{result['rtl_wall_ms']/1000:.2f}s · 结果落后采样{age:.2f}s · 末组SoC处理{result['service_cycles']}拍")
         self.draw()
         self.root.after(50, self.poll)
 
     def close(self):
         self.reader.close()
+        if self.rtl:self.engine.close()
         self.root.destroy()
 
 
@@ -446,6 +484,7 @@ def main():
     parser.add_argument('--adb',type=Path,help='ADB executable, for --phone')
     parser.add_argument('--dex',type=Path,help='Built sensor-reader.zip, for --phone')
     parser.add_argument('--calibration',type=Path,help='Local calibration profile (ignored tools/local default)')
+    parser.add_argument('--backend',choices=('rtl','reference'),default='rtl',help='Default actual SoC RTL; reference must be requested explicitly')
     args = parser.parse_args()
     if args.phone and (args.probe or args.headless is not None):
         parser.error('--phone uses the live GUI; --probe/--headless are Windows-reader options')
@@ -466,9 +505,9 @@ def main():
     root = tk.Tk()
     if args.phone:
         from phone_input import PhoneReader
-        Window(root,PhoneReader(args.adb,args.dex),args.calibration)
+        Window(root,PhoneReader(args.adb,args.dex),args.calibration,args.backend)
     else:
-        Window(root,calibration_path=args.calibration)
+        Window(root,calibration_path=args.calibration,backend=args.backend)
     root.mainloop()
 
 
