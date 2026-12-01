@@ -11,11 +11,21 @@ from .batch_codegen import emit_batch_runtime
 
 
 class Codegen:
-    def __init__(self, memory, tensors, accumulator, has_raw, *, single_raw=None, batched_raw=False):
+    def __init__(self, memory, tensors, accumulator, has_raw, *, single_raw=None, batched_raw=False, resident=False):
         self.m, self.ts, self.acc, self.has_raw = memory, tensors, accumulator, has_raw
         self.single_raw = has_raw if single_raw is None else single_raw
         self.batched_raw = batched_raw
+        self.resident = resident
         self.a = a = Program()
+        if resident:
+            a.emit(0x32001073, 'csrrw x0,mcountinhibit,x0')
+            a.li(28, BASE+0x1fc8); a.sw(0, 28); a.sw(0, 28, 4)
+            a.sw(0, 28, 8); a.li(29, 1); a.sw(29, 28, 12)
+            a.label('resident_wait'); a.lw(29, 28); a.lw(27, 28, 4)
+            a.branch('beq', 29, 27, 'resident_wait')
+            a.addi(27, 27, 1); a.branch('bne', 29, 27, 'fail')
+            a.sw(29, 28, 16); a.rdcycle(29); a.sw(29, 28, 20)
+            a.li(29, 2); a.sw(29, 28, 12)
         _marker(a, 1)
         if has_raw:
             a.li(2, 0x70000000); a.li(17, 1)
@@ -168,7 +178,17 @@ class Codegen:
             a.li(2, 0x70000000); a.sw(0, 2, 0x3c); a.lw(17, 2, 0x3c)
             a.branch('bne', 17, 0, 'fail')
         _marker(a, 2)
-        a.li(17, 0xc0dec0de); a.jump('exit'); a.label('fail'); a.li(17, 0xdeadbeef)
+        if self.resident:
+            a.li(28, BASE+0x1fc8); a.rdcycle(29); a.lw(27, 28, 20)
+            a.sub(29, 29, 27); a.sw(29, 28, 8)
+            a.li(29, 1); a.sw(29, 28, 12)
+            a.emit(0x0330000f, 'fence rw,rw')
+            a.lw(29, 28, 16); a.sw(29, 28, 4); a.jump('resident_wait')
+        else:
+            a.li(17, 0xc0dec0de); a.jump('exit')
+        a.label('fail'); a.li(17, 0xdeadbeef)
+        if self.resident:
+            a.li(18, BASE+0x1fd4); a.sw(17, 18)
         a.label('exit'); a.li(18, BASE+0x1fe0); a.sw(17, 18); a.label('halt'); a.jump('halt')
         if linear_present:
             self.matrix_runtime()

@@ -134,7 +134,7 @@ def main():
     parser.add_argument('--output',type=Path)
     parser.add_argument('--simulator',choices=['vcs','xcelium'],default='vcs')
     parser.add_argument('--upload',help='An existing isolated post-simulation upload for status/fetch/timing')
-    parser.add_argument('--sdf-mode',choices=['tt','pvt-min','pvt-max'],default='tt')
+    parser.add_argument('--sdf-mode',choices=['tt','pvt-min','pvt-max','ff0-min'],default='tt')
     parser.add_argument('--timing-tag',default='native',help='Unique identifier for a fresh read-only timing report directory; retains earlier analysis')
     args=parser.parse_args()
     if args.command=='run':

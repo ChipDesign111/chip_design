@@ -1,0 +1,5 @@
+RAW_SENSOR_PASS samples=18313 inferences=1122 starts=1122 descriptors=40392 dma_bytes=2513280 stack_used=192 native=1 padding=0 warmup_hop=1 duplicate_rejected=1 invalid_sequence_rejected=1 invalid_raw_rejected=1 reset_during_features=1
+- test/int8/tb_sensor_raw.sv:174: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.054 2026-11-01
+- Verilator: $finish at 2s; walltime 819.759 s; speed 2.128 ms/s
+- Verilator: cpu 819.658 s on 1 threads; allocated 5 MB

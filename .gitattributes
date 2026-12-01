@@ -34,3 +34,5 @@ report/loop_optimization_20261109/** -text whitespace=trailing-space,space-befor
 report/loop_optimization_20261109/source_at_measurement/** whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
 # Preserve curated FPGA evidence bytes; generated images live outside Git.
 fpga/results/** -text whitespace=cr-at-eol
+# Preserve sensor simulation evidence bytes referenced by six_results.json.
+model/sensor_distilled/validation6/** -text whitespace=cr-at-eol

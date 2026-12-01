@@ -1,0 +1,40 @@
+{
+  "server": "hina",
+  "project_directory": "/home/zixiang/advanced_chip_study_sensor_distilled",
+  "date": "2026-11-30",
+  "gpu": {
+    "visible_devices": "GPU-be0df8ba-d9a9-5853-f1af-ff6955956315",
+    "name": "NVIDIA A100 80GB PCIe",
+    "count": 1,
+    "released": true
+  },
+  "environment": {
+    "python": "3.10.12",
+    "torch": "2.1.0+cu121",
+    "numpy": "1.21.5",
+    "cuda": "12.1",
+    "driver": "595.71.05",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+  },
+  "dataset": {
+    "url": "https://archive.ics.uci.edu/static/public/341/smartphone+based+recognition+of+human+activities+and+postural+transitions.zip",
+    "sha256": "4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09",
+    "license": "CC BY 4.0"
+  },
+  "training_log_sha256": "45a0da2dde07406555d3529b4cd3ec02c38c344b8c06fb05def76aec00e8117b",
+  "training_source_sha256": {
+    "model.py": "1d5d6df4b5c9bca46fb27c341e45688ec09271cddb918b4dace92744b45a5fca",
+    "features.py": "fd58d3fae10fbd0b4a2362a22350c0f29bfd4fb3e56e866b2188e0f562e56429",
+    "train.py": "b38aa924b78e1719ac5459764164ae7024e6994d60fcc81acc62d2e16b2ddc5a"
+  },
+  "artifacts_sha256": {
+    "deployment.npz": "765f9a0c2d929f06768579381ab5abd1ddd4e2be30e9c8502814b3e65fa16385",
+    "metrics.json": "8f8665b04e93b25f2eb136e6fc8c0db3eb94f2e2bc92e9455496b14087e44949",
+    "quant_params.json": "278982f952b7a41bdad8524af05b0b52786a46809cbafbab960d5ebcd9cc1b9d",
+    "replay.npz": "684dbde08d5163fcf9680c698adc9f7aa169d463aa524c66becaf3bfb399be61",
+    "student_ce.pt": "45aec765defac2bd1461aafc7374f2402838c6df176addb862986dd7dc6e0253",
+    "student_kd.pt": "3a9ba0c0921c76ab6b385edd4d5bf8ebc465fb9c79031adcd9f3cd38c8b3f78d",
+    "teacher.pt": "53badeffd878beca1793db39fab9e84d95a91f44fb46719dd8de94d07ed1a50e",
+    "weights_int8.npz": "709aed576587140ead290a85e7cc94895f5bdefd8c2593beede52d775f2bba3c"
+  }
+}

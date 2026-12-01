@@ -1,16 +1,8 @@
 # 从本机部署到完整 EDA 结果
 
-当前活动版本：[main266bca3核心完整整合结果](results/main_266bca3_integration_20261113/README.md)。保留16-MAC/INT22/128B取指缓存、CUT_SLV_AX和main固件，接入公共复位、原生WB避让与版图完成与签核。新287ae40已经完成41组计算/8组DMA/完整SoC及复位契约回归、全新Genus/34步、TT16组SDF+1组功能对照、同DB STA和版图完成与签核。
+当前活动结果：[main5188d78四角完整验证](results/main_5188d78_pvt_20261130/README.md)，实测源码`067017e`。全新综合/34步、TT/SS125/FF0/FF−40后仿、同DB逐角SRAM STA及Lab5通过；每角26组SDF与1组对照，全程动态时序事件与负IOPATH截零均0。最差Setup/Hold **0.194/0.069ns**，Density **83.666%**，完整SoC **2706拍**不变。
 
-实测密度74.633%、TT Setup/Hold +0.350/+0.050ns；回标错误/缺失检查/全部阶段动态事件/负IOPATH截零0，WB64项0、天线62项0、完整LVS正确。DRC/ERC课程残项和TDO上层互连工具警告按原文说明，不称全Warning为零或完整foundry签核。本轮按用户授权整合main；以后独立改动需另行验证。
-
-本地历史核验包`lab5/main_266bca3_final_20261113`，原生利用率日志和TT完整路径另有SHA核验补充，未改原675项回传清单。服务器保留最新三个关联目录及必要工具，旧上传在源码/轻量证据核验缓存后清理。历史[dea5584结果](results/system_reset_unified_20261113/README.md)及其他结果不能替代本轮新输入。[版图完成与签核操作指南](docs/版图完成与签核操作指南.md)区分一键完整流程与只执行版图完成与签核。
-
-功能RTL基线已由 **xzx** 合并至 **main**，开发基线为原 main 267c873。设计是完整 CV32E40P SoC：第一层每拍 2 个输入×32 个输出，第二层 1×6，输入、权重、隐藏值使用 INT8，偏置、累加和分类分数使用 INT32。主 SRAM 保存完整权重；DMA 将当前需要的小块搬入两个 64 字节缓冲。本轮尺寸验收为 **Die 1940×1940 µm、Seal Ring 参考内框净空 5 µm、外框 1980×1980 µm**。
-
-建议先读[当前设计数据流](docs/当前设计数据流.md)，用两个输入理解 MAC、tile、DMA、启动和 PAD。
-
-本指南从你电脑上的仓库开始。服务器上的阅读入口是每次上传目录的 README.html；逐项参数解释见[实施与适配说明](docs/实施与适配说明.md)，术语见[基础知识](docs/基础知识.md)，34 步解释见[讲义对照](docs/讲义34步与文件对照.md)。
+LVS正确，Wire Bond64项、天线62项均0违规。DRC/ERC课程残项、同typical RC表和原生warning范围见本轮摘要；不称完整foundry签核。旧[main266bca3整合结果](results/main_266bca3_integration_20261113/README.md)仅绑定历史输入。正式部署和[版图完成与签核指南](docs/版图完成与签核操作指南.md)继续沿用。
 
 ## 1．确认本机代码和连接
 
@@ -186,3 +178,25 @@ bash deploy/server/bin/eda.sh clean --work "$PWD/work"
 ## 继续执行SDF回标后仿
 
 物理实现完成后，按[后仿真操作指南](docs/后仿真操作指南.md)运行 `python eda/postsim.py run`、`status`、`fetch`。该流程新建独立上传，原版图work保持不变。
+
+
+## 四角验证
+
+`matched_TT_SS_FF0_FFm40_SI_off_native_low_RC`使用TT 1.80V/25°C、SS 1.62V/125°C、FF 1.98V/0°C和FF 1.98V/-40°C，标准单元、IO及SRAM库按角匹配。RC采用同一供应的typical表并设置对应温度，不宣称独立最小/最大RC角。
+
+完成同源四角布局布线后，分别使用`eda/postsim.py run --eda-upload <physical> --sdf-mode <mode>`：
+
+| mode | 实际库角与SDF选择 |
+| --- | --- |
+| tt | TT，MAXIMUM |
+| pvt-max | SS125，MAXIMUM |
+| pvt-min | FF-40，MINIMUM |
+| ff0-min | FF0，MINIMUM |
+
+FF0的SDF从同一step34数据库的`func_ff0_io`视图只读导出到新后仿输入目录，不覆盖原始物理输出。输入清单记录所选视图和SDF SHA；未知视图或缺失四角配置会失败。各轮均保留原生时序检查、notifier及初始/工作/最终复位的事件记录，不以功能PASS代替动态时序检查。
+
+完整四角链路可运行`python eda/pipeline.py run --all-corners --strict-reset-timing --output <仓库外新目录>`。它按TT、SS125、FF-40、FF0串行后仿，任何初始/工作/最终复位时序事件均停止流程；通过后再进入版图完成与课程检查。`sram_timing.tcl`同时保留逐角SRAM输入/输出半周期报告。正式编排逻辑的主机回归为`python test/eda/test_corner_pipeline.py`。
+
+四角完整路径使用 `pvt_nonnegative_tables`，从原生 TT/SS125/FF0/FF−40 Liberty 的组合延时表生成禁用单元并集，Genus、Innovus 和 CTS 统一应用；库、SDF 和时序约束不改写。该筛选不能保证外推延时非负，仍以实际回标为准；`--all-corners` 会因负 IOPATH 截零或负路径调整失败停止。历史 `tt_nonnegative_tables` 保留供旧输入复现。
+
+`hold_optimization_goal_ns` 仅指定修复优化目标，默认等于 `hold_target_ns`，不得小于验收门槛。当前优化目标 Setup/Hold 为 0.20/0.07 ns，验收门槛仍为 0.10/0.05 ns；原生时序约束保持不变。

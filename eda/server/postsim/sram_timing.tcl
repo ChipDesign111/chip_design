@@ -15,8 +15,15 @@ report_timing -late -to $inputs -max_paths 20 -path_type full_clock > [file join
 report_timing -early -to $inputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_input_hold.log]
 report_timing -late -from $outputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_output_setup.log]
 report_timing -early -from $outputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_output_hold.log]
-# The new common transaction-reset boundary is clocked on falling edges.
-# Report its real half-cycle path into the rising-edge SRAM command register
+# Keep per-view SRAM evidence as well as the original aggregate paths.
+foreach view [all_analysis_views -type setup] {
+    report_timing -late -view $view -to $inputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_input_${view}_setup.log]
+    report_timing -early -view $view -to $inputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_input_${view}_hold.log]
+    report_timing -late -view $view -from $outputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_output_${view}_setup.log]
+    report_timing -early -view $view -from $outputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_output_${view}_hold.log]
+}
+# Reset releases on falling edges and asserts after rising-edge retiming.
+# Report its real path into the rising-edge SRAM command register
 # in every active library view, without changing any clock/path constraint.
 if {[file exists [file join $eda_work src chip_design rtl memory sram_transaction_reset.sv]]} {
     set source_file [open [file join $eda_work src chip_design rtl soc my_soc_top.sv]]

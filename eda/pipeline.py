@@ -34,11 +34,19 @@ def main():
     p.add_argument('command',choices=['run'])
     p.add_argument('--only',choices=['all','layout-signoff'],default='all')
     p.add_argument('--start-at',choices=['rtl','implementation'],default='rtl',help='implementation retains source checks and starts fresh synthesis; skips unchanged RTL regression')
+    p.add_argument('--all-corners',action='store_true',help='Run TT, SS125, FF-40 and FF0 SDF on the same four-corner physical database')
+    p.add_argument('--strict-reset-timing',action='store_true',help='Require zero initial, active and final-reset dynamic timing violations')
     p.add_argument('--host',default='chipdesign')
     p.add_argument('--eda-upload',help='Required when selecting only layout-signoff')
     p.add_argument('--rtl-regression-result',type=Path,help='Reuse a completed full-SoC regression only after verifying every recorded RTL/test source SHA against this checkout')
     p.add_argument('--output',type=Path,required=True)
     a=p.parse_args()
+    if a.only!='all' and (a.all_corners or a.strict_reset_timing):
+        raise ValueError('Corner and reset-timing flags require the full pipeline')
+    if a.all_corners:
+        cfg=json.loads((ROOT/'eda/server/config/design.json').read_text())
+        if not cfg['analysis_profile'].startswith('matched_'):
+            raise ValueError('--all-corners requires matched PVT implementation configuration')
     if a.output.exists() and any(a.output.iterdir()):
         raise ValueError('Use a new empty output directory')
     if a.only=='layout-signoff':
@@ -47,7 +55,7 @@ def main():
         return
     if a.eda_upload:raise ValueError('Full flow starts fresh; existing physical input is only for --only layout-signoff')
     a.output.mkdir(parents=True,exist_ok=True)
-    journal={'scope':'New RTL-to-layout-signoff execution, TT SDF only','stages':[]}
+    journal={'scope':'New RTL-to-layout-signoff execution; '+('four-corner SDF' if a.all_corners else 'TT SDF only'),'stages':[],'all_corners':a.all_corners,'strict_reset_timing':a.strict_reset_timing}
     def stage(name):
         journal['stages'].append({'name':name,'started_utc':datetime.now(timezone.utc).isoformat()})
         (a.output/'pipeline.json').write_text(json.dumps(journal,indent=2),encoding='utf-8')
@@ -76,22 +84,29 @@ def main():
         stage('synthesis_and_implementation')
         command('eda/remote.py','run','--host',a.host,'--output',a.output/'implementation')
         physical=json.loads((ROOT/'eda/dist/last_upload.json').read_text())['upload']
-        stage('postsim_tt')
-        command('eda/postsim.py','run','--host',a.host,'--eda-upload',physical,'--simulator','vcs','--sdf-mode','tt')
-        simulation=json.loads((ROOT/'eda/dist/last_postsim.json').read_text())['upload']
-        idle=0
-        while True:
-            state=json.loads(command('eda/postsim.py','status','--host',a.host,'--upload',simulation,capture=True))
-            if state['complete']:break
-            idle=0 if state['running'] else idle+1
-            if idle>=3:raise RuntimeError('No active TT simulation and no completed result')
-            time.sleep(20)
-        stage('sram_half_cycle_timing')
-        command('eda/postsim.py','timing','--host',a.host,'--upload',simulation)
-        command('eda/postsim.py','fetch','--host',a.host,'--upload',simulation,'--output',a.output/'postsim_tt')
-        audit=json.loads((a.output/'postsim_tt/audit.json').read_text())
-        if audit.get('normal_postsim_pass') is not True:
-            raise RuntimeError('TT SDF functional/binding/dynamic timing acceptance failed')
+        modes=['tt','pvt-max','pvt-min','ff0-min'] if a.all_corners else ['tt']
+        for mode in modes:
+            stage('postsim_'+mode)
+            command('eda/postsim.py','run','--host',a.host,'--eda-upload',physical,'--simulator','vcs','--sdf-mode',mode)
+            simulation=json.loads((ROOT/'eda/dist/last_postsim.json').read_text())['upload']
+            idle=0
+            while True:
+                state=json.loads(command('eda/postsim.py','status','--host',a.host,'--upload',simulation,capture=True))
+                if state['complete']:break
+                idle=0 if state['running'] else idle+1
+                if idle>=3:raise RuntimeError('No active SDF simulation and no completed result: '+mode)
+                time.sleep(20)
+            if mode=='tt':
+                stage('sram_half_cycle_timing')
+                command('eda/postsim.py','timing','--host',a.host,'--upload',simulation)
+            command('eda/postsim.py','fetch','--host',a.host,'--upload',simulation,'--output',a.output/('postsim_'+mode))
+            audit=json.loads((a.output/('postsim_'+mode)/'audit.json').read_text())
+            if audit.get('normal_postsim_pass') is not True:
+                raise RuntimeError('SDF functional/binding/dynamic timing acceptance failed: '+mode)
+            if a.strict_reset_timing and audit.get('all_phase_dynamic_timing_clean') is not True:
+                raise RuntimeError('Initial/active/final reset timing violation: '+mode)
+            if a.all_corners and audit.get('negative_path_delay_support_complete') is not True:
+                raise RuntimeError('Incomplete negative path delay support: '+mode)
         stage('layout_signoff')
         command('eda/signoff.py','run','--host',a.host,'--eda-upload',physical,'--output',a.output/'layout_signoff')
         journal['status']='completed'

@@ -1,4 +1,4 @@
-"""Choose native combinational masters whose TT delay tables are nonnegative.
+"""Choose native combinational masters with nonnegative selected-corner tables.
 
 This changes mapped hardware, never a Liberty/SDF value or timing exception.
 Actual post-route SDF must still be checked: table selection alone cannot prove
@@ -13,7 +13,7 @@ import re
 NUMBER = r'[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?'
 
 
-def negative_combinational_masters(text):
+def negative_combinational_masters(text, corner='TT'):
     starts = list(re.finditer(r'\bcell\s*\(\s*"?([A-Za-z0-9_]+)"?\s*\)\s*\{', text))
     if not starts:
         raise ValueError('No native Liberty cell definitions found')
@@ -32,10 +32,10 @@ def negative_combinational_masters(text):
             continue
         table_cells += 1
         if min(values) < 0:
-            excluded[match.group(1)] = {'minimum_native_TT_table_delay_ns': min(values),
+            excluded[match.group(1)] = {'minimum_native_'+corner+'_table_delay_ns': min(values),
                                         'negative_table_entries': sum(v < 0 for v in values)}
-    if not table_cells or not excluded:
-        raise ValueError('TT table policy did not identify the expected native combinational tables')
+    if not table_cells:
+        raise ValueError('No native combinational delay tables found')
     return excluded, table_cells
 
 
@@ -44,7 +44,7 @@ def prepare_mapping(work, config):
     report = {'mapping': mode, 'timing_values_modified': False,
               'timing_exceptions_added': False, 'postroute_SDF_still_requires_measurement': True}
     masters = {}
-    if mode == 'tt_nonnegative_tables':
+    if mode in ['tt_nonnegative_tables', 'pvt_nonnegative_tables']:
         paths = list(Path(config['pdk_root']).glob(
             'tcb018gbwp7t_290a/TSMCHOME/digital/Front_End/timing_power_noise/NLDM/tcb018gbwp7t_270a/*tc.lib'))
         if len(paths) != 1:
@@ -53,9 +53,21 @@ def prepare_mapping(work, config):
         masters, count = negative_combinational_masters(raw.decode('utf-8'))
         report.update(native_TT_library=str(paths[0]), native_TT_library_sha256=hashlib.sha256(raw).hexdigest(),
                       combinational_cells_with_tables=count, excluded_native_masters=masters)
+        if mode == 'pvt_nonnegative_tables':
+            union={name:{'TT':stats} for name,stats in masters.items()}
+            libraries={'TT':{'path':str(paths[0]),'sha256':hashlib.sha256(raw).hexdigest()}}
+            for corner,suffix in [('SS125','wc'),('FF0','bc'),('FFm40','lt')]:
+                path=paths[0].with_name('tcb018gbwp7t'+suffix+'.lib')
+                raw=path.read_bytes()
+                excluded,count=negative_combinational_masters(raw.decode('utf-8'),corner)
+                libraries[corner]={'path':str(path),'sha256':hashlib.sha256(raw).hexdigest(),
+                                   'combinational_cells_with_tables':count}
+                for name,stats in excluded.items():union.setdefault(name,{})[corner]=stats
+            masters=union
+            report.update(native_corner_libraries=libraries,excluded_native_masters=masters)
     report['excluded_master_count'] = len(masters)
     (work/'flow/config/combinational_mapping.tcl').write_text(
-        '# Generated from the unmodified native TT library; not an SDF edit.\n'
+        '# Generated from unmodified native libraries; not an SDF edit.\n'
         'set ::eda_tt_negative_table_masters {%s}\n' % ' '.join(sorted(masters)), encoding='utf-8')
     (work/'evidence/combinational_mapping_policy.json').write_text(
         json.dumps(report, indent=2)+'\n', encoding='utf-8')

@@ -1,0 +1,61 @@
+{
+  "tensors": {
+    "input_1": {
+      "scale": 0.047244094488188976,
+      "shape": [
+        1,
+        64
+      ]
+    },
+    "_0": {
+      "scale": 0.3142174848421352,
+      "shape": [
+        1,
+        32
+      ]
+    },
+    "_1": {
+      "scale": 0.2713036424531711,
+      "shape": [
+        1,
+        32
+      ]
+    },
+    "_2": {
+      "scale": 0.7283823208546075,
+      "shape": [
+        1,
+        12
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "name": "_0",
+      "op": "linear",
+      "mult": [
+        4860
+      ],
+      "shift": 21,
+      "weight_scale": 0.015412768979710856
+    },
+    {
+      "name": "_1",
+      "op": "relu",
+      "mult": [
+        9715488
+      ],
+      "shift": 23
+    },
+    {
+      "name": "_2",
+      "op": "linear",
+      "mult": [
+        7216
+      ],
+      "shift": 20,
+      "weight_scale": 0.018475095118124653
+    }
+  ],
+  "rules": "Calibrated symmetric INT8; zero point 0; fixed-point round toward +infinity at ties; INT8 graph boundaries"
+}

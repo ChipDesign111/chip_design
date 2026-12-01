@@ -163,7 +163,7 @@ if {[catch {
                     }
                     if {[eda_timing_bad $current_dir Hold] > 0 ||
                         [eda_timing_margin_short $current_dir Hold $eda_hold_target] > 0} {
-                        eda_eval 29_hold_mode [list setOptMode -fixHoldAllowSetupTnsDegrade false -holdTargetSlack $eda_hold_target]
+                        eda_eval 29_hold_mode [list setOptMode -fixHoldAllowSetupTnsDegrade false -holdTargetSlack $eda_hold_optimization_goal]
                         eda_run 29_fix.tcl
                         eda_run 29_check.tcl
                     }
@@ -221,7 +221,7 @@ if {[catch {
                     if {[eda_timing_bad $current_dir Hold] > 0 || $hold_short > 0} {
                         # Final acceptance requires the configured positive
                         # Hold WNS, not merely zero violating paths.
-                        eda_eval 32_hold_mode [list setOptMode -fixHoldAllowSetupTnsDegrade false -holdTargetSlack $eda_hold_target]
+                        eda_eval 32_hold_mode [list setOptMode -fixHoldAllowSetupTnsDegrade false -holdTargetSlack $eda_hold_optimization_goal]
                         eda_eval 32_native_hold {eda_native_opt optDesign -postRoute -hold -expandedViews -outDir ../my_soc_top/reports/postRoute_holdAuto}
                     }
                     eda_run 32_check.tcl

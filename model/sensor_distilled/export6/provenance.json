@@ -1,0 +1,33 @@
+{
+  "classes": [
+    "WALKING",
+    "WALKING_UPSTAIRS",
+    "WALKING_DOWNSTAIRS",
+    "SITTING",
+    "STANDING",
+    "LAYING"
+  ],
+  "shape": [
+    64,
+    32,
+    6
+  ],
+  "training_server": "hina",
+  "training_directory": "/home/zixiang/advanced_chip_study_sensor_distilled/results/run6",
+  "gpu_uuid": "GPU-da1193ff-b914-8634-a66f-436638b0a318",
+  "gpu_count": 1,
+  "gpu_released": true,
+  "seed": 20261130,
+  "epochs": 180,
+  "model_selection": "Highest validation macro F1; KD 0.8760817 vs CE 0.8724045. Test not used for selection.",
+  "dataset_sha256": "4ac4ae064227c07045a99551876b54d204837e995e298b6488559e209b3deb09",
+  "artifact_sha256": {
+    "deployment.npz": "2c495fd00b506aadc7643a27990d62bc4d2472f4600cd127e222b89683cd6642",
+    "metrics.json": "77a53791ecd8357590136a3458348c65e7bbbc1d3a4e2b4857c11ff89234a816",
+    "replay.npz": "684dbde08d5163fcf9680c698adc9f7aa169d463aa524c66becaf3bfb399be61",
+    "student_ce.pt": "2c924db4e2cbd56a17abbaaa3f0b989c35bb9cd1075ea266615a95480ef5ade0",
+    "student_kd.pt": "f0366e664d55f9d0994555f2f0cef7ac151295db4bfcba38c25db44286894a6b",
+    "teacher.pt": "84bac0b65d248fc66d9fc9c46a8bf6f2ba675fb8aab38f9cfdc15c547b7df184",
+    "weights_int8.npz": "161c52be0bdcda0e335cfde1c2d13d75cce5858d390b77f7ad95c47be15d2346"
+  }
+}
