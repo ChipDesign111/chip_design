@@ -2,6 +2,10 @@
 
 本目录只保存生成器和验证器源码。`.hex/.bin`、manifest、汇编清单和 `check.gdb` 由脚本在外部工作区生成，不跟踪到 Git。
 
+常驻多轮 HAR 测试使用 [STREAMING_HAR.md](STREAMING_HAR.md) 和
+[streaming_har.py](streaming_har.py)。整镜像只装载一次，后续通过 SRAM mailbox
+连续提交 64 字节输入，不需要重新烧写 bitstream。
+
 从仓库根目录执行 `python fpga/run.py prepare --compiler-python /path/to/python-with-torch`。默认输出为仓库同级 `fpga_workspace/firmware/`；用 `FPGA_WORKSPACE` 或 `--workspace` 改位置。完整环境和上板步骤见[新机器操作方法](../README.md)。
 
 | 文件 | 作用 |
