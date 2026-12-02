@@ -1,9 +1,9 @@
 TOOL:	xrun(64)	21.09-s013: Started on Oct 26, 2026 at 17:14:52 UTC
 xrun(64): 21.09-s013: (c) Copyright 1995-2022 Cadence Design Systems, Inc.
-file: /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_011413_postsim_xcelium_9577f3c/postsim/inputs/tb_postsim.sv
+file: /home/USER/Desktop/fullstack_chipdesign/uploads/20261027_011413_postsim_xcelium_9577f3c/postsim/inputs/tb_postsim.sv
 	module worklib.tb_postsim:sv
 		errors: 0, warnings: 0
-file: /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_011413_postsim_xcelium_9577f3c/postsim/inputs/netlist.v
+file: /home/USER/Desktop/fullstack_chipdesign/uploads/20261027_011413_postsim_xcelium_9577f3c/postsim/inputs/netlist.v
 	module worklib.my_soc_top:v
 		errors: 0, warnings: 0
 	module worklib.RC_CG_MOD:v
@@ -1684,7 +1684,7 @@ file: /lec/pdk/tsmc180/tpd018nv_280a/TSMCHOME/digital/Front_End/verilog/tpd018nv
 		errors: 0, warnings: 0
 	module tpd018nv.PVSS2CDG:v
 		errors: 0, warnings: 0
-file: /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_011413_postsim_xcelium_9577f3c/postsim/inputs/sram_period_adapter.v
+file: /home/USER/Desktop/fullstack_chipdesign/uploads/20261027_011413_postsim_xcelium_9577f3c/postsim/inputs/sram_period_adapter.v
 	module sram_period_adapter.RA1SHD_2048x32M8:v
 		errors: 0, warnings: 0
 		Caching library 'worklib' ....... Done

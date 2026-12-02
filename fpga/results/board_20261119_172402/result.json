@@ -1868,11 +1868,11 @@
   "started_at": "2026-11-19T17:24:02.168748+08:00",
   "resume_address": 65536,
   "uninterrupted_run_seconds": 1.0,
-  "firmware_directory": "/mnt/d/LiChade/PKU/major/AdvanceChip/chip_design/fpga_workspace/firmware",
+  "firmware_directory": "/path/to/project/fpga_workspace/firmware",
   "source_sha256": {
     "fpga/firmware_batch.py": "8185e5736f74aa1708d87a0c5ce551b441bdbe15197b8d602394222a094be71b",
-    "/mnt/d/LiChade/PKU/major/AdvanceChip/chip_design/fpga_workspace/firmware/image_manifest.json": "aea36983db6ab16b6cef0b98eebc6a52ee96848fe79a158e6b71ba4b1cb3e497",
-    "/mnt/d/LiChade/PKU/major/AdvanceChip/chip_design/fpga_workspace/firmware/suite/suite_manifest.json": "fe60dc67f3d65c684cd9de9147c889a4fe712f110c0697b5ab481891b7bd03d4"
+    "/path/to/project/fpga_workspace/firmware/image_manifest.json": "aea36983db6ab16b6cef0b98eebc6a52ee96848fe79a158e6b71ba4b1cb3e497",
+    "/path/to/project/fpga_workspace/firmware/suite/suite_manifest.json": "fe60dc67f3d65c684cd9de9147c889a4fe712f110c0697b5ab481891b7bd03d4"
   },
   "speedups": [
     {

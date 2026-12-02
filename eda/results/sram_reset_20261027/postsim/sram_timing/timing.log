@@ -5,11 +5,11 @@ Copyright 2021 Cadence Design Systems, Inc. All rights reserved worldwide.
 Version:	v21.16-s078_1, built Wed Dec 7 12:07:06 PST 2022
 Options:	-batch -files driver.tcl -log timing 
 Date:		Mon Oct 26 16:37:29 2026
-Host:		tc-01a0e839f55f (x86_64 w/Linux 6.12.0-211.54.1.el10_2.x86_64) (24cores*48cpus*Intel(R) Xeon(R) Platinum 8160 CPU @ 2.10GHz 33792KB)
+Host:		eda-host (x86_64 w/Linux 6.12.0-211.54.1.el10_2.x86_64) (24cores*48cpus*Intel(R) Xeon(R) Platinum 8160 CPU @ 2.10GHz 33792KB)
 OS:		AlmaLinux release 8.10 (Cerulean Leopard)
 
 License:
-		[16:37:29.093154] Configured Lic search path (21.01-s002): /opt/eda/Cadence/license/license.dat:27000@eda-lic.eda-service.eda-services.tc
+		[16:37:29.093154] Configured Lic search path (21.01-s002): /opt/eda/Cadence/license/license.dat:27000@license-server
 
 		invs	Innovus Implementation System	21.1	checkout succeeded
 		8 CPU jobs allowed with the current license(s). Use setMultiCpuUsage to set your required CPU count.
@@ -23,20 +23,20 @@ Change the soft stacksize limit to 0.2%RAM (32 mbytes). Set global soft_stack_si
 Sourcing file "driver.tcl" ...
 <CMD> setMultiCpuUsage -localCpu 1
 <CMD> is_common_ui_mode
-<CMD> restoreDesign /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat my_soc_top
+<CMD> restoreDesign /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat my_soc_top
 #% Begin load design ... (date=10/26 16:37:49, mem=777.5M)
 Loading design 'my_soc_top' saved by 'Innovus' '21.16-s078_1' on 'Mon Oct 26 14:44:36 2026'.
 % Begin Load MMMC data ... (date=10/26 16:37:50, mem=781.5M)
 % End Load MMMC data ... (date=10/26 16:37:50, total cpu=0:00:00.0, real=0:00:00.0, peak res=782.6M, current mem=782.6M)
 rc_tt_1p80v_25c
 
-Loading LEF file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tcb018gbwp7t_6lm.lef ...
+Loading LEF file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tcb018gbwp7t_6lm.lef ...
 Set DBUPerIGU to M2 pitch 1120.
 
-Loading LEF file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tpd018nv_6lm.lef ...
-WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tpd018nv_6lm.lef at line 7147.
+Loading LEF file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tpd018nv_6lm.lef ...
+WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tpd018nv_6lm.lef at line 7147.
 
-Loading LEF file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/antenna_6lm.lef ...
+Loading LEF file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/antenna_6lm.lef ...
 **WARN: (IMPLF-58):	MACRO 'PDDW0204CDG' has been found in the database. Its content except DENSITY and PIN ANTENNA* data, and certain properties, will be ignored.
 Review the LEF files specified in the init_lef_file variable and remove redundant definitions.
 Type 'man IMPLF-58' for more detail.
@@ -99,23 +99,23 @@ Review the LEF files specified in the init_lef_file variable and remove redundan
 Type 'man IMPLF-58' for more detail.
 **WARN: (EMS-27):	Message (IMPLF-58) has exceeded the current message display limit of 20.
 To increase the message display limit, refer to the product command reference manual.
-WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/antenna_6lm.lef at line 3372.
+WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/antenna_6lm.lef at line 3372.
 
-Loading LEF file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tpb018v_6lm.lef ...
-WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tpb018v_6lm.lef at line 313.
+Loading LEF file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tpb018v_6lm.lef ...
+WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/tpb018v_6lm.lef at line 313.
 
-Loading LEF file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8.vclef ...
+Loading LEF file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8.vclef ...
 WARNING (LEFPARS-2007): NAMESCASESENSITIVE statement is obsolete in version 5.6 and later.
 The LEF parser will ignore this statement.
-To avoid this warning in the future, remove this statement from the LEF file with version 5.6 or later. See file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8.vclef at line 12.
+To avoid this warning in the future, remove this statement from the LEF file with version 5.6 or later. See file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8.vclef at line 12.
 **WARN: (IMPLF-63):	The layer 'METAL7' referenced in OBS in macro 'RA1SHD_2048x32M8' is not found in the database. The obstruction geometries specified on the layer are being ignored. A layer must be defined in the LEF technology LAYER section before it can be referenced from a macro. Review the LEF files specified in the init_lef_file variable to see if the layer does not exist or is specified after the one that defines the macro.
 Type 'man IMPLF-63' for more detail.
 **WARN: (IMPLF-63):	The layer 'METAL8' referenced in OBS in macro 'RA1SHD_2048x32M8' is not found in the database. The obstruction geometries specified on the layer are being ignored. A layer must be defined in the LEF technology LAYER section before it can be referenced from a macro. Review the LEF files specified in the init_lef_file variable to see if the layer does not exist or is specified after the one that defines the macro.
 Type 'man IMPLF-63' for more detail.
-WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8.vclef at line 5731.
+WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8.vclef at line 5731.
 
-Loading LEF file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8_ant.lef ...
-WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8_ant.lef at line 153.
+Loading LEF file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8_ant.lef ...
+WARNING (LEFPARS-2001): No VERSION statement found, using the default value 5.8. See file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/lef/RA1SHD_2048x32M8_ant.lef at line 153.
 **WARN: (IMPLF-61):	42 duplicated MACRO definitions have been found in the LEF file(s). Their content except DENSITY and PIN ANTENNA* data, and certain properties, have been ignored.
 Review the LEF files specified in the init_lef_file variable and remove redundant definitions.
 Type 'man IMPLF-61' for more detail.
@@ -175,7 +175,7 @@ Type 'man IMPLF-200' for more detail.
 ##  Check design process and node:  
 ##  Both design process and tech node are not set.
 
-Loading view definition file from /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/viewDefinition.tcl
+Loading view definition file from /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/viewDefinition.tcl
 Reading lib_tt_io timing library '/lec/pdk/tsmc180/tcb018gbwp7t_290a/TSMCHOME/digital/Front_End/timing_power_noise/NLDM/tcb018gbwp7t_270a/tcb018gbwp7ttc.lib' ...
 **WARN: (TECHLIB-302):	No function defined for cell 'DCAPBWP7T'. The cell will only be used for analysis. (File /lec/pdk/tsmc180/tcb018gbwp7t_290a/TSMCHOME/digital/Front_End/timing_power_noise/NLDM/tcb018gbwp7t_270a/tcb018gbwp7ttc.lib)
 **WARN: (TECHLIB-302):	No function defined for cell 'DCAP8BWP7T'. The cell will only be used for analysis. (File /lec/pdk/tsmc180/tcb018gbwp7t_290a/TSMCHOME/digital/Front_End/timing_power_noise/NLDM/tcb018gbwp7t_270a/tcb018gbwp7ttc.lib)
@@ -185,7 +185,7 @@ Reading lib_tt_io timing library '/lec/pdk/tsmc180/tcb018gbwp7t_290a/TSMCHOME/di
 **WARN: (TECHLIB-302):	No function defined for cell 'DCAP16BWP7T'. The cell will only be used for analysis. (File /lec/pdk/tsmc180/tcb018gbwp7t_290a/TSMCHOME/digital/Front_End/timing_power_noise/NLDM/tcb018gbwp7t_270a/tcb018gbwp7ttc.lib)
 **WARN: (TECHLIB-302):	No function defined for cell 'ANTENNABWP7T'. The cell will only be used for analysis. (File /lec/pdk/tsmc180/tcb018gbwp7t_290a/TSMCHOME/digital/Front_End/timing_power_noise/NLDM/tcb018gbwp7t_270a/tcb018gbwp7ttc.lib)
 Read 560 cells in library 'tcb018gbwp7ttc' 
-Reading lib_tt_io timing library '/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8_tt_1p8_25C_syn.lib' ...
+Reading lib_tt_io timing library '/home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8_tt_1p8_25C_syn.lib' ...
 Read 1 cells in library 'sramsp_tsmc_cl018hv' 
 Reading lib_tt_io timing library '/lec/pdk/tsmc180/tpd018nv_280a/TSMCHOME/digital/Front_End/timing_power_noise/NLDM/tpd018nv_280a/tpd018nvtc.lib' ...
 **WARN: (TECHLIB-302):	No function defined for cell 'PVSS3CDG'. The cell will only be used for analysis. (File /lec/pdk/tsmc180/tpd018nv_280a/TSMCHOME/digital/Front_End/timing_power_noise/NLDM/tpd018nv_280a/tpd018nvtc.lib)
@@ -251,7 +251,7 @@ Pin 'VDD' of cell 'PVDD1CDG' is declared as power/ground in LEF but as signal in
 Created 606 new cells from 3 timing libraries.
 Reading netlist ...
 Backslashed names will retain backslash and a trailing blank character.
-Reading verilogBinary netlist '/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/vbin/my_soc_top.v.bin'
+Reading verilogBinary netlist '/home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/vbin/my_soc_top.v.bin'
 
 *** Memory Usage v#1 (Current mem = 1069.688M, initial mem = 492.910M) ***
 *** End netlist parsing (cpu=0:00:00.3, real=0:00:01.0, mem=1069.7M) ***
@@ -286,7 +286,7 @@ Type 'man IMPFP-3961' for more detail.
 Type 'man IMPFP-3961' for more detail.
 Start create_tracks
 Generated pitch 1.12 in METAL6 is different from 0.9 defined in technology file in preferred direction.
-Loading preference file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/gui.pref.tcl ...
+Loading preference file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/gui.pref.tcl ...
 ##  Process: 180           (User Set)               
 ##     Node: (not set)                           
 
@@ -353,7 +353,7 @@ List of identified usable delay cells: DEL0BWP7T DEL1BWP7T DEL2BWP7T DEL3BWP7T D
 Total number of identified usable delay cells: 5
 List of identified unusable delay cells:
 Total number of identified unusable delay cells: 0
-Reading floorplan file - /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.fp.gz (mem = 1427.5M).
+Reading floorplan file - /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.fp.gz (mem = 1427.5M).
 % Begin Load floorplan data ... (date=10/26 16:37:53, mem=1204.3M)
 *info: reset 85540 existing net BottomPreferredLayer and AvoidDetour
 **WARN: (IMPDB-2078):	Output pin VSSPST of instance i_pad_E_vssio is connected to ground net FE_1B0_3.  Usually it is not right to connect an output signal pin to a P/G net, unless the pin is meant to be the driver of the net. This can create a short circuit if the output is power.  Check the connectivity in the netlist.
@@ -385,7 +385,7 @@ Type 'man IMPFP-3961' for more detail.
 Start create_tracks
 Generated pitch 1.12 in METAL6 is different from 0.9 defined in technology file in preferred direction.
  ... processed partition successfully.
-Reading binary special route file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.fp.spr.gz (Created by Innovus v21.16-s078_1 on Mon Oct 26 14:44:33 2026, version: 1)
+Reading binary special route file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.fp.spr.gz (Created by Innovus v21.16-s078_1 on Mon Oct 26 14:44:33 2026, version: 1)
 Convert 0 swires and 0 svias from compressed groups
 406 swires and 917 svias were compressed
 406 swires and 675 svias were decompressed from small or sparse groups
@@ -397,14 +397,14 @@ There are 1050 nets with avoidDetour being set
 Extracting standard cell pins and blockage ...... 
 Pin and blockage extraction finished
 % End Load floorplan data ... (date=10/26 16:37:54, total cpu=0:00:00.2, real=0:00:01.0, peak res=1206.0M, current mem=1206.0M)
-Reading congestion map file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.route.congmap.gz ...
+Reading congestion map file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.route.congmap.gz ...
 % Begin Load SymbolTable ... (date=10/26 16:37:54, mem=1206.1M)
 Suppress "**WARN ..." messages.
 Un-suppress "**WARN ..." messages.
 % End Load SymbolTable ... (date=10/26 16:37:55, total cpu=0:00:00.3, real=0:00:01.0, peak res=1223.4M, current mem=1223.4M)
 Loading place ...
 % Begin Load placement data ... (date=10/26 16:37:55, mem=1223.4M)
-Reading placement file - /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.place.gz.
+Reading placement file - /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.place.gz.
 ** Reading stdCellPlacement_binary (Created by Innovus v21.16-s078_1 on Mon Oct 26 14:44:33 2026, version# 2) ...
 Read Views for adaptive view pruning ...
 Read 0 views from Binary DB for adaptive view pruning
@@ -413,10 +413,10 @@ Read 0 views from Binary DB for adaptive view pruning
 *** Completed restorePlace (cpu=0:00:00.3 real=0:00:00.0 mem=1471.9M) ***
 Total net length = 3.324e+06 (1.701e+06 1.624e+06) (ext = 9.700e+01)
 % End Load placement data ... (date=10/26 16:37:55, total cpu=0:00:00.3, real=0:00:00.0, peak res=1252.7M, current mem=1252.7M)
-Reading PG file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.pg.gz, version#2, (Created by Innovus v21.16-s078_1 on       Mon Oct 26 14:44:33 2026)
+Reading PG file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.pg.gz, version#2, (Created by Innovus v21.16-s078_1 on       Mon Oct 26 14:44:33 2026)
 *** Completed restorePGFile (cpu=0:00:00.1 real=0:00:01.0 mem=1470.9M) ***
 % Begin Load routing data ... (date=10/26 16:37:56, mem=1255.3M)
-Reading routing file - /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.route.gz.
+Reading routing file - /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.route.gz.
 Reading Innovus routing data (Created by Innovus v21.16-s078_1 on Mon Oct 26 14:44:33 2026 Format: 20.1) ...
 *** Total 63850 nets are successfully restored.
 *** Completed restoreRoute (cpu=0:00:00.6 real=0:00:01.0 mem=1562.9M) ***
@@ -426,12 +426,12 @@ Loading Drc markers ...
 ... 0 geometry drc markers are loaded ...
 ... 0 antenna drc markers are loaded ...
 TAT_INFO: restoreCongMap REAL = 0 : CPU = 0 : MEM = 0.
-Reading property file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.prop
+Reading property file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.prop
 *** Completed restoreProperty (cpu=0:00:00.0 real=0:00:00.0 mem=1567.9M) ***
-Reading dirtyarea snapshot file /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.db.da.gz (Create by Innovus v21.16-s078_1 on Mon Oct 26 14:44:34 2026, version: 4).
+Reading dirtyarea snapshot file /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/my_soc_top.db.da.gz (Create by Innovus v21.16-s078_1 on Mon Oct 26 14:44:34 2026, version: 4).
 Extraction setup Started 
 Initializing multi-corner RC extraction with 1 active RC Corners ...
-Reading Capacitance Table File /home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/mmmc/t018lo_1p6m_typical.captable ...
+Reading Capacitance Table File /home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/mmmc/t018lo_1p6m_typical.captable ...
 Importing multi-corner RC tables ... 
 Summary of Active RC-Corners : 
  
@@ -439,7 +439,7 @@ Summary of Active RC-Corners :
     RC-Corner Name        : rc_tt_1p80v_25c
     RC-Corner Index       : 0
     RC-Corner Temperature : 25 Celsius
-    RC-Corner Cap Table   : '/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/mmmc/t018lo_1p6m_typical.captable'
+    RC-Corner Cap Table   : '/home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064/work/pnr/my_soc_top/backup/step34.enc.dat/libs/mmmc/t018lo_1p6m_typical.captable'
     RC-Corner PreRoute Res Factor         : 1
     RC-Corner PreRoute Cap Factor         : 1
     RC-Corner PostRoute Res Factor        : 1 {1 1 1}
@@ -543,7 +543,7 @@ PostRoute (effortLevel low) RC Extraction called for design my_soc_top.
 RC Extraction called in multi-corner(1) mode.
 Process corner(s) are loaded.
  Corner: rc_tt_1p80v_25c
-extractDetailRC Option : -outfile /tmp/innovus_temp_1505128_tc-01a0e839f55f_s2400011041_b1lGkg/my_soc_top_1505128_Pp9ucv.rcdb.d  -extended
+extractDetailRC Option : -outfile /tmp/innovus_temp_1505128_tc-01a0e839f55f_EDA_USER_b1lGkg/my_soc_top_1505128_Pp9ucv.rcdb.d  -extended
 RC Mode: PostRoute -effortLevel low [Extended CapTable, RC Table Resistances]
       RC Corner Indexes            0   
 Capacitance Scaling Factor   : 1.00000 

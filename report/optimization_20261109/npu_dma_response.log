@@ -8,4 +8,4 @@ DMA_RESPONSE_CASE kind=5 b_delay=0 last_w_to_done=1 b_to_done=0 reads=32 writes=
 DMA_RESPONSE_CASE kind=6 b_delay=0 last_w_to_done=1 b_to_done=0 reads=16 writes=16 bursts=2 copied=16 elapsed=38
 DMA_RESPONSE_PASS checks=8
 
-C:\Users\wyh\Desktop\chipcourse\reference\github-chip-design-opt-20261109\test\int8\runs\20261109_170032\dma_response
+C:/Users/USER\Desktop\chipcourse\reference\github-chip-design-opt-20261109\test\int8\runs\20261109_170032\dma_response

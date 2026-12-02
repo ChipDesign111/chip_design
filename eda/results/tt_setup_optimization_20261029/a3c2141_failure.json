@@ -1,6 +1,6 @@
 {
   "physical_source_commit": "a3c2141163546c0193438fd7a0a5477c93f24610",
-  "upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261029_055853_a3c2141",
+  "upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261029_055853_a3c2141",
   "last_audited_step": 31,
   "candidate_step32_saved_but_not_accepted": true,
   "environment_exit_code": 0,
@@ -33,5 +33,5 @@
     "final_marker": "NATIVE_DRV_TRIAL_COMPLETE_NO_SAVED_DESIGN",
     "raw_log_sha256": "5a386561cc48ea7b87a5b38b257bb24d757eb8822a57425480c062ae5cee11ff"
   },
-  "current_retired_path": "/home/s2400011041/Desktop/fullstack_chipdesign/history/retired_tt_setup_20261029/20261029_055853_a3c2141"
+  "current_retired_path": "/home/USER/Desktop/fullstack_chipdesign/history/retired_tt_setup_20261029/20261029_055853_a3c2141"
 }

@@ -69,12 +69,12 @@ bitstream 使用现有空初值 runtime 版本，不需要重新生成。保持 
 把 `/mnt/d` 换成 `D:` 即可。
 
 ```gdb
-source /mnt/d/LiChade/PKU/major/AdvanceChip/chip_design/chip_design/fpga/load_soc_image.gdb
-source /mnt/d/LiChade/PKU/major/AdvanceChip/chip_design/chip_design/fpga/streaming_har.gdb
+source /path/to/project/fpga/load_soc_image.gdb
+source /path/to/project/fpga/streaming_har.gdb
 
 monitor reset halt
 maintenance flush register-cache
-soc-load-bin /mnt/d/LiChade/PKU/major/AdvanceChip/chip_design/fpga_workspace/firmware/streaming_har/firmware.bin
+soc-load-bin /path/to/project/fpga_workspace/firmware/streaming_har/firmware.bin
 soc-commit-image
 monitor resume 0x00010000
 shell sleep 1
@@ -91,7 +91,7 @@ status=1 error=0 cycles=0 executions=0 class=0
 发送第 1 组固定输入：
 
 ```gdb
-soc-stream-send /mnt/d/LiChade/PKU/major/AdvanceChip/chip_design/fpga_workspace/firmware/streaming_har/inputs/000.bin 1
+soc-stream-send /path/to/project/fpga_workspace/firmware/streaming_har/inputs/000.bin 1
 shell sleep 1
 soc-stream-result
 ```
@@ -111,7 +111,7 @@ soc-stream-result
 后续请求使用递增且非零的序列号：
 
 ```gdb
-soc-stream-send /mnt/d/LiChade/PKU/major/AdvanceChip/chip_design/fpga_workspace/firmware/streaming_har/inputs/001.bin 2
+soc-stream-send /path/to/project/fpga_workspace/firmware/streaming_har/inputs/001.bin 2
 shell sleep 1
 soc-stream-result
 ```

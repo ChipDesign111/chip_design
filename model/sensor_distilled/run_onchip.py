@@ -19,7 +19,7 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--artifacts',type=Path,default=Path(__file__).parent/'export6')
     p.add_argument('--samples',type=int,default=512,help='0 means entire record')
-    p.add_argument('--build-host',default='hina')
+    p.add_argument('--build-host',default='compute-server')
     p.add_argument('--simulate',action='store_true')
     p.add_argument('--prepare-only',action='store_true')
     p.add_argument('--verilator',action='store_true')

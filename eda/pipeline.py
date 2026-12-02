@@ -36,7 +36,7 @@ def main():
     p.add_argument('--start-at',choices=['rtl','implementation'],default='rtl',help='implementation retains source checks and starts fresh synthesis; skips unchanged RTL regression')
     p.add_argument('--all-corners',action='store_true',help='Run TT, SS125, FF-40 and FF0 SDF on the same four-corner physical database')
     p.add_argument('--strict-reset-timing',action='store_true',help='Require zero initial, active and final-reset dynamic timing violations')
-    p.add_argument('--host',default='chipdesign')
+    p.add_argument('--host',default='eda-server')
     p.add_argument('--eda-upload',help='Required when selecting only layout-signoff')
     p.add_argument('--rtl-regression-result',type=Path,help='Reuse a completed full-SoC regression only after verifying every recorded RTL/test source SHA against this checkout')
     p.add_argument('--output',type=Path,required=True)

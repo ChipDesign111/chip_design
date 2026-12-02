@@ -12,9 +12,9 @@
     32,
     6
   ],
-  "training_server": "hina",
-  "training_directory": "/home/zixiang/advanced_chip_study_sensor_distilled/results/run6",
-  "gpu_uuid": "GPU-da1193ff-b914-8634-a66f-436638b0a318",
+  "training_server": "compute-server",
+  "training_directory": "/home/USER/advanced_chip_study_sensor_distilled/results/run6",
+  "gpu_uuid": "GPU-UUID",
   "gpu_count": 1,
   "gpu_released": true,
   "seed": 20261130,

@@ -97,7 +97,7 @@
     "test/int8/tb_soc.sv": "ee13edc38b47fccc064e2f9d8125a07ba7beeb0dfa054099b2e5c8b68e4dbdb0",
     "test/int8/tb_debug_cold.sv": "4f7e671e9b9fb871d153876ae4d2c07e2c343fdec57f1d673fba92fa2cc6d881"
   },
-  "benchmark": "/home/s2400012713/chip-fwopt-20261109/suite/test/int8/runs/sweep",
+  "benchmark": "/home/USER/chip-fwopt-20261109/suite/test/int8/runs/sweep",
   "mode": "scheduled4",
   "seed": 10000,
   "reference_firmware_sha256": "d9b9eea1e5f104290fd8566ffa961a577680a0a1c272757281633b3404d4982d",

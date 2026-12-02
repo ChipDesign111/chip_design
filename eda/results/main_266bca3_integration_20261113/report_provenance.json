@@ -3,14 +3,14 @@
     "archive_sha256": "e09d2616e776ea97cb5afd2788fe107506a3d5b8584577007fe9f2b82fd8923c",
     "files_verified": 675,
     "input_manifest_sha256": "3f6081842c6222ebb8e071e319a53e51494f7a1674dc5d22cf8c648d1729e304",
-    "remote_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40",
+    "remote_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40",
     "all_34_steps_same_input": true,
     "whole_die_area_mm2": 3.7956390976,
     "max_whole_die_area_mm2": 3.8
   },
   "tt_expanded_receipt": {
-    "physical_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40",
-    "source_directory": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40/work/pnr/my_soc_top/reports/postFiller/func_tt_io",
+    "physical_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40",
+    "source_directory": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40/work/pnr/my_soc_top/reports/postFiller/func_tt_io",
     "files_sha256": {
       "my_soc_top_postRoute_all.tarpt.gz": "cbd1069b85b07b5042dc897e2d26a58dac782ac473dd2c563af166e6120c8a60",
       "my_soc_top_postRoute_all_hold.tarpt.gz": "52e3ef69549dd0558da6730f2d93874990d9150aa09c9ab8b02e11d61e7c6d2c"
@@ -18,14 +18,14 @@
     "scope": "Additional native TT expanded reports fetched read-only; original675-file review manifest and frozen evidence unchanged."
   },
   "original_innovus_log_receipt": {
-    "original_path": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40/work/evidence/innovus_01_to_34.log",
+    "original_path": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40/work/evidence/innovus_01_to_34.log",
     "original_bytes": 2534341,
     "original_sha256": "34cc5c36e102d8f1c72a6d6736d11a1f212238522bc25201bf020ac2215d8e8c",
     "gzip_sha256": "00e70e5e1bb1ac27f44bd614f7c5bf25b8bdd19599681b85a5bf2f792a5e81f3"
   },
   "lab5_receipt": {
-    "host": "chipdesign",
-    "upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_225800_lab5_287ae40",
+    "host": "eda-server",
+    "upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_225800_lab5_287ae40",
     "files_verified": 61,
     "archive_sha256": "8429cfc087f1cb62fff04395a94775595e5f4986ba2ce12af3fa894eeacc0ef0"
   },
@@ -3059,7 +3059,7 @@
       "sdf_firmware_10001/simulation.log": "4d61ea4663a47101f8786426d13704596fd7bbae6eae73617adc3119ff038ca0",
       "sdf_firmware_10001/simulation.log.exit.json": "86861b0ebad2d75116887af919b405e6f8392a8a96861826b932a1b99e315f5a"
     },
-    "remote_root": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_225252_postsim_vcs_tt_287ae40/postsim",
+    "remote_root": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_225252_postsim_vcs_tt_287ae40/postsim",
     "excludes": "Licensed models, netlist/SDF, binaries, compilation databases and large logs remain server-side"
   },
   "final_inputs": {

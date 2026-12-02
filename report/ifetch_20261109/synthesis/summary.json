@@ -1,5 +1,5 @@
 {
-  "remote_work": "/home/s2400012713/chip-sync-integrated-syn-20261109/work",
+  "remote_work": "/home/USER/chip-sync-integrated-syn-20261109/work",
   "package_sha256": "ea00980f7b85e16d45db0e2816a5654f620e6a8f03370ddd21fd17338203b5c0",
   "package_files": 190,
   "rtl_module_files": 86,
@@ -20,7 +20,7 @@
     "net_area_um2": 754416.75,
     "latch_area_um2": 0.0,
     "memory_area_um2": 401443.591,
-    "report": "/home/s2400012713/chip-sync-integrated-syn-20261109/work/syn/my_soc_top/reports/area/area.rpt",
+    "report": "/home/USER/chip-sync-integrated-syn-20261109/work/syn/my_soc_top/reports/area/area.rpt",
     "mapped_design": {
       "native_main_srams": 1,
       "mapped_leaf_instances": 68935,
@@ -35,7 +35,7 @@
     "net_area_um2": 754416.75,
     "latch_area_um2": 0.0,
     "memory_area_um2": 401443.591,
-    "report": "/home/s2400012713/chip-sync-integrated-syn-20261109/work/syn/my_soc_top/reports/area/area.rpt",
+    "report": "/home/USER/chip-sync-integrated-syn-20261109/work/syn/my_soc_top/reports/area/area.rpt",
     "planning_pass": true,
     "required_core_area_um2": 2530697.966338235,
     "planned_whole_die_area_mm2": 3.794704,

@@ -23,7 +23,7 @@ RESET_ASSERT offset_ps=1650 time_ns=238881.650
     $setuphold( posedge CP &&& D_DEFCHK:238891547, negedge D:238891552, limits: (52,21) );
 
 POSTSIM_DONE time_ns=238960.000
-$finish called from file "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261029_135526_postsim_vcs_tt_a6f2ba5/postsim/inputs/tb_postsim.sv", line 136.
+$finish called from file "/home/USER/Desktop/fullstack_chipdesign/uploads/20261029_135526_postsim_vcs_tt_a6f2ba5/postsim/inputs/tb_postsim.sv", line 136.
 $finish at simulation time            238960000
            V C S   S i m u l a t i o n   R e p o r t 
 Time: 238960000 ps

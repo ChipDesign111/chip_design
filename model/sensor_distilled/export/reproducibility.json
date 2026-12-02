@@ -1,9 +1,9 @@
 {
-  "server": "hina",
-  "project_directory": "/home/zixiang/advanced_chip_study_sensor_distilled",
+  "server": "compute-server",
+  "project_directory": "/home/USER/advanced_chip_study_sensor_distilled",
   "date": "2026-11-30",
   "gpu": {
-    "visible_devices": "GPU-be0df8ba-d9a9-5853-f1af-ff6955956315",
+    "visible_devices": "GPU-UUID",
     "name": "NVIDIA A100 80GB PCIe",
     "count": 1,
     "released": true

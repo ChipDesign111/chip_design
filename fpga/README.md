@@ -4,7 +4,7 @@
 
 仓库保存板级源码、配置、执行脚本和[测试报告](results/README.md)。Vivado 工程、IP、固件、bitstream、日志和测试输出全部放在仓库外。默认工作区是仓库的同级目录 `../fpga_workspace`；可用环境变量 `FPGA_WORKSPACE` 或每条命令的 `--workspace` 指定其他外部目录。脚本拒绝将生成目录设在仓库内。
 
-板卡为 A7-35T，器件 `xc7a35tcsg324-1`，输入时钟 100 MHz，SoC 时钟 20 MHz。配置入口为 [board.json](config/board.json)，引脚约束见 [fpga_top.xdc](src/fpga_top.xdc)，板级连接见 [fpga_top.sv](src/fpga_top.sv)。本次仅迁移板级文件位置，没有修改硬件逻辑。
+板卡为 A7-35T，器件 `xc7a35tcsg324-1`，输入时钟 100 MHz，SoC 时钟 20 MHz。配置入口为 [board.json](config/board.json)，引脚约束见 [fpga_top.xdc](src/fpga_top.xdc)，板级连接见 [fpga_top.sv](src/fpga_top.sv)。该次仅迁移板级文件位置，没有修改硬件逻辑。
 
 ## 1. 新机器准备
 
@@ -33,15 +33,15 @@ Linux 的虚拟环境解释器位于 `python/bin/python`，Vivado 使用安装�
   fpga/tcl/                可重建 Vivado 工程的流程
   fpga/firmware/           固件生成器、验证器源码
   fpga/results/            筛选后的测试报告
-fpga_workspace/            全部本机生成物
+fpga_workspace/            全部本地生成物
   final_project/           final_project.xpr、IP、runs、bitstream
   firmware/                38 个 HAR 镜像及 suite/ 下 24 个配对包
   gdb/                     手动装载与一键批测入口
-  config/                  生成的工程配置、本机 OpenOCD 配置
+  config/                  生成的工程配置、本地 OpenOCD 配置
   logs/                    prepare / Vivado 日志及输入 SHA
   tests/                   板测和脚本检查结果
   presim/                  可选的完整 SoC 仿真输出
-  archives/                本机迁来的历史完整归档（新机器无需具备）
+  archives/                本地迁来的历史完整归档（新机器无需具备）
 ~~~
 
 脚本以当前检出的源码为输入。切换提交后先重新 `prepare`，再 `build`；新机器无需复制旧 `.xpr/.xci` 或固件。
@@ -81,7 +81,7 @@ har_program_fpga /path/to/fpga_workspace/final_project/final_project.runs/impl_2
 
 ## 3. WSL/Linux 的 OpenOCD
 
-需要支持 RISC-V Debug 的 OpenOCD 和 RV32 GDB。本机验证过的 OpenOCD 是 `riscv-openocd` 提交 `10b7a647d`（版本字符串 `0.12.0+dev-04406-g10b7a647d`）；RISC-V GDB 来自 xPack GCC 13.2.0-2。GDB 无需内置 Python。
+需要支持 RISC-V Debug 的 OpenOCD 和 RV32 GDB。本地验证过的 OpenOCD 是 `riscv-openocd` 提交 `10b7a647d`（版本字符串 `0.12.0+dev-04406-g10b7a647d`）；RISC-V GDB 来自 xPack GCC 13.2.0-2。GDB 无需内置 Python。
 
 外接 JTAG 使用 FT232H `0403:6014`。接线为 ADBUS0/TCK→E15、ADBUS1/TDI→E16、ADBUS2/TDO←D15、ADBUS3/TMS→C15，并共地。`0403:6010` 为另一 USB 串口设备。实际总线号用 `usbipd list` 查询，管理员 PowerShell 例：
 
@@ -172,4 +172,4 @@ python test/int8/test_firmware_batch.py
 python fpga/run.py validate --simulate --vsim D:/modeltech64_2019.2/win64/vsim.exe
 ~~~
 
-批测脚本测试需要先 `prepare`，只连接临时本机 TCP fixture。当前已保留的板测、前仿与迁移验证范围见 [TEST_REPORT.md](TEST_REPORT.md)；历史报告不能替代当前 RTL 的新构建或板测。
+批测脚本测试需要先 `prepare`，只连接临时本地 TCP fixture。当前已保留的板测、前仿与迁移验证范围见 [TEST_REPORT.md](TEST_REPORT.md)；历史报告不能替代当前 RTL 的新构建或板测。

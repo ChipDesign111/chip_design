@@ -3,14 +3,14 @@
     "archive_sha256": "cfb4c7d29f67e377f363f1595259897b5c2e19db066ce36e7a12fd7ac6c82d53",
     "files_verified": 917,
     "input_manifest_sha256": "da4de859ea0aeafa427d4196c2997ee0ae5e94c9fdbbdeff6f173748d88df836",
-    "remote_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_112238_dea5584",
+    "remote_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_112238_dea5584",
     "all_34_steps_same_input": true,
     "whole_die_area_mm2": 3.7956390976,
     "max_whole_die_area_mm2": 3.8
   },
   "lab5_receipt": {
-    "host": "chipdesign",
-    "upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_205904_lab5_22a168c",
+    "host": "eda-server",
+    "upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_205904_lab5_22a168c",
     "files_verified": 61,
     "archive_sha256": "b1c173f0420c5fdf0dbae645da11d209ad785584b461178b40677bdb38b368b1"
   },
@@ -4018,7 +4018,7 @@
       "sdf_firmware_10001/simulation.log": "f6efbc96666adca69a25acea84909cfa2b3da10e70ff8d31581c5dd9d2da3756",
       "sdf_firmware_10001/simulation.log.exit.json": "b6d881a4029dc0b69909eb2b05e7d12dbf59ba9d409df2497896205dbae390e0"
     },
-    "remote_root": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_124759_postsim_vcs_tt_dea5584/postsim",
+    "remote_root": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_124759_postsim_vcs_tt_dea5584/postsim",
     "excludes": "Licensed models, netlist/SDF, binaries, compilation databases and large logs remain server-side"
   },
   "final_inputs": {

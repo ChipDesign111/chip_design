@@ -1,7 +1,7 @@
 {
   "physical_commit": "07af8464f4fbbd1c76b41a326f8b05fa745ad3b6",
   "first_complete_lab5_script_commit": "b54663cff73502d81b60ca674879aefd358ab0be",
-  "first_complete_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261112_204536_lab5_b54663c",
+  "first_complete_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261112_204536_lab5_b54663c",
   "scope": "Measured causes and next implementation choices; not final acceptance",
   "input_audit": {"gds_cells": 611, "undefined_references": 0, "rtl_matches": true},
   "geometry": {"die_um": 1948.24, "ring_reference_um": 1949, "final_ring_size_um": 1979, "native_edge_count": 7836, "native_corner_count": 4},

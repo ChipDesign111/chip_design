@@ -32,8 +32,8 @@
   },
   "training": {
     "classes": 6,
-    "server": "hina",
-    "gpu_uuid": "GPU-da1193ff-b914-8634-a66f-436638b0a318",
+    "server": "compute-server",
+    "gpu_uuid": "GPU-UUID",
     "gpu_count": 1,
     "gpu_released": true,
     "seconds": 139.80002023279667,
@@ -834,7 +834,7 @@
   },
   "testbench_sha256": "bbb4b4b5636036bf3706b4bcac30ab83b4481e8824fcb8891807f222bb1c3e0b",
   "artifacts": {
-    "local_run": "C:\\Users\\zixiang\\OneDrive\\Desktop\\advanced_chip_study\\tmp\\npu-pvt-signoff\\test\\int8\\runs\\sensor6_release",
+    "local_run": "<PROJECT_ROOT>\\test\\int8\\runs\\sensor6_release",
     "remote_directory": "advanced_chip_study_sensor_distilled/rtl_validation/bea09a718d51",
     "generated_sha256": {
       "runtime.c": "6deae2bcd96662e3b471f87be83fab932660261d0e15c6b404241ab1f1e5dae6",

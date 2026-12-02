@@ -4,7 +4,7 @@
 
 状态：{{STATUS}}，完成 {{STEP}}/34。最终 Setup/Hold WNS：{{SETUP}} / {{HOLD}} ns。含 PAD 的整个 Die：{{AREA}} mm²，上限 {{AREA_LIMIT}} mm²。尚未生成不表示通过。
 
-本版本为 INT8 64→32→6 完整 SoC：第一层 2 输入×32 输出、第二层 1×6，DMA 从主 SRAM 预取权重，两个 64 字节缓冲交替使用。本轮尺寸为 Die 1940×1940 µm、Seal Ring 参考内框净空 5 µm、外框 1980×1980 µm。双击本目录 README.html 阅读；各版本独立。
+本版本为 INT8 64→32→6 完整 SoC：第一层 2 输入×32 输出、第二层 1×6，DMA 从主 SRAM 预取权重，两个 64 字节缓冲交替使用。该次验证尺寸为 Die 1940×1940 µm、Seal Ring 参考内框净空 5 µm、外框 1980×1980 µm。双击本目录 README.html 阅读；各版本独立。
 
 先读[当前设计数据流](../docs/当前设计数据流.md)理解本设计，再按以下阶段执行。
 
@@ -18,10 +18,10 @@ bash ../../unpack.sh "$PWD"
 cat configs/design.json
 ```
 
-本次目录下的 deploy 是压缩包解出的源码；configs/design.json 是本版本可编辑配置。默认 PDK 为 /lec/pdk/tsmc180，宏资料来自 /lec/lab4，周期 20 ns，核数 8；核心请求 1640×1640 μm，四侧余量 150 μm，目标利用率 0.85，Die 为 1940×1940 μm。
+该次目录下的 deploy 是压缩包解出的源码；configs/design.json 是本版本可编辑配置。默认 PDK 为 /lec/pdk/tsmc180，宏资料来自 /lec/lab4，周期 20 ns，核数 8；核心请求 1640×1640 μm，四侧余量 150 μm，目标利用率 0.85，Die 为 1940×1940 μm。
 
 
-目标利用率0.85用于标准逻辑面积规划检查；固定核心边长1640µm决定本轮外框。请求 Die 1940×1940µm（3.7636mm²），网格对齐后仍需核对实测值。Seal Ring 参考内框距 Die 5µm，环单元向外占15µm，外框1980µm。布局density只报告，不作为本轮最终门禁。
+目标利用率0.85用于标准逻辑面积规划检查；固定核心边长1640µm决定该次验证外框。请求 Die 1940×1940µm（3.7636mm²），网格对齐后仍需核对实测值。Seal Ring 参考内框距 Die 5µm，环单元向外占15µm，外框1980µm。布局density只报告，不作为该次验证最终门禁。
 
 
 
@@ -42,7 +42,7 @@ Genus在`init_design`后重新应用库选择，覆盖初始化时建立的实�
 
 `antenna_repair_strategy=native_jumpers_first`使路由优先用原生跨层跳接修复天线，只对独立天线报告中仍违反原规则的网络使用二极管回退。原因是一个网络可能需要多颗保护二极管，单独预留一个负载不能保证扇出通过。`antenna_strategy.tcl`负责工具读回、报告解析和有界修复；时序ECO后再复核几何，所有最终门禁保持。旧配置缺少此项时沿用native_jumpers_and_diodes。32步若只剩不受原生postRoute修复支持的扇出残项，停止无效Setup重试并保留真实失败。
 
-验收使用原生库时序视图：系统20ns，Die与Seal Ring满足上述几何约束。最终Setup/Hold须达到配置门槛，TNS=0、违规路径数=0；电气检查遵守原生Liberty及讲义原SDC。default DRC、真实信号/核心供电连通、天线及版图完成与签核须通过，IO抽象限制按同源原生几何证据记录。布局density只报告，不作为本轮门禁。详见[验收条件](../docs/验收条件.md)。
+验收使用原生库时序视图：系统20ns，Die与Seal Ring满足上述几何约束。最终Setup/Hold须达到配置门槛，TNS=0、违规路径数=0；电气检查遵守原生Liberty及参考流程文档原SDC。default DRC、真实信号/核心供电连通、天线及版图完成与签核须通过，IO抽象限制按同源原生几何证据记录。布局density只报告，不作为该次验证门禁。详见[验收条件](../docs/验收条件.md)。
 
 ## 2．独立阶段一：环境检查
 
@@ -64,9 +64,9 @@ Genus 将 RTL 变成当前工艺的门级网表；先检查 SRAM 恰好一个、
 
 Innovus 随后依次完成楼层规划、六个信号 PAD、四边 28 个供电/POC 单元、供电网格、标准单元摆放、时钟树、布线、修复和输出。每一步实际执行正文在 work/evidence/commands/NN，解释和结果在 work/evidence/运行报告.md，检查点在 work/pnr/my_soc_top/backup/stepNN.enc 及 .enc.dat。
 
-允许整段脚本运行；它按讲义顺序执行并在每步审计，失败停止。分段学习时先 source ./run_env.sh，再调用 bash "$EDA_DEPLOY/server/bin/eda.sh" pnr --work "$EDA_WORK" --until N。未完成综合时先调用同入口的 synth；具体步骤见 34 步说明。不要在已有步骤 34 的工程从头覆盖运行。
+允许整段脚本运行；它按参考流程文档顺序执行并在每步审计，失败停止。分段学习时先 source ./run_env.sh，再调用 bash "$EDA_DEPLOY/server/bin/eda.sh" pnr --work "$EDA_WORK" --until N。未完成综合时先调用同入口的 synth；具体步骤见 34 步说明。不要在已有步骤 34 的工程从头覆盖运行。
 
-默认保存 GUI 截图；无截图需求可用 bash ./run_eda.sh --headless。这个选项只跳过图片，仍然执行 EDA 检查。大型数据库不搬回本机。
+默认保存 GUI 截图；无截图需求可用 bash ./run_eda.sh --headless。这个选项只跳过图片，仍然执行 EDA 检查。大型数据库不搬回本地。
 
 ## 4．独立阶段三：整理结果
 
@@ -74,7 +74,7 @@ Innovus 随后依次完成楼层规划、六个信号 PAD、四边 28 个供电/
 bash ./collect_results.sh
 ```
 
-此阶段重新核对最终输出、形成交付清单并压缩小型回传包。只有同一份输入的 34 步都成功，才能生成可回传状态。它不会把部分完成的工程写成成功。还可 bash ./run_all.sh 依次调用上述三个脚本；需要 SSH 断开后继续时，优先使用本机 remote.py run --detach。
+此阶段重新核对最终输出、形成交付清单并压缩小型回传包。只有同一份输入的 34 步都成功，才能生成可回传状态。它不会把部分完成的工程写成成功。还可 bash ./run_all.sh 依次调用上述三个脚本；需要 SSH 断开后继续时，优先使用本地 remote.py run --detach。
 
 ## 5．找报告、判断是否达标
 
@@ -96,7 +96,7 @@ cat work/evidence/step_34.json
 | 综合结构 | synthesis.json：一个原生主 SRAM，无不明叶子单元，latch_area 为零；CPU、NPU、DMA 层次存在 |
 | 时序 | reports/postFiller 下分别看 Setup/Hold summary；Setup WNS≥+0.10ns、Hold WNS≥+0.05ns、TNS=0、违例路径=0 |
 | 电气规则 | Setup summary 的 max_cap、max_tran、max_fanout 的 real/total 均为 0；Hold 没该表时不能当作“自动为零” |
-| 物理问题 | step_31/33 的真实 DRC、天线、普通信号连通；IO 抽象层例外必须有本轮原生电源轨几何证据 |
+| 物理问题 | step_31/33 的真实 DRC、天线、普通信号连通；IO 抽象层例外必须有该次验证原生电源轨几何证据 |
 | 最终视图 | step_34 与 delivery_manifest：DEF、网表、SDC、SPEF、SDF、LEF、GDS 均生成且相互对应 |
 
 若第33步的完整核心供电报告出现 dangling wire，表示电源线有超过有效连接点的多余尾段。正式脚本仅在第33步所有物理单元和Filler接入后用 `editTrim -nets {VDD VSS}` 修剪真实几何，再重新检查完整连通性、DRC和最终时序；没有排除悬线检查。更改脚本需要新上传版本，旧版本的冻结输入和失败报告保留。
@@ -108,23 +108,23 @@ WNS 是最差时间余量；负值表示至少有一条路径未达标。Setup �
 
 | 路径 | 作用 |
 | --- | --- |
-| chip_design_eda.tar.gz、.sha256、upload.json | 本次原包、校验值、上传身份 |
+| chip_design_eda.tar.gz、.sha256、upload.json | 该次原包、校验值、上传身份 |
 | deploy/rtl | 上传的当前硬件源码；CPU、AXI、NPU、DMA、启动和 SRAM 适配 |
 | deploy/server | 正式 EDA 程序、Tcl、工艺路径配置，不包含 PDK |
 | configs/design.json | 第一次环境准备前可调整的本版本配置 |
 | check_env.sh、run_eda.sh、collect_results.sh | 三个独立阶段，依次运行 |
 | run_all.sh | 顺序调用三个阶段；本身不包含另一个 EDA 实现 |
 | run_env.sh | 本版本自己的绝对路径，供阶段脚本使用 |
-| work/src、config、flow | 本轮冻结的源文件、参数、程序；不要修改 |
+| work/src、config、flow | 该次验证冻结的源文件、参数、程序；不要修改 |
 | work/syn/my_soc_top | 综合门级网表、约束、面积和时序报告 |
 | work/pnr/my_soc_top/backup | 各步数据库与加载脚本，成套保留 |
 | work/pnr/my_soc_top/reports | 摆放、时钟树及布线后时序报告 |
 | work/pnr/my_soc_top/outputs/manual_final | 最终 GDS、DEF、网表、LEF、SDC、SDF、SPEF |
 | work/evidence | 输入身份、每步记录、命令、截图和中文运行报告 |
-| work/review_delivery.tar.gz | 校验后供本机抓取的轻量结果包 |
+| work/review_delivery.tar.gz | 校验后供本地抓取的轻量结果包 |
 | logs | environment、flow、collect、pipeline 日志及退出码 |
 | results/summary.json | 当前完成状态，优先查看 |
-| docs | 本版本讲义对照、术语及结果分析说明 |
+| docs | 本版本参考流程文档对照、术语及结果分析说明 |
 
 公用脚本只有 ../../unpack.sh。不同上传版本不共用 work 或结果。PDK 为只读外部依赖；Lab4 工程保留在根目录 lab4。
 
@@ -137,4 +137,4 @@ bash deploy/server/bin/eda.sh clean --work "$PWD/work" --dry-run
 bash deploy/server/bin/eda.sh clean --work "$PWD/work"
 ```
 
-默认保留本次原包及正常中间文件。清理器只处理约定的临时包/遗留交付包，不删除检查点与最终视图。完整步骤解释见 docs/讲义34步与文件对照.md。
+默认保留该次原包及正常中间文件。清理器只处理约定的临时包/遗留交付包，不删除检查点与最终视图。完整步骤解释见 docs/参考流程文档34步与文件对照.md。

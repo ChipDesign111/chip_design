@@ -17,7 +17,7 @@ CPU_WAIT_START time_ns=165320.000
 FUNCTIONAL_PASS cycles=3658 npu_cycles=1035 dma_mac_overlap=93 read_overlap=62 write_overlap=93 time_ns=238840.000
 ACTIVE_END time_ns=238840.000
 POSTSIM_DONE time_ns=238920.000
-$finish called from file "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_193037_postsim_e7852dc/postsim/inputs/tb_postsim.sv", line 104.
+$finish called from file "/home/USER/Desktop/fullstack_chipdesign/uploads/20261026_193037_postsim_e7852dc/postsim/inputs/tb_postsim.sv", line 104.
 $finish at simulation time            238920000
            V C S   S i m u l a t i o n   R e p o r t 
 Time: 238920000 ps

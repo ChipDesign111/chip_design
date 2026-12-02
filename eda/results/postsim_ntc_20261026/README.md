@@ -1,20 +1,22 @@
 # 完整SoC SDF后仿：与现有main结果对比
 
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
 2026-10-26，在原3.7956390976mm²物理结果上完成新的完整SoC后仿。**16组MAXIMUM SDF运行及1组无SDF门级对照全部通过功能自检；回标error、缺失实例和缺失时序检查均为0。** 16组工作窗口动态违规均为0；每组仍有9条初始复位和1条最终复位事件，19条负IOPATH仍被VCS截零，不能报告成全程零违规或无损签核。
 
 ## 1．结果入口与复现
 
-先读本页，再按仓库eda/docs/后仿真操作指南.md操作。三个本机命令分别启动、查询和校验回传：
+先读本页，再按仓库eda/docs/后仿真操作指南.md操作。三个本地命令分别启动、查询和校验回传：
 
 ```powershell
 python eda/postsim.py run
 python eda/postsim.py status
-python eda/postsim.py fetch --output C:/Users/zixiang/OneDrive/Desktop/advanced_chip_study/lab4/postsim_新目录
+python eda/postsim.py fetch --output <PROJECT_ROOT>/lab4/postsim_新目录
 ```
 
 | 文件 | 内容 |
 | --- | --- |
-| [comparison.json](comparison.json) | 本次、旧main、物理结果、覆盖范围及来源 |
+| [comparison.json](comparison.json) | 该次、旧main、物理结果、覆盖范围及来源 |
 | [audit.json](audit.json) | 回标告警分类、16组逐条动态事件与窗口 |
 | [input_manifest.json](input_manifest.json) | 原版图网表/SDF、原生库、仿真视图、SRAM适配副本及每个固件的SHA |
 | [results.json](results.json) | 全部17个运行的功能、性能和消息数 |
@@ -27,7 +29,7 @@ python eda/postsim.py fetch --output C:/Users/zixiang/OneDrive/Desktop/advanced_
 
 ## 2．与现有main比较
 
-| 项目 | main现有记录c9d7c5e | 本次e7852dc运行 |
+| 项目 | main现有记录c9d7c5e | 该次e7852dc运行 |
 | --- | --- | --- |
 | SDF功能自检 | PASS，单组3659观测拍 | 16组PASS，均3658观测拍 |
 | 无SDF同台门级对照 | 未提供 | PASS，3658拍 |
@@ -44,9 +46,9 @@ python eda/postsim.py fetch --output C:/Users/zixiang/OneDrive/Desktop/advanced_
 
 3658与3659的差异涉及测试平台的响应/完成采样定义，不能当作硬件加速一拍。当前平台在下降沿之后1ns读取完成标志，避免同一仿真时间槽的采样竞争；同台无SDF和SDF的观测计数完全相同。内部硬件NPU批次计数1035拍，也完全相同。
 
-两版回标模型和测试平台配置不同，因此14条变10条不等于修复了4条电路违规。旧报告原始执行文件和测试平台位于另一账号/环境，本次未获得原文件来逐字重放；旧报告网表和未压缩SDF的SHA与本次输入不同。旧数值作为已有报告对照，**严格同输入对照是本次gate_zero与sdf_max**。
+两版回标模型和测试平台配置不同，因此14条变10条不等于修复了4条电路违规。旧报告原始执行文件和测试平台位于另一账号/环境，该次未获得原文件来逐字重放；旧报告网表和未压缩SDF的SHA与该次输入不同。旧数值作为已有报告对照，**严格同输入对照是该次gate_zero与sdf_max**。
 
-Cell+Net=2,552,370.657是原综合报告的库面积估计口径，不能替代含PAD裸片3.7956390976mm²。本轮不改硬件，不能把后仿通过说成面积进一步降低。旧功耗没有相同的后仿活动输入证据，所以不声称本次重新测得35.3843mW。
+Cell+Net=2,552,370.657是原综合报告的库面积估计口径，不能替代含PAD裸片3.7956390976mm²。该次验证不改硬件，不能把后仿通过说成面积进一步降低。旧功耗没有相同的后仿活动输入证据，所以不声称该次重新测得35.3843mW。
 
 ## 3．这次实际修正了哪些回标问题
 
@@ -87,7 +89,7 @@ PAD后核心时钟边沿在SDF运行中为10.640、30.640、50.640、70.640ns，
 物理输入来自20261023_225536_e15483c，后仿程序版本e7852dc（基于现有main c9d7c5e），正式上传时源码干净。新目录：
 
 ```text
-/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_193037_postsim_e7852dc
+/home/USER/Desktop/fullstack_chipdesign/uploads/20261026_193037_postsim_e7852dc
 ├── chip_design_eda.tar.gz、upload.json  上传原包与身份
 ├── deploy/server/postsim/             正式运行、导出、采集与测试平台
 ├── configs/firmware*.hex              16组固件/权重/输入/黄金值
@@ -102,10 +104,10 @@ PAD后核心时钟边沿在SDF运行中为10.640、30.640、50.640、70.640ns，
     └── review.tar.gz、review_manifest.json  65文件校验回传包
 ```
 
-本机完整轻量报告在 `C:/Users/zixiang/OneDrive/Desktop/advanced_chip_study/lab4/postsim_e7852dc_20261026`，从README.html进入。大网表/SDF、可执行文件、编译数据库和授权模型仅留对应服务器目录；旧物理work和旧main报告保持不变。
+本地完整轻量报告在 `<PROJECT_ROOT>/lab4/postsim_e7852dc_20261026`，从README.html进入。大网表/SDF、可执行文件、编译数据库和授权模型仅留对应服务器目录；旧物理work和旧main报告保持不变。
 
 ## 7．结论边界
 
-本次比现有main记录补齐了实例与时序检查匹配、负时序检查支持和32条输入的完整SoC动态验证；功能自检全部通过，工作窗口未报告动态违规。仍有复位事件及19条负IOPATH截零，结论应写为“功能通过、工作窗口检查通过，并存在已列出的仿真限制”。
+该次比现有main记录补齐了实例与时序检查匹配、负时序检查支持和32条输入的完整SoC动态验证；功能自检全部通过，工作窗口未报告动态违规。仍有复位事件及19条负IOPATH截零，结论应写为“功能通过、工作窗口检查通过，并存在已列出的仿真限制”。
 
 这是TT/1.8V/25°C、MAXIMUM SDF的一组有限激励验证；不是最小延时/多PVT、独立晶圆厂DRC/LVS、IR/EM/ESD或形式等价签核，也不是重新计算了面积、WNS和活动功耗。

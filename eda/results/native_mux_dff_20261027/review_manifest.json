@@ -1,6 +1,6 @@
 {
   "scope": "Small review copy, not the complete physical handoff. Full outputs and core_delivery.tar.gz remain remote.",
-  "remote_work": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b/work",
+  "remote_work": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b/work",
   "input_manifest_sha256": "c1b350a1f2550de2e21af03963a3450d3a6ad885f83b8e2bc00b99558cf63f6d",
   "collector_sha256": "60efe5d60c149cb7820391b4491cc577e28eed3ef30a83fc9ba98c1bab4aefc5",
   "collector_python": "3.8.10",

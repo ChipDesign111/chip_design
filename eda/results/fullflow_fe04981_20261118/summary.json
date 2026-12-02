@@ -3,9 +3,9 @@
   "observed_date": "2026-11-18",
   "physical_commit": "fe049819cea783c8a20ea76776d21b9123456a37",
   "rtl_commit": "0e2d0cf3a6dea5d26836f147072179fab82171c4",
-  "physical_upload": "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261118_fe04981_1",
-  "postsim_root": "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261118_fe04981_1/postsim_tt_8",
-  "layout_signoff_upload": "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261118_layout_signoff_61993db",
+  "physical_upload": "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261118_fe04981_1",
+  "postsim_root": "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261118_fe04981_1/postsim_tt_8",
+  "layout_signoff_upload": "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261118_layout_signoff_61993db",
   "implementation": {
     "last_completed_step": 34,
     "environment_exit_code": 0,

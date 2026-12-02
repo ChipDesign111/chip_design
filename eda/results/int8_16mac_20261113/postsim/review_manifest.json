@@ -49,6 +49,6 @@
     "build/sdf.log": "5c45eebcddffb3ee666853c50eb44629dcc19d9ae7ff7f5fc486124414b208b5",
     "build/compile.log.exit.json": "fcc959aaff85328c979059d9ed19071d59523486e1127dd8d636fbd78785abc2"
   },
-  "remote_root": "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261113_173500_postsim_c2a7339/postsim",
+  "remote_root": "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261113_173500_postsim_c2a7339/postsim",
   "excludes": "Licensed models, netlist/SDF, binaries, compilation databases and large logs remain server-side"
 }

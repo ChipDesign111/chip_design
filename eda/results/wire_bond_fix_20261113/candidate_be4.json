@@ -4,14 +4,14 @@
     "archive_sha256": "d288eb9cf326430dec609b736d9049b254cb9292066baae302c572b087491da8",
     "files_verified": 901,
     "input_manifest_sha256": "35000ffecd7d2e02ccbb2f07082d54027905ecd28f51309cc1d39c2a0141bc67",
-    "remote_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_000112_be4a7fc",
+    "remote_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_000112_be4a7fc",
     "all_34_steps_same_input": true,
     "whole_die_area_mm2": 3.7956390976,
     "max_whole_die_area_mm2": 3.8
   },
   "lab5_receipt": {
-    "host": "chipdesign",
-    "upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_012558_lab5_cbc52fb",
+    "host": "eda-server",
+    "upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_012558_lab5_cbc52fb",
     "files_verified": 61,
     "archive_sha256": "85c9b013dae34718d456936b6510cf72d1d066289bd7c0fba60558a10be7b06f"
   },

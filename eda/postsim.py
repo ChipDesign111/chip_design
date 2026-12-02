@@ -129,7 +129,7 @@ def build_firmware(directory):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command',choices=['run','status','fetch','timing'])
-    parser.add_argument('--host',default='chipdesign')
+    parser.add_argument('--host',default='eda-server')
     parser.add_argument('--eda-upload',help='Completed physical upload; defaults to last_upload.json')
     parser.add_argument('--output',type=Path)
     parser.add_argument('--simulator',choices=['vcs','xcelium'],default='vcs')

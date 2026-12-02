@@ -24,7 +24,7 @@
   "preservation": {
     "files": 403,
     "receipt_sha256": "36033f7a3703f6b007f8db82edeea280062801546853de90e3e67f7567beb7b2",
-    "location": "D:\\LiChade\\PKU\\major\\AdvanceChip\\chip_design\\fpga_workspace\\migration",
+    "location": "<PROJECT_ROOT>\\fpga_workspace\\migration",
     "original_xpr_and_xci_backed_up": true
   },
   "firmware": {
@@ -50,7 +50,7 @@
     "version": "2019.1",
     "projects": [
       {
-        "workspace": "D:\\LiChade\\PKU\\major\\AdvanceChip\\chip_design\\fpga_workspace",
+        "workspace": "<PROJECT_ROOT>\\fpga_workspace",
         "files_resolve": 87,
         "mode": "runtime",
         "input_manifest_sha256": "a2df5979af89c3f063833cd86f4e03049bbcb60f0444a911dbc3d2eb1382393c",
@@ -58,7 +58,7 @@
         "project_sha256": "e0c4cd81d2abcd77f1f9dc75a52737be91353f1619d99bd58f2c49f69b5bc05e"
       },
       {
-        "workspace": "D:\\LiChade\\PKU\\major\\AdvanceChip\\chip_design\\fpga_workspace\\verification\\new_machine_v2",
+        "workspace": "<PROJECT_ROOT>\\fpga_workspace\\verification\\new_machine_v2",
         "files_resolve": 81,
         "mode": "runtime",
         "input_manifest_sha256": "fecaf70aaf89a319f755ce1d1fbf991817099e65f1fd64e75d07a49f2b10dd72",
@@ -66,7 +66,7 @@
         "project_sha256": "cf76bde3d45162ae20153883ac6bf531e026f6536c4c6833434cd7baa4f4d5d2"
       },
       {
-        "workspace": "D:\\LiChade\\PKU\\major\\AdvanceChip\\chip_design\\fpga_workspace\\verification\\source_only_work",
+        "workspace": "<PROJECT_ROOT>\\fpga_workspace\\verification\\source_only_work",
         "files_resolve": 81,
         "mode": "runtime",
         "input_manifest_sha256": "a6634bf23daf13febe942d329a2c404608f9f70db97b23eff5d5c6ecf39d5f45",

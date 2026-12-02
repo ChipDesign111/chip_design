@@ -43,7 +43,7 @@ def header(package,mult,bias):
     return '\n'.join(text)+'\n'
 
 
-def build(package,mult,bias,directory,*,host='hina'):
+def build(package,mult,bias,directory,*,host='compute-server'):
     directory=Path(directory).resolve();directory.mkdir(parents=True,exist_ok=False)
     for name in ('runtime.c','start.S','runtime.ld'):
         (directory/name).write_bytes((ROOT/'model/sensor_distilled'/name).read_bytes())
@@ -155,7 +155,7 @@ def simulate(directory,raw_samples,frames,*,vsim='vsim',timeout=14400,prepare_on
     return result
 
 
-def verilate(directory,*,host='hina',timeout=14400):
+def verilate(directory,*,host='compute-server',timeout=14400):
     """Cross-check 160 raw samples, then the full record, using identical RTL/TB.
 
     Requires a project-local Verilator installation on the requested host.

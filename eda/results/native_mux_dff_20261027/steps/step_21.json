@@ -10,14 +10,14 @@
       "ffm40_pvt": -40
     },
     "special_drc": {
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b/work/pnr/my_soc_top/my_soc_top_pg_drc.rpt",
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b/work/pnr/my_soc_top/my_soc_top_pg_drc.rpt",
       "zero_reported_violations": true,
       "scope": "drc",
       "archived_report": "evidence/stage_reports/21/pnr/my_soc_top/my_soc_top_pg_drc.rpt",
       "report_sha256": "07bb2024d7dbab6e4d56455efc795adfaeaff914d1986d5b9e87e4ce73bb5236"
     },
     "core_pg_without_dangling_check": {
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b/work/pnr/my_soc_top/my_soc_top_pg_noDangling.rpt",
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b/work/pnr/my_soc_top/my_soc_top_pg_noDangling.rpt",
       "zero_reported_violations": true,
       "scope": "connectivity",
       "archived_report": "evidence/stage_reports/21/pnr/my_soc_top/my_soc_top_pg_noDangling.rpt",

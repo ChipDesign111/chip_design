@@ -6,7 +6,7 @@ from pathlib import Path,PurePosixPath
 import remote
 ROOT=Path(__file__).resolve().parents[1];DIST=ROOT/'eda/dist'
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('command',choices=['run','status','fetch']);ap.add_argument('--host',default='chipdesign');ap.add_argument('--eda-upload');ap.add_argument('--output',type=Path);a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('command',choices=['run','status','fetch']);ap.add_argument('--host',default='eda-server');ap.add_argument('--eda-upload');ap.add_argument('--output',type=Path);a=ap.parse_args()
     if a.command=='run':
         eda=remote.valid_upload(a.eda_upload or json.loads((DIST/'last_upload.json').read_text())['upload'])
         if not remote.status(a.host,eda)['ready']:raise ValueError('Completed physical input required')

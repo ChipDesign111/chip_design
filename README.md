@@ -1,51 +1,43 @@
-# INT8 HAR 全芯片实现
+# INT8 HAR SoC
 
-新增[六类传感器实时数据流示例](model/sensor_distilled/README.md)：片内CPU接收原始六轴采样并提取特征，一次原生64→32→6 NPU执行完成识别。完整18,026组回放和异常恢复通过；RTL保持已签核版本，结果见[六类验收记录](model/sensor_distilled/six_results.json)。
+面向人体活动识别的 RISC-V SoC 实验平台，集成 CV32E40P、AXI、JTAG Debug、8 KiB 主 SRAM、DMA 和共享16个INT8 MAC的NPU。专用网络为64→32→6，内部使用INT22累加；通用RAW路径支持分块FC和CPU算子回退。
 
-当前版本保留 HAR 与可选 RAW GEMV，以 INT22/16-MAC 计算32×64小块，由CPU合并大矩阵并连接多层网络。基于main `5188d78` 的修复源码 `067017e` 已完成全新34步、TT/SS125/FF0/FF−40后仿、同DB SRAM STA和Lab5。四角全程动态时序事件与负IOPATH截零均0；最差Setup/Hold **0.194/0.069ns**，SoC **2706拍**不变，Density **83.666%**。详见[本轮结果与SHA](eda/results/main_5188d78_pvt_20261130/README.md)和[通用GEMV](report/generic_gemv.md)。DRC/ERC课程残项单列。
+仓库提供RTL、模型与整数参考、PyTorch部署工具、功能测试、FPGA流程和版本绑定的EDA记录。不同模型、固件和硬件版本的结果分别记录，不合并解释为同一版本的验收。
 
-PyTorch 模型可通过新增的 [compiler](compiler/README.md) 部署到当前 RAW 接口：复用 main 的 FX 前端，完整块离线预排，边缘和其他已注册算子由 CPU 执行，使用四项展开的 CPU 基线做相同整数模型对照。原整数模型与 HAR 入口保留，未引入硬件任务引擎。
+## 功能与运行入口
 
-测试状态、覆盖范围、周期与源码绑定统一查 [当前 RTL 前仿汇总](report/presim_summary.md)，其中单独列明仍需补齐当前同源记录的历史专项。
+| 入口 | 能力 | 说明 |
+|---|---|---|
+| [硬件设计](rtl/README.md) | CPU、存储、DMA、NPU与调试接口 | 统一源文件表为`rtl/filelist.f` |
+| [编译器](compiler/README.md) | PyTorch静态图、量化、FC分块、CPU回退 | 支持范围以已注册算子与整数契约为准 |
+| [原HAR模型](model/README.md) | 固定64维INT8特征输入 | 与六轴模型的权重和前处理不可混用 |
+| [六轴传感器示例](model/sensor_distilled/README.md) | 50 Hz输入、CPU特征提取、原生NPU推理 | 单处IMU，站坐识别和动态采集仍有限制 |
+| [FPGA接入](fpga/README.md) | A7-35T构建、JTAG装载与板测 | [传感器接入](fpga/SENSOR_DEMO.md)使用独立命令行后端 |
+| [验证记录](report/presim_summary.md) | RTL功能检查及覆盖范围 | 商业工具结果不由CI替代 |
+| [物理实现](eda/README.md) | 综合、布局布线、STA与SDF | 工艺库与商业工具需单独授权 |
 
-历史整合源码287ae40的密度74.633%、TT Setup/Hold 0.350/0.050ns及当时的后仿/Lab5，仅绑定[该轮输入](eda/results/main_266bca3_integration_20261113/README.md)。其他历史结果也分别绑定其注明的源码。
+## 验证状态
 
-main 现包含取指行缓冲和固件循环优化。按 SRAM 地址失效取指缓存、缩短 DMA 写响应等待、去除缓存数据阵列复位后，相同训练 HAR 自检 **3510→3462 拍（−1.37%）**；附加 SRAM 写入程序 **7748→4497 拍（−41.96%）**，两者属于不同工作负载。同一套 RTL 上，reuse8 固件在 38 组对照里把完整自检再降低 3.65%，从第一次取指到 NPU DONE 降低 1.23%。完整对照见 [优化报告](report/performance.md)。该历史性能记录当时没有重做PNR、SDF后仿或板测；本轮完整验证见页首新报告。
+- RTL功能、整数参考和完整SoC检查见[前仿汇总](report/presim_summary.md)。
+- 物理实现记录中，输入源码`067017e`的四角结果见[版本报告](eda/results/main_5188d78_pvt_20261130/README.md)：34步实现、TT/SS125/FF0/FF−40后仿、同数据库SRAM STA及版图检查。最差Setup/Hold为0.194/0.069 ns，密度83.666%，对应SoC自检2706拍。
+- 该记录中动态时序事件和负IOPATH截零为0，LVS一致，Wire Bond与天线检查无违规；DRC/ERC仍有报告列明的参考流程残项，不据此声明完整代工厂制造签核通过。
+- 六类传感器固件已完成18,026组连续输入的SoC RTL回放。手机实时示例有采样时间戳缺口，单腰部输入存在站坐混淆；传感器FPGA入口尚待实板验证。
+- 历史结果的输入提交、工具、工艺角和限制见各自报告。后续软件或文档更新不等于重新完成EDA、后仿或板测。
 
-2026-11-09 前一轮源码在 `rtl-dev@1eb6462` 上集成 128 B CPU 取指缓存，保留 `CUT_SLV_AX`，并修复单样本 Argmax 的最终值比较。41 组 NPU/DMA 回归、56 项取指检查、4 组完整 SoC 对照和冷启动 Debug 均通过；相同训练固件的 SoC 自检从 **6369→3510 拍（−44.89%）**。详情和后续优化方向见 [本次性能与验证](report/performance.md)、[原始证据索引](report/ifetch_20261109/summary.json)。该阶段当时尚未重新完成PNR、SDF后仿或板测；各项成果均绑定其注明版本。
-
-历史 INT22 累加版 `9970d6f` 已完成独立34步 EDA 和最终网表 SDF 后仿：含PAD **3.795639mm²**，20ns下Setup/Hold **+0.032/+0.019ns**，TNS与违规路径均为0；10组MAXIMUM SDF加1组无SDF对照 **11/11功能通过**，回标error/缺失实例/缺失检查均为0，工作窗口与最终复位阶段动态时序违规为0。详见[完整结果](eda/results/int22_20261104/README.md)和[SDF后仿](eda/results/int22_20261104/postsim/README.md)。每个SDF用例的108条初始复位事件及10条负IOPATH截零限制保留。
-
-2026-10-26 后仿补充：16组完整SoC MAXIMUM SDF及无SDF对照通过功能自检，回标error/缺失实例/缺失检查均0，工作窗口动态违规0；复位事件及19条负IOPATH截零限制仍保留。详见[与现有main结果对比](eda/results/postsim_ntc_20261026/README.md)。下方“未后仿”描述对应原物理交付时点。
-
-历史 2026-10-24：含PAD **3.79564mm²**，规划85%、实际密度 **67.575%**，20ns下Setup/Hold **+0.226/+0.019ns**，完整34步及三个阶段通过。详见[本轮结果与逐步报告](eda/results/int8_3p8_20261024/README.md)；下方3.9856mm²为上一轮基线。
-
-上一轮已完成实测：含 PAD **3.9856 mm²**，系统 **20 ns**，最终 Setup/Hold **+0.042 / +0.021 ns**，34/34 及三个阶段通过。详见[本轮结果与逐步报告](eda/results/int8_20261023/README.md)；SDF 已导出，尚未执行回标后仿。
-
-本实现已由 **xzx** 合并至 **main**，开发基线为原 main 267c873。完整 SoC 包含 CV32E40P、AXI、JTAG Debug、8 KiB 主 SRAM 和 64→32→6 NPU。当前共享16个INT8 MAC在第一层分四个8输出×2输入相位，第二层分四个6输出×2输入行相位（使用共享bank中的12个乘法器）；两个 64B 权重 tile 缓冲由 DMA 从主 SRAM 按需填充。输入/权重/隐藏激活 INT8，内部累加为 INT22，MMIO 分数仍是32位符号扩展值。当前目标是含 PAD 整颗 Die ≤3.8 mm²。
-
-历史`rtl-dev`版本支持最多四样本寄存器批次，并完成 tile 零气泡交接、FC2 四组 48B 粗粒度权重包、W1 尾部 W2 预取、32 乘法器跨层复用和 INT22 内部累加。2026-11-04 归档的 ASIC INT22 版完成了20ns物理实现及SDF后仿；当时的 FPGA 已按 `CUT_SLV_AX` 和 INT22 配置重新综合，20 MHz 时序和 A7-35T 板级自检均通过。FPGA 产物按版本归档，索引见 [FPGA 版本目录](fpga/results/README.md)，当前状态见 [FPGA 测试报告](fpga/TEST_REPORT.md)。
-
-从本机打包上传到服务器、三个独立阶段和结果回传，直接跟随 [EDA 操作指南](eda/README.md)。服务器从每个上传版本目录的 README.html 开始。结构、启动流程和寄存器见 [设计报告](report/README.md)。
-
-| 目录 | 内容 |
-| --- | --- |
-| [rtl](rtl/README.md) | 当前完整 SoC 硬件及统一 filelist |
-| [eda](eda/README.md) | 正式部署脚本、服务器 EDA 程序、讲义逐步解释及结果分析 |
-| [model](model/README.md) | 保留的训练模型、量化参数和整数参考 |
-| [compiler](compiler/README.md) | PyTorch FX、当前 RAW 后端、CPU 回退、部署包与逐层 SBA 验证 |
-| [test](test/README.md) | 当前 INT8/DMA/启动保护功能回归 |
-| [report](report/README.md) | 架构、MMIO、DMA、性能、SRAM 和验证范围 |
-| [fpga](fpga/README.md) / [板级测试报告](fpga/TEST_REPORT.md) | Vivado 工程、多镜像 JTAG 装载流程和当前 A7-35T 板上验证结果 |
-| [tools](tools/README.md) | 正常工程入口、权重导出和本地依赖管理 |
+## 本地检查
 
 ```bash
 python tools/project.py doctor
-python test/int8/run.py --count 32 --trained --soc
-python tools/export_tiles.py --output tools/local/int8_tiles
-python eda/remote.py run
+python tools/project.py check
+python test/int8/run.py --count 32 --trained
 ```
 
-本机功能测试使用 Icarus；完整 SoC 另需 ModelSim。当前训练权重读取与 tile 导出无需 NumPy；训练仍使用 model/requirements.txt。EDA 总控需要 Python 3.8+ 与 OpenSSH。大版图、授权库和中间数据库保留服务器；轻量结果回传 `eda_runs/uploads` 下的新目录。
+完整SoC另需ModelSim；模型训练与编译器依赖分别见`model/requirements.txt`和`compiler/requirements.txt`。FPGA生成物放仓库外工作区，授权依赖及临时产物放被忽略的本地目录。
 
-旧分支、旧 RTL 和旧范式记录保存在本地 archives，当前分支只保留更新后实现。第三方源码许可及固定输入来源见 [组件声明](report/THIRD_PARTY_NOTICES.md)。
+远程流程使用可配置的SSH别名：`eda-server`用于EDA，`compute-server`用于训练/编译。部署前配置实际账号、路径和授权环境，或使用命令行参数覆盖；仓库不提供服务器凭据。
+
+## 公开材料与许可
+
+[公开材料说明](report/PUBLIC_RELEASE.md)解释脱敏、证据边界及校验值的含义。历史日志和压缩报告为公开脱敏副本；原始测试数值、限制和来源哈希保留，副本校验值另行记录。RTL和模型/测试向量二进制未因文字整理改变。
+
+第三方版权、数据来源与许可见[组件声明](report/THIRD_PARTY_NOTICES.md)及[许可范围](report/LICENSES.md)。仓库未声明覆盖所有文件的统一开源许可；可公开浏览不等于获得所有组件的再分发权。

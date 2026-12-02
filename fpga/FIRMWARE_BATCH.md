@@ -32,7 +32,7 @@ source /path/to/fpga_workspace/gdb/test_all_firmware.gdb
 | `summary.csv` | 每份结果、DPC、FC1/FC2、read/write/total overlap |
 | `speedups.csv` | CPU 与硬件成对周期及加速比 |
 | `result.json` | 测试环境、SHA、失败阶段、数值差异和已完成项目 |
-| `镜像名.log` | OpenOCD 命令与实际内存回读，留在本机 |
+| `镜像名.log` | OpenOCD 命令与实际内存回读，留在本地 |
 
 加速比仅使用同组双方均 PASS 的 `CPU full_soc_cycles / 硬件 full_soc_cycles`。该计数从首次非 debug 取指到固件写 PASS/FAIL，不含 JTAG 装载与人工等待，与仿真的 BEGIN/END 应用区间不同。NPU/overlap 寄存器只保存最后一个任务，`total` 是读或写与 MAC 重叠的周期并集。`elapsed_seconds` 含装载和等待，不能用于算加速比。
 
@@ -58,4 +58,4 @@ python3 fpga/firmware_batch.py --list
 
 `python test/int8/test_firmware_batch.py` 的 16 项离线测试覆盖全部 62 镜像流程、原 16 个零输出的错误、错误 tag、部分装载、未完成运行、CPU/NPU 计数、overlap、Ctrl+C、部分汇总、Windows 报告文件占用，以及临时 TCP 服务的分片响应和 Tcl 错误。报告替换遇到短暂权限错误时有限重试；持续失败保留上一份完整 JSON 和新临时文件。
 
-2026-11-19 用户已用该入口完成真实 FPGA 批测：**62/62 PASS、3154 个结果字匹配、12 组完整周期加速比齐全**。实际结果及离线复核见[本轮板测报告](results/board_20261119_172402/README.md)，当前与历史状态见[测试状态](TEST_REPORT.md)。
+2026-11-19 用户已用该入口完成真实 FPGA 批测：**62/62 PASS、3154 个结果字匹配、12 组完整周期加速比齐全**。实际结果及离线复核见[该次验证板测报告](results/board_20261119_172402/README.md)，当前与历史状态见[测试状态](TEST_REPORT.md)。

@@ -469,9 +469,9 @@
   ],
   "final_gds_sha256": "d9ce2df098a80ffb469064e53c7ad3b7d79773fbdef01cd903c8f72e05cd311b",
   "native_report_sha256": {
-    "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261112_210755_lab5_aefa356/soc-stu/layout/workspace/wire_bond/results.db": "10889f22592e2e4e1ed580e176d43c3ba2b1cbb88be4fcb66acedd72e4aa8e12",
-    "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261112_210755_lab5_aefa356/soc-stu/layout/workspace/wire_bond_original_diagnostic/results.db": "fde2fc64f4bb999876acb6a22ce11d0e549d382b1438836fbdd3432ab70a5012",
-    "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261112_210755_lab5_aefa356/soc-stu/layout/workspace/lvs_postDummy/erc.results": "849018ad5bd6a101eeae34014454613de7e46a1fb572b2913cc0fb323489dfa8"
+    "/home/USER/Desktop/fullstack_chipdesign/uploads/20261112_210755_lab5_aefa356/soc-stu/layout/workspace/wire_bond/results.db": "10889f22592e2e4e1ed580e176d43c3ba2b1cbb88be4fcb66acedd72e4aa8e12",
+    "/home/USER/Desktop/fullstack_chipdesign/uploads/20261112_210755_lab5_aefa356/soc-stu/layout/workspace/wire_bond_original_diagnostic/results.db": "fde2fc64f4bb999876acb6a22ce11d0e549d382b1438836fbdd3432ab70a5012",
+    "/home/USER/Desktop/fullstack_chipdesign/uploads/20261112_210755_lab5_aefa356/soc-stu/layout/workspace/lvs_postDummy/erc.results": "849018ad5bd6a101eeae34014454613de7e46a1fb572b2913cc0fb323489dfa8"
   },
   "raw_reports_rewritten": false,
   "inspection_script_sha256": "47c93134884e9eb03710b18986321daecbcb15b521566ff20f17ea6bcded9d40"

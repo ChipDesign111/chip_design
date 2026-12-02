@@ -1,6 +1,8 @@
 # SRAM复位修正版：物理结果
 
-源码5191064从Genus及讲义01–34步完整重跑，环境、EDA、整理和总流水线退出码均0。含PAD面积 **3.7956390976mm²≤3.8mm²**，系统 **20ns**，最终Setup/Hold **+0.371/+0.019ns**，所列最终时序、电气与物理检查通过。新SDF的16组完整SoC及无SDF对照均通过，所有动态时序阶段0条违规。详见[后仿与main对比](postsim/README.md)，17条负IOPATH与时间0 PAD模型限制保留。
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
+源码5191064从Genus及参考流程文档01–34步完整重跑，环境、EDA、整理和总流水线退出码均0。含PAD面积 **3.7956390976mm²≤3.8mm²**，系统 **20ns**，最终Setup/Hold **+0.371/+0.019ns**，所列最终时序、电气与物理检查通过。新SDF的16组完整SoC及无SDF对照均通过，所有动态时序阶段0条违规。详见[后仿与main对比](postsim/README.md)，17条负IOPATH与时间0 PAD模型限制保留。
 
 ## 从哪些文件开始
 
@@ -44,8 +46,8 @@ Setup/Hold均WNS≥0、TNS=0、违规路径0；电容、转换时间、扇出和
 
 ## 保存位置与范围
 
-服务器：`/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064`。GUI入口README.html；三个入口为check_env.sh、run_eda.sh、collect_results.sh。
+服务器：`/home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064`。GUI入口README.html；三个入口为check_env.sh、run_eda.sh、collect_results.sh。
 
-本机完整核心结果在lab4/sram_reset_5191064_20261027。回传包SHA fa02e55209b5d8dd1de4338ba56fffbe3d0a0a49b46d986bd575e5a491c7b16e；冻结输入SHA daf0fa6d68fdfeee8614d3984d1ba78002df4e9683ab9a7b0a2cfb1bf7e98810。
+本地完整核心结果在lab4/sram_reset_5191064_20261027。回传包SHA fa02e55209b5d8dd1de4338ba56fffbe3d0a0a49b46d986bd575e5a491c7b16e；冻结输入SHA daf0fa6d68fdfeee8614d3984d1ba78002df4e9683ab9a7b0a2cfb1bf7e98810。
 
 GDS/DEF/SDF/SPEF和数据库保留远端work/pnr/my_soc_top；授权库不进入Git。分析条件仍为单TT、1.8V、25°C，未独立执行多PVT、晶圆厂DRC/LVS、IR/EM/ESD或形式等价。新版动态后仿和main比较已完成，全部原始时序消息及工具限制保留。

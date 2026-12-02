@@ -10,7 +10,7 @@
       "ffm40_pvt": -40
     },
     "special_drc": {
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b/work/pnr/my_soc_top/my_soc_top_pg_drc.rpt",
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b/work/pnr/my_soc_top/my_soc_top_pg_drc.rpt",
       "zero_reported_violations": true,
       "scope": "drc",
       "archived_report": "evidence/stage_reports/15/pnr/my_soc_top/my_soc_top_pg_drc.rpt",

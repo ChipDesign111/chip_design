@@ -9,7 +9,7 @@
 
 核对日期：2026-11-18。分支：`feat/int22-gemv-runtime`；核对基线：`920d82a`。
 
-当前已有同 RTL 的 HAR、RAW、DMA、Boot/复位、取指单元、通用 SoC 和编译器批处理通过记录。部分独立专项仍只有历史 SoC 记录，见下表“历史专项”。本页汇总现有执行证据，不表示本次重新运行了全部测试。
+当前已有同 RTL 的 HAR、RAW、DMA、Boot/复位、取指单元、通用 SoC 和编译器批处理通过记录。部分独立专项仍只有历史 SoC 记录，见下表“历史专项”。本页汇总现有执行证据，不表示该次重新运行了全部测试。
 
 ## 版本与统计口径
 
@@ -19,7 +19,7 @@
 | 硬件 | CV32E40P / AXI / DMA / 8 KiB SRAM / 16-MAC / INT22；HAR 与 RAW，最大硬件 batch=4 |
 | 最新编译后端 | `295ffb0`：batch=2..4 权重复用，保留逐样本调度与容量回退 |
 | 此前两笔后仿改动 | `8af0a28`、`c21176e` 修改后仿测试与说明，未修改 RTL 或前仿编译后端 |
-| 本次性能补充 | 为 `perf.py` 增加源码/输入/日志 SHA 和可选 batch=3；HAR 入口允许 batch=3；计算 RTL 和编译后端保持原样 |
+| 该次性能补充 | 为 `perf.py` 增加源码/输入/日志 SHA 和可选 batch=3；HAR 入口允许 batch=3；计算 RTL 和编译后端保持原样 |
 | 源码核对 | 主 HAR、通用 SoC、GEMV/HAR 性能、前端和批处理记录内的 86 项 RTL 源/包含文件/filelist SHA 与当前一致；取指专项的 3 项 RTL 输入与 testbench、runner 共 5 项一致 |
 | 时钟与模型 | 主 SoC 功能仿真为 10 ns、行为 SRAM；本页不将 SDF、综合网表、FPGA 板测混作 RTL 前仿 |
 
@@ -74,7 +74,7 @@ overlap 的 total 对读写同拍去重，不能把两个分项相加。以上�
 
 ### perf.py 独立 NPU＋DMA 计时
 
-入口为 [perf.py](../test/int8/perf.py)，使用原训练模型 `64→32→6`、seed=10000 和固定合成 AXI 背压。本次四种 batch 均通过 hidden/score/class 及完整 testbench 检查，源码/输入/日志 SHA 见 [perf_validation.json](perf_validation.json)。
+入口为 [perf.py](../test/int8/perf.py)，使用原训练模型 `64→32→6`、seed=10000 和固定合成 AXI 背压。该次四种 batch 均通过 hidden/score/class 及完整 testbench 检查，源码/输入/日志 SHA 见 [perf_validation.json](perf_validation.json)。
 
 | batch | NPU 周期 | 每样本周期 | 批吞吐增益¹ | FC1 发射 | FC2 发射 | read / write overlap |
 |---|---|---|---|---|---|---|
@@ -161,7 +161,7 @@ overlap 的 total 对读写同拍去重，不能把两个分项相加。以上�
 
 #### 4. HAR：四种训练 batch 与两个定向边界
 
-来源：[har_speedup.json](har_speedup.json)；batch=3 为本次补测，来源 [speedup_supplement.json](speedup_supplement.json)。两路均输出全部 hidden、六类分数和类别，INT22 回绕/ReLU/精确重定标/argmax 规则相同。
+来源：[har_speedup.json](har_speedup.json)；batch=3 为该次补测，来源 [speedup_supplement.json](speedup_supplement.json)。两路均输出全部 hidden、六类分数和类别，INT22 回绕/ReLU/精确重定标/argmax 规则相同。
 
 | seed | 场景 | B | CPU | HAR 端到端 | CPU/HAR |
 |---|---|---|---|---|---|

@@ -1,5 +1,7 @@
 # 复位窗口 timing check 对照复仿
 
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
 ## 结果
 
 同一个 VCS 可执行文件、固件和 SDF，分别执行两次完整 SoC 后仿：
@@ -26,7 +28,7 @@
 
 这组对照支持“原有 14 条动态 setup 违例集中在初始/最终复位阶段”的判断，当前测试的正常工作窗口未报告动态 timing violation。它不能证明复位阶段的真实电气行为无风险，也没有单独证明每个违例的电路根因。
 
-沿用原有 VCS 编译配置与 SDF 回标，原先负 SETUPHOLD/RECREM 被置零、removal 检查映射等问题尚未修复；本次并未重新编译以启用 +neg_tchk、库 NTC 分支等。因而“0 条”仅适用于目前实际生效的回标与检查，不代表全部 SDF 检查均正确回标，也不代表完整签核通过。
+沿用原有 VCS 编译配置与 SDF 回标，原先负 SETUPHOLD/RECREM 被置零、removal 检查映射等问题尚未修复；该次并未重新编译以启用 +neg_tchk、库 NTC 分支等。因而“0 条”仅适用于目前实际生效的回标与检查，不代表全部 SDF 检查均正确回标，也不代表完整签核通过。
 
 分析条件沿用原有 TT、1.8 V、25°C 和 MAXIMUM SDF 选择，功能覆盖沿用当前 SoC 固件测试；不能由此外推所有激励或其他工艺角。
 
@@ -41,8 +43,8 @@
 远程工作目录：
 
 ```text
-/home/s2400012831/Desktop/fullstack_chipdesign/uploads/postsim_20261026_035946e/postsim_run/reset_window_control
-/home/s2400012831/Desktop/fullstack_chipdesign/uploads/postsim_20261026_035946e/postsim_run/reset_window_check
+/home/USER/Desktop/fullstack_chipdesign/uploads/postsim_20261026_035946e/postsim_run/reset_window_control
+/home/USER/Desktop/fullstack_chipdesign/uploads/postsim_20261026_035946e/postsim_run/reset_window_check
 ```
 
 这两个目录通过符号链接使用原始 simv、simv.daidir、firmware.hex、my_soc_top_tt_io.sdf。在对应目录内分别运行：

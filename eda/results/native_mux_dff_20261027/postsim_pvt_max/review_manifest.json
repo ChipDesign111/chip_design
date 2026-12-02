@@ -78,6 +78,6 @@
     "sdf_firmware_10001/simulation.log": "f8f073793588a5fb1b4042fc165de42e9cd6e419eb6e676e076ba392c80c0fad",
     "sdf_firmware_10001/simulation.log.exit.json": "fbd6828430b6b7012db9900eed978fb7e24d2dcfbc84912468dc4b0070faf090"
   },
-  "remote_root": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_215803_postsim_vcs_pvt-max_415a43c/postsim",
+  "remote_root": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261027_215803_postsim_vcs_pvt-max_415a43c/postsim",
   "excludes": "Licensed models, netlist/SDF, binaries, compilation databases and large logs remain server-side"
 }

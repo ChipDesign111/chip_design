@@ -1,5 +1,5 @@
 {
-  "source_run": "D:\\LiChade\\PKU\\major\\AdvanceChip\\chip_design\\fpga_workspace\\tests\\fpga_board_20261119_172402_151924",
+  "source_run": "<PROJECT_ROOT>\\fpga_workspace\\tests\\fpga_board_20261119_172402_151924",
   "status": "PASS",
   "environment": "OpenOCD Tcl 127.0.0.1:6666",
   "files_sha256": {

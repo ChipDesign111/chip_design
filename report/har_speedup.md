@@ -43,7 +43,7 @@ total 对读写同拍去重，不能将两项 overlap 相加。表中硬件计�
 
 `firmware.build()` 仅新增可选 benchmark 和 batch 参数；默认生成的六组训练固件 HEX 与修改前逐字节相同。原 `run.py --count 32 --trained --soc` 也再次通过：41 组计算、8 组 DMA 响应协议，以及 80 组 POR / 80 组 NDM 复位检查。原完整 SoC 仍为 testbench **2700 拍** / 硬件 **2695 拍**，DMA/MAC 总重叠 **500 拍**。
 
-原 2700/2695 拍使用启动后的完整自检区间，包含 CPU golden 检查；新 2612 拍使用成对 BEGIN/END 并写回结果，两者口径不同。原默认固件与其性能没有改变。本次改动均在测试和文档中，RTL 与 EDA 配置没有变更。
+原 2700/2695 拍使用启动后的完整自检区间，包含 CPU golden 检查；新 2612 拍使用成对 BEGIN/END 并写回结果，两者口径不同。原默认固件与其性能没有改变。该次改动均在测试和文档中，RTL 与 EDA 配置没有变更。
 
 ## 复现与文件
 
@@ -60,4 +60,4 @@ python test/int8/run_har_benchmark.py --seed 0 --seed 5 --batch 1 --vsim /path/t
 - [har_benchmark.py](../test/int8/har_benchmark.py)：生成成对 CPU/HAR 固件、输出布局和参考数据。
 - [tb_har_benchmark.sv](../test/int8/tb_har_benchmark.sv)：完整 SoC 执行、BEGIN/END 计时、输出及 DMA 检查。
 - [run_har_benchmark.py](../test/int8/run_har_benchmark.py)：运行对照、核对逻辑操作数、汇总周期和源码/固件哈希。
-- [har_speedup.json](har_speedup.json)：本次结果、边界覆盖、六组原固件哈希及原回归记录；训练基准目录为 `har_bench_20261118_174519`，定向目录为 `har_bench_20261118_174940`，原 HAR 回归目录为 `20261118_175034`。
+- [har_speedup.json](har_speedup.json)：该次结果、边界覆盖、六组原固件哈希及原回归记录；训练基准目录为 `har_bench_20261118_174519`，定向目录为 `har_bench_20261118_174940`，原 HAR 回归目录为 `20261118_175034`。

@@ -5,14 +5,14 @@
   "source_commit": "067017ec076f859f31f53e818ad55f0c75d777fe",
   "branch": "feat/pvt-signoff-20261129",
   "all_required_stages_passed": true,
-  "physical_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e",
-  "layout_signoff_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_081951_layout_signoff_067017e",
-  "local_raw_results": "C:\\Users\\zixiang\\OneDrive\\Desktop\\advanced_chip_study\\lab5\\native_pvt_layer_rebuild_20261130",
+  "physical_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e",
+  "layout_signoff_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_081951_layout_signoff_067017e",
+  "local_raw_results": "<PROJECT_ROOT>\\lab5\\native_pvt_layer_rebuild_20261130",
   "physical_receipt": {
     "archive_sha256": "76cec5da6916864306db64119194b811e909c86dab2efc23153ed30b81fa4100",
     "files_verified": 999,
     "input_manifest_sha256": "fc3e0061c389448818110cc661b0a4abfd28c661d873435d374bfa8ec8dfd20e",
-    "remote_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e",
+    "remote_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e",
     "all_34_steps_same_input": true,
     "whole_die_area_mm2": 3.7636,
     "max_whole_die_area_mm2": 3.8
@@ -49,7 +49,7 @@
     "net_area_um2": 755990.753,
     "latch_area_um2": 0.0,
     "memory_area_um2": 401443.591,
-    "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/syn/my_soc_top/reports/area/area.rpt",
+    "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/syn/my_soc_top/reports/area/area.rpt",
     "mapped_design": {
       "native_main_srams": 1,
       "mapped_leaf_instances": 71807,
@@ -65,7 +65,7 @@
     }
   },
   "density": {
-    "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/evidence/innovus_01_to_34.log",
+    "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/evidence/innovus_01_to_34.log",
     "source_sha256": "4b13ee81df23b9e9d54b0bfb07281bee244c8f7971f3a8f4df1e96b24f665f60",
     "line": 45492,
     "native_line": "Density: 83.666%",
@@ -89,7 +89,7 @@
       "setup": {
         "wns_ns": 3.545,
         "worst_paths_reported": 5,
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/tt_setup.log",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/tt_setup.log",
         "tns_ns": null,
         "violating_path_count": null,
         "nonnegative": true
@@ -97,7 +97,7 @@
       "hold": {
         "wns_ns": 0.158,
         "worst_paths_reported": 5,
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/tt_hold.log",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/tt_hold.log",
         "tns_ns": null,
         "violating_path_count": null,
         "nonnegative": true
@@ -107,7 +107,7 @@
       "setup": {
         "wns_ns": 0.194,
         "worst_paths_reported": 5,
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ss_setup.log",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ss_setup.log",
         "tns_ns": null,
         "violating_path_count": null,
         "nonnegative": true
@@ -115,7 +115,7 @@
       "hold": {
         "wns_ns": 0.332,
         "worst_paths_reported": 5,
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ss_hold.log",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ss_hold.log",
         "tns_ns": null,
         "violating_path_count": null,
         "nonnegative": true
@@ -125,7 +125,7 @@
       "setup": {
         "wns_ns": 5.001,
         "worst_paths_reported": 5,
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ff0_setup.log",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ff0_setup.log",
         "tns_ns": null,
         "violating_path_count": null,
         "nonnegative": true
@@ -133,7 +133,7 @@
       "hold": {
         "wns_ns": 0.076,
         "worst_paths_reported": 5,
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ff0_hold.log",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ff0_hold.log",
         "tns_ns": null,
         "violating_path_count": null,
         "nonnegative": true
@@ -143,7 +143,7 @@
       "setup": {
         "wns_ns": 5.169,
         "worst_paths_reported": 5,
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ffm40_setup.log",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ffm40_setup.log",
         "tns_ns": null,
         "violating_path_count": null,
         "nonnegative": true
@@ -151,7 +151,7 @@
       "hold": {
         "wns_ns": 0.069,
         "worst_paths_reported": 5,
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ffm40_hold.log",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/ffm40_hold.log",
         "tns_ns": null,
         "violating_path_count": null,
         "nonnegative": true
@@ -163,13 +163,13 @@
       "wns_ns": 0.069,
       "tns_ns": 0.0,
       "violating_paths": 0,
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/reports/my_soc_top_postRoute_hold.summary.gz"
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/reports/my_soc_top_postRoute_hold.summary.gz"
     },
     "setup": {
       "wns_ns": 0.194,
       "tns_ns": 0.0,
       "violating_paths": 0,
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/reports/my_soc_top_postRoute.summary.gz"
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/pvt_audit/reports/my_soc_top_postRoute.summary.gz"
     }
   },
   "sta_scope": "Matched TT/SS125/FF0/FF-40 library WNS and aggregate TNS/path counts; per-view TNS not separately reported; same typical RC technology, not full foundry RC/SI/IR/EM/LVS signoff",
@@ -203,29 +203,29 @@
       "audit_sha256": "664ae42f086ac4725b16fa1c3d6e35d0eac057aa9da1501dbf1e0d95e18dd58b",
       "review_archive_sha256": "8216b1646ba59df693346d1b9589b5611b7f80d1fb6af5d569f48ea940235ccb",
       "input_manifest": {
-        "eda_work": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work",
+        "eda_work": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work",
         "simulator": "vcs",
         "sdf_mode": "tt",
         "selected_sdf_view": "func_tt_io",
         "files": {
           "netlist": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_hier_postpnr.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_hier_postpnr.v",
             "sha256": "4dba6ec7a05d1f7083810346a49aa05cd78f806788a0d0c455b67b5efe2dba96"
           },
           "sdf_gz": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_tt_io.sdf.gz",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_tt_io.sdf.gz",
             "sha256": "9216040708145b90adcd5e3b6eb79f998cad5f09480be16be72a7ed6c31ebf84"
           },
           "firmware": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware.hex",
             "sha256": "735031c0039aa61dc9b3d694e8d744a9cf1322810adb86097d784638ceeca8ec"
           },
           "scenario_manifest": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/scenarios.json",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/scenarios.json",
             "sha256": "4664263cb7a153f66f5e8cd5a73dcf59b971b75c1c1b2969e49ce691fc808135"
           },
           "testbench": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/deploy/server/postsim/tb_postsim.sv",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/deploy/server/postsim/tb_postsim.sv",
             "sha256": "814e0731b1b120881f5580643b6219ee08f7c222f580fc9fafe2389884654e6b"
           },
           "standard_cells": {
@@ -237,115 +237,115 @@
             "sha256": "57d800247aa58b8113d89ec5584b646e7d620248eec08381cb024734e8cfa2c2"
           },
           "sram": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v",
             "sha256": "52fd590082b4f63573856baf44d8e59b5ab21db56b9c11aeaf4d45376b32d54d"
           },
           "firmware_10001": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10001.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10001.hex",
             "sha256": "94cac87eb6fab7d35e9eaf873290e83847dce2b997549421c54d843c5f52b61b"
           },
           "firmware_10002": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10002.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10002.hex",
             "sha256": "ff92fa5491919a64d4021eb334b9d9eb16c0db6f04170ae6122d60f786c5359f"
           },
           "firmware_10003": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10003.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10003.hex",
             "sha256": "691b566e523351687afd68338eef9c59d6add344b4af3afc0633430d0143a1d8"
           },
           "firmware_10004": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10004.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10004.hex",
             "sha256": "999cd4f838074d7c3d6edc4c7c14ab0b90b036eb787d7ba3ebccc3ebe4e6c4fc"
           },
           "firmware_10005": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10005.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_10005.hex",
             "sha256": "48f27352b488bf53c67bca16389b28be7220b27d3067f1ac871eef22369520db"
           },
           "firmware_1": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_1.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_1.hex",
             "sha256": "60aac44e94e6afed04683c617a4fc38ce667b7250f710fee826a782f90c1c402"
           },
           "firmware_3": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_3.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_3.hex",
             "sha256": "4586f9ecf4e3e59970671cd2978a9ca6669c0b0f56519938ad0593e570fa8996"
           },
           "firmware_5": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_5.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_5.hex",
             "sha256": "e614713640c0ca7b155ec7a8a3c448d27395c15e842405454b206ffa91c88845"
           },
           "firmware_7": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_7.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_7.hex",
             "sha256": "7b9db26044b028aa45d8f72e4be5956f029f0f8a4ff9cfa60b4293424950e184"
           },
           "firmware_9": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_9.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_9.hex",
             "sha256": "6c921e5c80c5f7917088088e8c60a71d3027eb7a5010e2a424e50d8fd8d12150"
           },
           "firmware_11": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_11.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_11.hex",
             "sha256": "337401dfe5c4db5e0e146b5e6c2f0b478ed828e7838f282f8fb8bad07906585c"
           },
           "firmware_13": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_13.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_13.hex",
             "sha256": "ddd2e0ed0eb7ab01625ae2027cbfeb00ed9842de1af0f187058212209cd84724"
           },
           "firmware_15": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_15.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_15.hex",
             "sha256": "434fdb28452a803506964ea39a152f14fc939cfd943972ba3d73d58dce877294"
           },
           "firmware_17": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_17.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_17.hex",
             "sha256": "eb75b943bb7465401852e2962a4025ac12d7a4a403fd4ad178412617fead4c76"
           },
           "firmware_19": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_19.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/firmware_19.hex",
             "sha256": "83c5a81ffbc4b2b2d973b89f87de079d42d0403d5522afd23755ced456df1e9b"
           },
           "raw_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/raw_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/raw_tail_33x65.hex",
             "sha256": "eacf6ca506aec527ed586de2533be4150aa6b809380353b20d2aee2f0d1dba41"
           },
           "raw_optimized_full_32x64": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/raw_optimized_full_32x64.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/raw_optimized_full_32x64.hex",
             "sha256": "dbc0d3fb76109fb448923841e1c5ae7a7c3e90279665f57fe6c4239e92e2a82b"
           },
           "raw_optimized_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/raw_optimized_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/raw_optimized_tail_33x65.hex",
             "sha256": "d9901d8eaa1c1b5c843fe84473abf279f01d5140deeaa18791a878d166944e74"
           },
           "raw_optimized_hybrid_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/raw_optimized_hybrid_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/raw_optimized_hybrid_layers.hex",
             "sha256": "1357b077457d2f744d8182b942f2b50e329b311ee0969d6fba2dd552bb898ab7"
           },
           "soc_benchmark_cpu_full_32x64": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_benchmark_cpu_full_32x64.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_benchmark_cpu_full_32x64.hex",
             "sha256": "10d34604c567a96dd46a6b1586880c3c7499ce9640cf7bcf1e08a65d2490f8b9"
           },
           "soc_benchmark_cpu_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_benchmark_cpu_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_benchmark_cpu_tail_33x65.hex",
             "sha256": "7e706cb4e614182fc79f37d0fd3c75fee13b6fd8d002f7ec9893ae94f1329629"
           },
           "soc_benchmark_cpu_hybrid_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_benchmark_cpu_hybrid_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_benchmark_cpu_hybrid_layers.hex",
             "sha256": "8fa8d086840814c2da85bd0f6845872d41c1da904afb5bec071b736eedc14059"
           },
           "soc_benchmark_cpu_three_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_benchmark_cpu_three_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_benchmark_cpu_three_layers.hex",
             "sha256": "6fff5aca30b741c179a61c67b41f30801190a4d1cb754653e600d155c6303137"
           },
           "soc_har_benchmark_cpu_batch4": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_har_benchmark_cpu_batch4.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_har_benchmark_cpu_batch4.hex",
             "sha256": "7a06eef68b697b1b046dd901c0d5c6c03af5bcdcbc7744a5387d638d9f38eab1"
           },
           "soc_har_benchmark_npu_batch4": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_har_benchmark_npu_batch4.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/configs/soc_har_benchmark_npu_batch4.hex",
             "sha256": "63fcf1beec901ecb0907a977c6b69a3a32d8916ea05dd31c0f69591fd0cb94a3"
           },
           "simulation_netlist": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/postsim/inputs/netlist.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/postsim/inputs/netlist.v",
             "sha256": "0a6e59562c06640def36c6346d0817bed4bacc36797b7414016e7f5b508a2323"
           },
           "sram_simulation_adapter": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/postsim/inputs/sram_period_adapter.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_072218_postsim_vcs_tt_067017e/postsim/inputs/sram_period_adapter.v",
             "sha256": "f348b8b1f9d5dc8b23714bde247371ce556ed8ac12c772f6f140527920e36b3d",
             "change": "Add negedge period declaration; native notifier, SDF limits; licensed copy retained server-only"
           }
@@ -372,29 +372,29 @@
       "audit_sha256": "c0154dd42051e1e60fa4fb0e0f2f131a0fe122ba49340686537d3afbc3740f80",
       "review_archive_sha256": "47da55d6a7a02092501ef8e6e04c41bed07dff302d4f6164ba8ff0174d85ccb9",
       "input_manifest": {
-        "eda_work": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work",
+        "eda_work": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work",
         "simulator": "vcs",
         "sdf_mode": "pvt-max",
         "selected_sdf_view": "func_ss_io",
         "files": {
           "netlist": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_hier_postpnr.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_hier_postpnr.v",
             "sha256": "4dba6ec7a05d1f7083810346a49aa05cd78f806788a0d0c455b67b5efe2dba96"
           },
           "sdf_gz": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_pvt.sdf.gz",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_pvt.sdf.gz",
             "sha256": "9a0aa928d0c43567ce69c1143bf9a0b3f771e75d0bf9b7855a22374202581fa8"
           },
           "firmware": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware.hex",
             "sha256": "735031c0039aa61dc9b3d694e8d744a9cf1322810adb86097d784638ceeca8ec"
           },
           "scenario_manifest": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/scenarios.json",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/scenarios.json",
             "sha256": "4664263cb7a153f66f5e8cd5a73dcf59b971b75c1c1b2969e49ce691fc808135"
           },
           "testbench": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/deploy/server/postsim/tb_postsim.sv",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/deploy/server/postsim/tb_postsim.sv",
             "sha256": "814e0731b1b120881f5580643b6219ee08f7c222f580fc9fafe2389884654e6b"
           },
           "standard_cells": {
@@ -406,115 +406,115 @@
             "sha256": "57d800247aa58b8113d89ec5584b646e7d620248eec08381cb024734e8cfa2c2"
           },
           "sram": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v",
             "sha256": "52fd590082b4f63573856baf44d8e59b5ab21db56b9c11aeaf4d45376b32d54d"
           },
           "firmware_10001": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10001.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10001.hex",
             "sha256": "94cac87eb6fab7d35e9eaf873290e83847dce2b997549421c54d843c5f52b61b"
           },
           "firmware_10002": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10002.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10002.hex",
             "sha256": "ff92fa5491919a64d4021eb334b9d9eb16c0db6f04170ae6122d60f786c5359f"
           },
           "firmware_10003": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10003.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10003.hex",
             "sha256": "691b566e523351687afd68338eef9c59d6add344b4af3afc0633430d0143a1d8"
           },
           "firmware_10004": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10004.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10004.hex",
             "sha256": "999cd4f838074d7c3d6edc4c7c14ab0b90b036eb787d7ba3ebccc3ebe4e6c4fc"
           },
           "firmware_10005": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10005.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_10005.hex",
             "sha256": "48f27352b488bf53c67bca16389b28be7220b27d3067f1ac871eef22369520db"
           },
           "firmware_1": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_1.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_1.hex",
             "sha256": "60aac44e94e6afed04683c617a4fc38ce667b7250f710fee826a782f90c1c402"
           },
           "firmware_3": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_3.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_3.hex",
             "sha256": "4586f9ecf4e3e59970671cd2978a9ca6669c0b0f56519938ad0593e570fa8996"
           },
           "firmware_5": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_5.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_5.hex",
             "sha256": "e614713640c0ca7b155ec7a8a3c448d27395c15e842405454b206ffa91c88845"
           },
           "firmware_7": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_7.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_7.hex",
             "sha256": "7b9db26044b028aa45d8f72e4be5956f029f0f8a4ff9cfa60b4293424950e184"
           },
           "firmware_9": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_9.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_9.hex",
             "sha256": "6c921e5c80c5f7917088088e8c60a71d3027eb7a5010e2a424e50d8fd8d12150"
           },
           "firmware_11": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_11.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_11.hex",
             "sha256": "337401dfe5c4db5e0e146b5e6c2f0b478ed828e7838f282f8fb8bad07906585c"
           },
           "firmware_13": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_13.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_13.hex",
             "sha256": "ddd2e0ed0eb7ab01625ae2027cbfeb00ed9842de1af0f187058212209cd84724"
           },
           "firmware_15": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_15.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_15.hex",
             "sha256": "434fdb28452a803506964ea39a152f14fc939cfd943972ba3d73d58dce877294"
           },
           "firmware_17": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_17.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_17.hex",
             "sha256": "eb75b943bb7465401852e2962a4025ac12d7a4a403fd4ad178412617fead4c76"
           },
           "firmware_19": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_19.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/firmware_19.hex",
             "sha256": "83c5a81ffbc4b2b2d973b89f87de079d42d0403d5522afd23755ced456df1e9b"
           },
           "raw_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/raw_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/raw_tail_33x65.hex",
             "sha256": "eacf6ca506aec527ed586de2533be4150aa6b809380353b20d2aee2f0d1dba41"
           },
           "raw_optimized_full_32x64": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/raw_optimized_full_32x64.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/raw_optimized_full_32x64.hex",
             "sha256": "dbc0d3fb76109fb448923841e1c5ae7a7c3e90279665f57fe6c4239e92e2a82b"
           },
           "raw_optimized_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/raw_optimized_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/raw_optimized_tail_33x65.hex",
             "sha256": "d9901d8eaa1c1b5c843fe84473abf279f01d5140deeaa18791a878d166944e74"
           },
           "raw_optimized_hybrid_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/raw_optimized_hybrid_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/raw_optimized_hybrid_layers.hex",
             "sha256": "1357b077457d2f744d8182b942f2b50e329b311ee0969d6fba2dd552bb898ab7"
           },
           "soc_benchmark_cpu_full_32x64": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_benchmark_cpu_full_32x64.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_benchmark_cpu_full_32x64.hex",
             "sha256": "10d34604c567a96dd46a6b1586880c3c7499ce9640cf7bcf1e08a65d2490f8b9"
           },
           "soc_benchmark_cpu_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_benchmark_cpu_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_benchmark_cpu_tail_33x65.hex",
             "sha256": "7e706cb4e614182fc79f37d0fd3c75fee13b6fd8d002f7ec9893ae94f1329629"
           },
           "soc_benchmark_cpu_hybrid_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_benchmark_cpu_hybrid_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_benchmark_cpu_hybrid_layers.hex",
             "sha256": "8fa8d086840814c2da85bd0f6845872d41c1da904afb5bec071b736eedc14059"
           },
           "soc_benchmark_cpu_three_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_benchmark_cpu_three_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_benchmark_cpu_three_layers.hex",
             "sha256": "6fff5aca30b741c179a61c67b41f30801190a4d1cb754653e600d155c6303137"
           },
           "soc_har_benchmark_cpu_batch4": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_har_benchmark_cpu_batch4.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_har_benchmark_cpu_batch4.hex",
             "sha256": "7a06eef68b697b1b046dd901c0d5c6c03af5bcdcbc7744a5387d638d9f38eab1"
           },
           "soc_har_benchmark_npu_batch4": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_har_benchmark_npu_batch4.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/configs/soc_har_benchmark_npu_batch4.hex",
             "sha256": "63fcf1beec901ecb0907a977c6b69a3a32d8916ea05dd31c0f69591fd0cb94a3"
           },
           "simulation_netlist": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/postsim/inputs/netlist.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/postsim/inputs/netlist.v",
             "sha256": "94fc96572543f3e41531d3b5231283177d1f0908530343593c29b72717d0fdfd"
           },
           "sram_simulation_adapter": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/postsim/inputs/sram_period_adapter.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_073905_postsim_vcs_pvt-max_067017e/postsim/inputs/sram_period_adapter.v",
             "sha256": "f348b8b1f9d5dc8b23714bde247371ce556ed8ac12c772f6f140527920e36b3d",
             "change": "Add negedge period declaration; native notifier, SDF limits; licensed copy retained server-only"
           }
@@ -541,29 +541,29 @@
       "audit_sha256": "da71f2847e15740db63fb2498d2a2990692d82223f9d2122a44ff976108c0df0",
       "review_archive_sha256": "2b143f8f39491e950d50b4aac6cff8a1cf1cebe4bb489420c6aeeb7024029f9c",
       "input_manifest": {
-        "eda_work": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work",
+        "eda_work": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work",
         "simulator": "vcs",
         "sdf_mode": "pvt-min",
         "selected_sdf_view": "func_ffm40_io",
         "files": {
           "netlist": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_hier_postpnr.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_hier_postpnr.v",
             "sha256": "4dba6ec7a05d1f7083810346a49aa05cd78f806788a0d0c455b67b5efe2dba96"
           },
           "sdf_gz": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_pvt.sdf.gz",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_pvt.sdf.gz",
             "sha256": "9a0aa928d0c43567ce69c1143bf9a0b3f771e75d0bf9b7855a22374202581fa8"
           },
           "firmware": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware.hex",
             "sha256": "735031c0039aa61dc9b3d694e8d744a9cf1322810adb86097d784638ceeca8ec"
           },
           "scenario_manifest": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/scenarios.json",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/scenarios.json",
             "sha256": "4664263cb7a153f66f5e8cd5a73dcf59b971b75c1c1b2969e49ce691fc808135"
           },
           "testbench": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/deploy/server/postsim/tb_postsim.sv",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/deploy/server/postsim/tb_postsim.sv",
             "sha256": "814e0731b1b120881f5580643b6219ee08f7c222f580fc9fafe2389884654e6b"
           },
           "standard_cells": {
@@ -575,115 +575,115 @@
             "sha256": "57d800247aa58b8113d89ec5584b646e7d620248eec08381cb024734e8cfa2c2"
           },
           "sram": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v",
             "sha256": "52fd590082b4f63573856baf44d8e59b5ab21db56b9c11aeaf4d45376b32d54d"
           },
           "firmware_10001": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10001.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10001.hex",
             "sha256": "94cac87eb6fab7d35e9eaf873290e83847dce2b997549421c54d843c5f52b61b"
           },
           "firmware_10002": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10002.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10002.hex",
             "sha256": "ff92fa5491919a64d4021eb334b9d9eb16c0db6f04170ae6122d60f786c5359f"
           },
           "firmware_10003": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10003.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10003.hex",
             "sha256": "691b566e523351687afd68338eef9c59d6add344b4af3afc0633430d0143a1d8"
           },
           "firmware_10004": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10004.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10004.hex",
             "sha256": "999cd4f838074d7c3d6edc4c7c14ab0b90b036eb787d7ba3ebccc3ebe4e6c4fc"
           },
           "firmware_10005": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10005.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_10005.hex",
             "sha256": "48f27352b488bf53c67bca16389b28be7220b27d3067f1ac871eef22369520db"
           },
           "firmware_1": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_1.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_1.hex",
             "sha256": "60aac44e94e6afed04683c617a4fc38ce667b7250f710fee826a782f90c1c402"
           },
           "firmware_3": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_3.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_3.hex",
             "sha256": "4586f9ecf4e3e59970671cd2978a9ca6669c0b0f56519938ad0593e570fa8996"
           },
           "firmware_5": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_5.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_5.hex",
             "sha256": "e614713640c0ca7b155ec7a8a3c448d27395c15e842405454b206ffa91c88845"
           },
           "firmware_7": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_7.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_7.hex",
             "sha256": "7b9db26044b028aa45d8f72e4be5956f029f0f8a4ff9cfa60b4293424950e184"
           },
           "firmware_9": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_9.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_9.hex",
             "sha256": "6c921e5c80c5f7917088088e8c60a71d3027eb7a5010e2a424e50d8fd8d12150"
           },
           "firmware_11": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_11.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_11.hex",
             "sha256": "337401dfe5c4db5e0e146b5e6c2f0b478ed828e7838f282f8fb8bad07906585c"
           },
           "firmware_13": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_13.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_13.hex",
             "sha256": "ddd2e0ed0eb7ab01625ae2027cbfeb00ed9842de1af0f187058212209cd84724"
           },
           "firmware_15": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_15.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_15.hex",
             "sha256": "434fdb28452a803506964ea39a152f14fc939cfd943972ba3d73d58dce877294"
           },
           "firmware_17": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_17.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_17.hex",
             "sha256": "eb75b943bb7465401852e2962a4025ac12d7a4a403fd4ad178412617fead4c76"
           },
           "firmware_19": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_19.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/firmware_19.hex",
             "sha256": "83c5a81ffbc4b2b2d973b89f87de079d42d0403d5522afd23755ced456df1e9b"
           },
           "raw_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/raw_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/raw_tail_33x65.hex",
             "sha256": "eacf6ca506aec527ed586de2533be4150aa6b809380353b20d2aee2f0d1dba41"
           },
           "raw_optimized_full_32x64": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/raw_optimized_full_32x64.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/raw_optimized_full_32x64.hex",
             "sha256": "dbc0d3fb76109fb448923841e1c5ae7a7c3e90279665f57fe6c4239e92e2a82b"
           },
           "raw_optimized_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/raw_optimized_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/raw_optimized_tail_33x65.hex",
             "sha256": "d9901d8eaa1c1b5c843fe84473abf279f01d5140deeaa18791a878d166944e74"
           },
           "raw_optimized_hybrid_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/raw_optimized_hybrid_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/raw_optimized_hybrid_layers.hex",
             "sha256": "1357b077457d2f744d8182b942f2b50e329b311ee0969d6fba2dd552bb898ab7"
           },
           "soc_benchmark_cpu_full_32x64": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_benchmark_cpu_full_32x64.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_benchmark_cpu_full_32x64.hex",
             "sha256": "10d34604c567a96dd46a6b1586880c3c7499ce9640cf7bcf1e08a65d2490f8b9"
           },
           "soc_benchmark_cpu_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_benchmark_cpu_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_benchmark_cpu_tail_33x65.hex",
             "sha256": "7e706cb4e614182fc79f37d0fd3c75fee13b6fd8d002f7ec9893ae94f1329629"
           },
           "soc_benchmark_cpu_hybrid_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_benchmark_cpu_hybrid_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_benchmark_cpu_hybrid_layers.hex",
             "sha256": "8fa8d086840814c2da85bd0f6845872d41c1da904afb5bec071b736eedc14059"
           },
           "soc_benchmark_cpu_three_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_benchmark_cpu_three_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_benchmark_cpu_three_layers.hex",
             "sha256": "6fff5aca30b741c179a61c67b41f30801190a4d1cb754653e600d155c6303137"
           },
           "soc_har_benchmark_cpu_batch4": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_har_benchmark_cpu_batch4.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_har_benchmark_cpu_batch4.hex",
             "sha256": "7a06eef68b697b1b046dd901c0d5c6c03af5bcdcbc7744a5387d638d9f38eab1"
           },
           "soc_har_benchmark_npu_batch4": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_har_benchmark_npu_batch4.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/configs/soc_har_benchmark_npu_batch4.hex",
             "sha256": "63fcf1beec901ecb0907a977c6b69a3a32d8916ea05dd31c0f69591fd0cb94a3"
           },
           "simulation_netlist": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/postsim/inputs/netlist.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/postsim/inputs/netlist.v",
             "sha256": "a4e64e36f5573a403681a3a7eb61a5e2f2a124f52c50d7f7ada5c015f4f1d5fc"
           },
           "sram_simulation_adapter": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/postsim/inputs/sram_period_adapter.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_075034_postsim_vcs_pvt-min_067017e/postsim/inputs/sram_period_adapter.v",
             "sha256": "f348b8b1f9d5dc8b23714bde247371ce556ed8ac12c772f6f140527920e36b3d",
             "change": "Add negedge period declaration; native notifier, SDF limits; licensed copy retained server-only"
           }
@@ -710,29 +710,29 @@
       "audit_sha256": "c0ca26afe878c5e40018339f47fa41971e2712c64b2829099b879eebce9045b7",
       "review_archive_sha256": "3e89cba39d65d23766522b3c9a863a8a03b99a94e20ba9dc9ccdf786a3e563df",
       "input_manifest": {
-        "eda_work": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work",
+        "eda_work": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work",
         "simulator": "vcs",
         "sdf_mode": "ff0-min",
         "selected_sdf_view": "func_ff0_io",
         "files": {
           "netlist": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_hier_postpnr.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/pnr/my_soc_top/outputs/manual_final/my_soc_top_hier_postpnr.v",
             "sha256": "4dba6ec7a05d1f7083810346a49aa05cd78f806788a0d0c455b67b5efe2dba96"
           },
           "sdf_gz": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/postsim/inputs/my_soc_top_ff0_io.sdf.gz",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/postsim/inputs/my_soc_top_ff0_io.sdf.gz",
             "sha256": "7db6b2ca39f088104981eeff7e83c8cf8162992068b5da13df4db6cb951cf15d"
           },
           "firmware": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware.hex",
             "sha256": "735031c0039aa61dc9b3d694e8d744a9cf1322810adb86097d784638ceeca8ec"
           },
           "scenario_manifest": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/scenarios.json",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/scenarios.json",
             "sha256": "4664263cb7a153f66f5e8cd5a73dcf59b971b75c1c1b2969e49ce691fc808135"
           },
           "testbench": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/deploy/server/postsim/tb_postsim.sv",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/deploy/server/postsim/tb_postsim.sv",
             "sha256": "814e0731b1b120881f5580643b6219ee08f7c222f580fc9fafe2389884654e6b"
           },
           "standard_cells": {
@@ -744,115 +744,115 @@
             "sha256": "57d800247aa58b8113d89ec5584b646e7d620248eec08381cb024734e8cfa2c2"
           },
           "sram": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_061714_067017e/work/src/macro/RA1SHD_2048x32M8/RA1SHD_2048x32M8.v",
             "sha256": "52fd590082b4f63573856baf44d8e59b5ab21db56b9c11aeaf4d45376b32d54d"
           },
           "firmware_10001": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10001.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10001.hex",
             "sha256": "94cac87eb6fab7d35e9eaf873290e83847dce2b997549421c54d843c5f52b61b"
           },
           "firmware_10002": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10002.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10002.hex",
             "sha256": "ff92fa5491919a64d4021eb334b9d9eb16c0db6f04170ae6122d60f786c5359f"
           },
           "firmware_10003": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10003.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10003.hex",
             "sha256": "691b566e523351687afd68338eef9c59d6add344b4af3afc0633430d0143a1d8"
           },
           "firmware_10004": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10004.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10004.hex",
             "sha256": "999cd4f838074d7c3d6edc4c7c14ab0b90b036eb787d7ba3ebccc3ebe4e6c4fc"
           },
           "firmware_10005": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10005.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_10005.hex",
             "sha256": "48f27352b488bf53c67bca16389b28be7220b27d3067f1ac871eef22369520db"
           },
           "firmware_1": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_1.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_1.hex",
             "sha256": "60aac44e94e6afed04683c617a4fc38ce667b7250f710fee826a782f90c1c402"
           },
           "firmware_3": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_3.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_3.hex",
             "sha256": "4586f9ecf4e3e59970671cd2978a9ca6669c0b0f56519938ad0593e570fa8996"
           },
           "firmware_5": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_5.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_5.hex",
             "sha256": "e614713640c0ca7b155ec7a8a3c448d27395c15e842405454b206ffa91c88845"
           },
           "firmware_7": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_7.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_7.hex",
             "sha256": "7b9db26044b028aa45d8f72e4be5956f029f0f8a4ff9cfa60b4293424950e184"
           },
           "firmware_9": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_9.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_9.hex",
             "sha256": "6c921e5c80c5f7917088088e8c60a71d3027eb7a5010e2a424e50d8fd8d12150"
           },
           "firmware_11": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_11.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_11.hex",
             "sha256": "337401dfe5c4db5e0e146b5e6c2f0b478ed828e7838f282f8fb8bad07906585c"
           },
           "firmware_13": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_13.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_13.hex",
             "sha256": "ddd2e0ed0eb7ab01625ae2027cbfeb00ed9842de1af0f187058212209cd84724"
           },
           "firmware_15": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_15.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_15.hex",
             "sha256": "434fdb28452a803506964ea39a152f14fc939cfd943972ba3d73d58dce877294"
           },
           "firmware_17": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_17.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_17.hex",
             "sha256": "eb75b943bb7465401852e2962a4025ac12d7a4a403fd4ad178412617fead4c76"
           },
           "firmware_19": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_19.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/firmware_19.hex",
             "sha256": "83c5a81ffbc4b2b2d973b89f87de079d42d0403d5522afd23755ced456df1e9b"
           },
           "raw_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/raw_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/raw_tail_33x65.hex",
             "sha256": "eacf6ca506aec527ed586de2533be4150aa6b809380353b20d2aee2f0d1dba41"
           },
           "raw_optimized_full_32x64": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/raw_optimized_full_32x64.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/raw_optimized_full_32x64.hex",
             "sha256": "dbc0d3fb76109fb448923841e1c5ae7a7c3e90279665f57fe6c4239e92e2a82b"
           },
           "raw_optimized_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/raw_optimized_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/raw_optimized_tail_33x65.hex",
             "sha256": "d9901d8eaa1c1b5c843fe84473abf279f01d5140deeaa18791a878d166944e74"
           },
           "raw_optimized_hybrid_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/raw_optimized_hybrid_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/raw_optimized_hybrid_layers.hex",
             "sha256": "1357b077457d2f744d8182b942f2b50e329b311ee0969d6fba2dd552bb898ab7"
           },
           "soc_benchmark_cpu_full_32x64": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_benchmark_cpu_full_32x64.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_benchmark_cpu_full_32x64.hex",
             "sha256": "10d34604c567a96dd46a6b1586880c3c7499ce9640cf7bcf1e08a65d2490f8b9"
           },
           "soc_benchmark_cpu_tail_33x65": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_benchmark_cpu_tail_33x65.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_benchmark_cpu_tail_33x65.hex",
             "sha256": "7e706cb4e614182fc79f37d0fd3c75fee13b6fd8d002f7ec9893ae94f1329629"
           },
           "soc_benchmark_cpu_hybrid_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_benchmark_cpu_hybrid_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_benchmark_cpu_hybrid_layers.hex",
             "sha256": "8fa8d086840814c2da85bd0f6845872d41c1da904afb5bec071b736eedc14059"
           },
           "soc_benchmark_cpu_three_layers": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_benchmark_cpu_three_layers.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_benchmark_cpu_three_layers.hex",
             "sha256": "6fff5aca30b741c179a61c67b41f30801190a4d1cb754653e600d155c6303137"
           },
           "soc_har_benchmark_cpu_batch4": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_har_benchmark_cpu_batch4.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_har_benchmark_cpu_batch4.hex",
             "sha256": "7a06eef68b697b1b046dd901c0d5c6c03af5bcdcbc7744a5387d638d9f38eab1"
           },
           "soc_har_benchmark_npu_batch4": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_har_benchmark_npu_batch4.hex",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/configs/soc_har_benchmark_npu_batch4.hex",
             "sha256": "63fcf1beec901ecb0907a977c6b69a3a32d8916ea05dd31c0f69591fd0cb94a3"
           },
           "simulation_netlist": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/postsim/inputs/netlist.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/postsim/inputs/netlist.v",
             "sha256": "fee48b57c8f20095548ac7b8b0f8232fce33d45b4ae16cbaefd6bb1cff1691cf"
           },
           "sram_simulation_adapter": {
-            "source": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/postsim/inputs/sram_period_adapter.v",
+            "source": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_080102_postsim_vcs_ff0-min_067017e/postsim/inputs/sram_period_adapter.v",
             "sha256": "f348b8b1f9d5dc8b23714bde247371ce556ed8ac12c772f6f140527920e36b3d",
             "change": "Add negedge period declaration; native notifier, SDF limits; licensed copy retained server-only"
           }
@@ -969,12 +969,12 @@
     "erc_expanded": 977,
     "erc_clean": false,
     "course_erc_residuals_reviewed": true,
-    "final_gds": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_081951_layout_signoff_067017e/soc-stu/layout/workspace/my_soc_top_postDummy.gds",
+    "final_gds": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_081951_layout_signoff_067017e/soc-stu/layout/workspace/my_soc_top_postDummy.gds",
     "final_gds_sha256": "dc8b179236981900e28eb873682f0869dabce86897d1624fb6a15a92f0ce4f71",
     "result_sha256": "a1796741ab4fd303b31b7bdb468bf393618b79ca6f311e3b62675947af2bfc22",
     "review_receipt": {
-      "host": "chipdesign",
-      "upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261130_081951_layout_signoff_067017e",
+      "host": "eda-server",
+      "upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261130_081951_layout_signoff_067017e",
       "files_verified": 61,
       "archive_sha256": "6c1e20e103865bac8ae6408456de3f1bad3caa623d750884354fa7cd57cfc79d"
     }

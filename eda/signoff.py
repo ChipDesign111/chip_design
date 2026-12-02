@@ -59,7 +59,7 @@ def fetch(host, upload, output):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('command', choices=['run','status','fetch'])
-    p.add_argument('--host', default='chipdesign')
+    p.add_argument('--host', default='eda-server')
     p.add_argument('--eda-upload')
     p.add_argument('--upload')
     p.add_argument('--output', type=Path)

@@ -10,7 +10,7 @@
 | UCI HAPT 传感器回放与派生特征 | model/sensor_distilled/export、export6 | Reyes-Ortiz、Anguita、Oneto、Parra（2015），DOI 10.24432/C54G7M；CC BY 4.0；数据来源、归档 SHA 和人员划分见该目录的 README 与训练指标 |
 | 可选 SRAM 厂商视图 | tools/local/vendor | 授权本地依赖，不由公开仓库分发 |
 
-75 个保留外围文件在 rtl/manifest.json 记录原相对来源和字节 SHA。集成覆盖项明确记录 upstream_sha256 与当前 sha256，保留 vendor 文件原版权头。原课程 NPU、专用测试及导入脚本不再保留在当前源码。
+75 个保留外围文件在 rtl/manifest.json 记录原相对来源和字节 SHA。集成覆盖项明确记录 upstream_sha256 与当前 sha256，保留 vendor 文件原版权头。原参考流程 NPU、专用测试及导入脚本不再保留在当前源码。
 
 此仓库未新增覆盖所有原创文件/训练产物的统一授权声明，见 [LICENSES.md](LICENSES.md)。第三方条款不自动扩展到其他文件。数据来源：[UCI HAR](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)。
 

@@ -1,5 +1,7 @@
 # FPGA firmware batch results
 
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
 Environment: OpenOCD Tcl 127.0.0.1:6666
 
 Status: **PASS**; PASS 62, FAIL/ERROR 0, remaining 0.

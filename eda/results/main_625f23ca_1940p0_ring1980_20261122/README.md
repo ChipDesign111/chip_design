@@ -1,6 +1,8 @@
 # 1940 µm Die、1980 µm Seal Ring 全流程结果
 
-本轮源码提交为 `625f23ca`。物理实现、TT SDF 后仿、SRAM 半周期 STA 和版图完成与签核均从同一份冻结输入开始。
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
+该次验证源码提交为 `625f23ca`。物理实现、TT SDF 后仿、SRAM 半周期 STA 和版图完成与签核均从同一份冻结输入开始。
 
 ## 几何约束
 
@@ -8,7 +10,7 @@
 - Seal Ring 参考内框：`(-5,-5)` 到 `(1945,1945) µm`，距 Die 每边 `5 µm`。
 - 原生 Seal Ring 从参考内框向外占 `15 µm`。
 - Seal Ring 外框：`1980 × 1980 µm`。
-- Density 只报告，不作为本轮最终门禁。
+- Density 只报告，不作为该次验证最终门禁。
 
 ## 物理实现
 
@@ -40,14 +42,14 @@
 - `layout_signoff_pass=true`，流程退出码 0。
 - LVS CORRECT。
 - post-dummy DRC 无未排除规则；Antenna 62 项 0 违规；Wire Bond 64 项 0 违规。
-- ERC Clean=false：保留逐对象识别的课程 native PAD/外围衬底残项，不作整体豁免。
+- ERC Clean=false：保留逐对象识别的参考流程 native PAD/外围衬底残项，不作整体豁免。
 - 原物理输入在签核前后 SHA 不变。
 
 本结果不宣称独立 foundry DRC/LVS、多 PVT、SI、IR/EM/ESD、板级或形式等价签核。
 
 ## 证据
 
-- 物理：`/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261122_104205_625f23ca_die1940_ring1980_run3`
-- TT SDF：`/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261122_104205_625f23ca_die1940_ring1980_run3/postsim_tt_1`
-- 版图完成与签核：`/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261122_113608_layout_signoff_625f23ca_die1940_ring1980`
+- 物理：`/home/USER/chip-fullstack-2026/eda_runs/uploads/20261122_104205_625f23ca_die1940_ring1980_run3`
+- TT SDF：`/home/USER/chip-fullstack-2026/eda_runs/uploads/20261122_104205_625f23ca_die1940_ring1980_run3/postsim_tt_1`
+- 版图完成与签核：`/home/USER/chip-fullstack-2026/eda_runs/uploads/20261122_113608_layout_signoff_625f23ca_die1940_ring1980`
 - 结构摘要：[summary.json](summary.json)

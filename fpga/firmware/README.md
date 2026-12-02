@@ -45,4 +45,4 @@ RAW 的 `0xC0DEC0DE` 只表示完成，必须用对应 `soc-check-result` 验收
 python fpga/firmware/validate_images.py --package /external/work/firmware/suite/raw_full_b4_raw --dump /external/work/raw_full_b4_sram.bin
 ~~~
 
-本轮迁移前的 62/62 完整 SoC 验证记录保留于[固件验证报告](../results/20261119_boot_debug_guard/firmware_validation.json)。默认 HAR 硬件完整计数 2701、testbench 2706、NPU 952、FC1/FC2 512/64、read/write/total overlap 466/499/500；这是对应 RTL 的前仿，板测应单独记录。
+该次验证迁移前的 62/62 完整 SoC 验证记录保留于[固件验证报告](../results/20261119_boot_debug_guard/firmware_validation.json)。默认 HAR 硬件完整计数 2701、testbench 2706、NPU 952、FC1/FC2 512/64、read/write/total overlap 466/499/500；这是对应 RTL 的前仿，板测应单独记录。

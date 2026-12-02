@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>完整SoC EDA与SDF</title><style>body{font-family:sans-serif;max-width:1120px;margin:30px auto;padding:24px;line-height:1.8;color:#203044}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:8px;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f6;padding:16px}p{overflow-wrap:anywhere}</style><h1>普通DFF实现：四库角EDA与三组SDF最终结果</h1>
-<p>2026-10-27完成。物理输入<code>4427c4b</code>以20ns完成同源34步，环境、EDA、整理及入口退出均0；含PAD整颗 <strong>3.7956390976mm²≤3.8mm²</strong>。随后对该版数据库完成TT、FF−40快角、SS125慢角三组后仿，每组16例SDF和1例独立零延时对照，全部通过功能、绑定和全阶段动态时序审核。main仍为<code>d40b217</code>；本轮后续修改只在xzx。</p>
+<p>2026-10-27完成。物理输入<code>4427c4b</code>以20ns完成同源34步，环境、EDA、整理及入口退出均0；含PAD整颗 <strong>3.7956390976mm²≤3.8mm²</strong>。随后对该版数据库完成TT、FF−40快角、SS125慢角三组后仿，每组16例SDF和1例独立零延时对照，全部通过功能、绑定和全阶段动态时序审核。main仍为<code>d40b217</code>；本轮后续修改只在development。</p>
 <h2>1．本轮修改与实际效果</h2>
 <p>RTL与main逐文件一致，包括完整CV32E40P、64+6个INT8乘法器、INT32累加/偏置/分数、8KiB SRAM、两个64B权重tile、整批复用、DMA/计算并行及启动/复位保护。修改的是综合/后端的实现选择：禁止自动插入门控，并用普通DFF前的数据选择器实现寄存器使能。DFF在时钟边沿存储数据，MUX根据使能在“新数据”和“原值”之间选择；不使用库触发器内建E/SE控制实现功能保持。</p>
 <p><code>register_mapping.tcl</code>必须在Genus的<code>init_design</code>建立活动库角对象后重新应用；只有初始化前设置会遗漏后建对象。实际<a href="synthesis.json">综合证据</a>确认自动门控0、受控触发器0、锁存器面积0、原生SRAM1个，NPU/DMA层次存在。此处检查的是所选硬件是否真的生成，没有增加正余量门槛。</p>
@@ -60,5 +60,5 @@
 <tr><td>postsim_tt/、postsim_pvt_min/、postsim_pvt_max/</td><td>每组正常审核、17例结果、输入身份和回传清单</td></tr>
 <tr><td>sram_*.rpt</td><td>同数据库的半周期路径和时钟报告</td></tr>
 </table>
-<p>本地核心结果保存在lab4/native_4427c4b_final_20261027（852项）、三个native_4427c4b_postsim目录（67/67/76项），均已校验整包和逐文件SHA。服务器物理目录<code>/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b</code>，大GDS/DEF/SDF/SPEF、数据库和授权模型留远端。</p>
+<p>本地核心结果保存在lab4/native_4427c4b_final_20261027（852项）、三个native_4427c4b_postsim目录（67/67/76项），均已校验整包和逐文件SHA。服务器物理目录<code>/home/USER/Desktop/fullstack_chipdesign/uploads/20261027_200222_4427c4b</code>，大GDS/DEF/SDF/SPEF、数据库和授权模型留远端。</p>
 <p>从打包上传开始复现见<a href="../../README.md">完整操作指南</a>，从已完成物理继续做后仿见<a href="../../docs/后仿真操作指南.md">后仿指南</a>，正常条件见<a href="../../docs/验收条件.md">验收条件</a>。</p></html>

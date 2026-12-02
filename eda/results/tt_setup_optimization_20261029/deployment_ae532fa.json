@@ -1,7 +1,7 @@
 {
   "observed_UTC": "2026-10-29T01:18:56.035735+00:00",
   "physical_source_commit": "ae532fa8d10d03c0540a1142b128bc158c583d2c",
-  "upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261029_091711_ae532fa",
+  "upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261029_091711_ae532fa",
   "archive_sha256": "f90f708fa856ddf8fcf6b00cdc8ca9e796340287b30f201808b18f3491a84dba",
   "source_manifest_sha256": "7fada737e26798b45a665633c58ae7124efcc4060e42ecd5a5f8be1b23ac2800",
   "source_clean": true,
@@ -24,7 +24,7 @@
   "ASIC_RTL_tree": "b41b96c3b8bb9d570dc288019764d71c6ab9c44c",
   "new_result_accepted": false,
   "same_source_new_SDF_run": false,
-  "previous_failed_a3_retired_path": "/home/s2400011041/Desktop/fullstack_chipdesign/history/retired_tt_setup_20261029/20261029_055853_a3c2141",
+  "previous_failed_a3_retired_path": "/home/USER/Desktop/fullstack_chipdesign/history/retired_tt_setup_20261029/20261029_055853_a3c2141",
   "latest_progress": {
     "observed_UTC": "2026-10-29T02:09:01.220198+00:00",
     "phase": "Stopped at step32 genuine max_fanout17>16; last independently audited31",

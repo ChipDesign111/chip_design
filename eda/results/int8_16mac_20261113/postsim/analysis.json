@@ -2,7 +2,7 @@
   "status": "PASS",
   "postsim_source_commit": "c2a73393ff298fa1e47f27fc57e2f571946cfac2",
   "eda_deployment_commit": "c02527ec96cd4cf5d31c0a903c9e57e03f5ad107",
-  "upload": "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261113_173500_postsim_c2a7339",
+  "upload": "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261113_173500_postsim_c2a7339",
   "source_archive_sha256": "782daa4a6df70ff20f09de26909f417d9fad4a89441a4f6ec8a85f716270f642",
   "netlist_sha256": "21952575977cd9595c550765dd84abbc5bec3da0107010e46e2fb5cd3eb873f9",
   "sdf_gz_sha256": "1d0658be337153f59cb11ac3315ab20fba162b20cf44a79a5866840ce8329d68",

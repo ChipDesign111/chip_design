@@ -230,7 +230,7 @@ def main():
     sub = p.add_subparsers(dest='command', required=True)
     for command in ['run', 'resume', 'status', 'fetch']:
         a = sub.add_parser(command)
-        a.add_argument('--host', default='chipdesign')
+        a.add_argument('--host', default='eda-server')
         a.add_argument('--upload', help='Existing full server uploads/<version> path; defaults to the LOCAL last_upload.json')
         a.add_argument('--output', type=Path, help='Empty LOCAL result directory')
         a.add_argument('--interval', type=int, default=30, choices=range(5, 61))

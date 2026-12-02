@@ -48,8 +48,8 @@ def tcl(value):
 
 def read_config(path):
     c = json.loads(path.read_text(encoding='utf-8'))
-    if c['schema'] != 1 or c['top'] != 'my_soc_top' or c['profile'] != 'xzx_int8_tiled_tsmc180':
-        raise ValueError('This implementation profile supports only the documented xzx INT8 my_soc_top')
+    if c['schema'] != 1 or c['top'] != 'my_soc_top' or c['profile'] != 'har_int8_tiled_tsmc180':
+        raise ValueError('This implementation profile supports only the documented development INT8 my_soc_top')
     for key in ['system_period_ns', 'target_utilization', 'min_core_size_um', 'core_margin_um']:
         if not isinstance(c[key], (int, float)) or not math.isfinite(c[key]) or c[key] <= 0:
             raise ValueError('Invalid numeric configuration: ' + key)

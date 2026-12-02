@@ -1,5 +1,7 @@
 # 1948.8 µm Die 全流程与签核结果
 
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
 本结果绑定物理部署 `1efd161`，功能 RTL 基线为 `19a0ce2`。当前 `main` 在物理部署之后只修改了 EDA 配置、floorplan 控制和后仿审核逻辑；`1efd161..HEAD` 的 `rtl/` 差异为空。用户接受的物理边界是 Die 不超过 1950 µm、Seal Ring 外框不超过 1980 µm。
 
 ## 物理实现
@@ -50,16 +52,16 @@
 - Seal Ring 外框：`1979 × 1979 µm`，满足 ≤1980 µm。
 - LVS CORRECT，605 条 trace property 核对。
 - post-dummy DRC 无未排除规则；Antenna 62 项 0 违规；Wire Bond 64 项 0 违规。
-- ERC 并非 Clean：原生报告 12 项检查、7 个层次结果、977 个展开结果；课程流程逐对象接受 native PAD 和隔离外围衬底残项，不作整体豁免。
+- ERC 并非 Clean：原生报告 12 项检查、7 个层次结果、977 个展开结果；参考流程流程逐对象接受 native PAD 和隔离外围衬底残项，不作整体豁免。
 - 原 DEF、GDS、网表在签核前后 SHA 不变。
 
 本结果不宣称独立 foundry DRC/LVS、多 PVT、SI、IR/EM/ESD、板级或形式等价签核。
 
 ## 证据位置
 
-- 物理：`/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261119_163338_1efd161`
-- TT SDF：`/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261119_163338_1efd161/postsim_tt_1`
-- 版图完成与签核：`/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261119_095620_layout_signoff_24f4886`
+- 物理：`/home/USER/chip-fullstack-2026/eda_runs/uploads/20261119_163338_1efd161`
+- TT SDF：`/home/USER/chip-fullstack-2026/eda_runs/uploads/20261119_163338_1efd161/postsim_tt_1`
+- 版图完成与签核：`/home/USER/chip-fullstack-2026/eda_runs/uploads/20261119_095620_layout_signoff_24f4886`
 - 结果摘要：[summary.json](summary.json)
 
 大型 GDS、DEF、SDF、SPEF、OA/Encounter 数据库和授权模型保留在服务器上传目录。

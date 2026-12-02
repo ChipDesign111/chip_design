@@ -18,7 +18,7 @@ FUNCTIONAL_PASS cycles=6369 npu_cycles=975 dma_mac_overlap=279 read_overlap=278 
 ACTIVE_END time_ns=334120.000
 RESET_ASSERT offset_ps=2000 time_ns=334122.000
 POSTSIM_DONE time_ns=334200.000
-$finish called from file "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261104_191006_postsim_5edf6cd/postsim/inputs/tb_postsim.sv", line 116.
+$finish called from file "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261104_191006_postsim_5edf6cd/postsim/inputs/tb_postsim.sv", line 116.
 $finish at simulation time            334200000
            V C S   S i m u l a t i o n   R e p o r t 
 Time: 334200000 ps

@@ -1,7 +1,7 @@
 {
   "receipt": {
-    "host": "chipdesign",
-    "upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261112_210755_lab5_aefa356",
+    "host": "eda-server",
+    "upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261112_210755_lab5_aefa356",
     "files_verified": 62,
     "archive_sha256": "b9d2e20e6aa5acf1e989129966535f301032503f926ce47346af719a1af70ea5"
   },

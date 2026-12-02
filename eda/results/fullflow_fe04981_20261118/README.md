@@ -1,12 +1,14 @@
 # INT22 RAW GEMV 全流程 EDA 结果
 
-本次结果绑定物理部署提交 `fe04981`，功能 RTL 为 `0e2d0cf`。物理、TT SDF 后仿和版图完成与签核均由本机同一套 TSMC180 工具环境执行。
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
+该次结果绑定物理部署提交 `fe04981`，功能 RTL 为 `0e2d0cf`。物理、TT SDF 后仿和版图完成与签核均由本地同一套 TSMC180 工具环境执行。
 
 ## 物理实现
 
 - Genus 综合与 Innovus 01–34 完整通过，四个阶段入口退出码均为 0。
 - 含 PAD Die：`3.7956390976 mm²`，低于 `3.8 mm²`。
-- 最终原生 Density：`75.005%`。这是用户明确接受的非默认例外；本次没有继续执行 1649 µm 核心重跑。
+- 最终原生 Density：`75.005%`。这是用户明确接受的非默认例外；该次没有继续执行 1649 µm 核心重跑。
 - TT Setup WNS：`+0.194 ns`，目标 `+0.10 ns`。
 - TT Hold WNS：`+0.050 ns`，目标 `+0.05 ns`。
 - Setup/Hold TNS 均为 0，违规路径均为 0。
@@ -45,8 +47,8 @@
 - `layout_signoff_pass=true`。
 - LVS CORRECT，605 条 trace property 核对。
 - 天线 62 项、Wire Bond 64 项，违规均为 0。
-- post-dummy DRC 的剩余非课程排除项为空。
-- ERC 并非 Clean：保留经逐对象识别的原生 PAD 和隔离外衬底课程残项，不作整体豁免。
+- post-dummy DRC 的剩余非参考流程排除项为空。
+- ERC 并非 Clean：保留经逐对象识别的原生 PAD 和隔离外衬底参考流程残项，不作整体豁免。
 - 原物理输入在 Lab5 前后 SHA 一致。
 
 大型数据库、SDF、SPEF、GDS、DEF 和授权模型保留在本地上传目录 `eda_runs/uploads/20261118_fe04981_1`。本报告不宣称独立 foundry DRC/LVS、多 PVT、SI、IR/EM/ESD、板级或形式等价签核。

@@ -1,6 +1,6 @@
 # 传感器六类模型
 
-接实体FPGA请看[给板级同学的接入与验收说明](../../fpga/SENSOR_DEMO.md)，使用单独的OpenOCD命令行入口；现有桌面EXE不会自动从RTL仿真切换到板上计算。
+接实体FPGA请看[给板级集成者的接入与验收说明](../../fpga/SENSOR_DEMO.md)，使用单独的OpenOCD命令行入口；现有桌面EXE不会自动从RTL仿真切换到板上计算。
 
 **当前交互程序默认使用完整SoC RTL功能仿真。** `live_pc.py --phone`与独立EXE均运行由当前`rtl/filelist.f`编译出的SoC，真实CPU执行整数特征提取与归一化，真实NPU执行FC/隐藏量化/ReLU/Argmax，通过SRAM读回分数。此前的即时窗口是Python整数参考，仍可显式指定`--backend reference`，标题会标明“Python参考”，不会自动回退或混用为RTL结果。
 
@@ -16,9 +16,9 @@ python model/sensor_distilled/build_soc_sim.py --firmware tools/local/sensor6_de
 python model/sensor_distilled/build_desktop.py --out tools/local/desktop_dist/SensorHAR_RTL.exe
 ```
 
-本机RTL仿真比50Hz采集慢，因此交互模式采用**最新128组快照**：每个快照通过Debug SBA逐组六轴写入，模拟CPU维护128组历史后计算特征，模拟NPU输出6个分数。每次快照重启并装载同一固件，旧的待算快照会被最新快照替换；界面显示跳过数、窗口结束采样位置、结果落后当前采样的时间和RTL墙钟耗时。这不等于芯片要求每次识别重新装载权重，也不代表连续运行吞吐；连续160组及快照重启的数值等价另有集成测试。采样间空闲时间被压缩，当前为双态RTL功能仿真，不是门级SDF、物理USB/JTAG或FPGA板测。
+本地RTL仿真比50Hz采集慢，因此交互模式采用**最新128组快照**：每个快照通过Debug SBA逐组六轴写入，模拟CPU维护128组历史后计算特征，模拟NPU输出6个分数。每次快照重启并装载同一固件，旧的待算快照会被最新快照替换；界面显示跳过数、窗口结束采样位置、结果落后当前采样的时间和RTL墙钟耗时。这不等于芯片要求每次识别重新装载权重，也不代表连续运行吞吐；连续160组及快照重启的数值等价另有集成测试。采样间空闲时间被压缩，当前为双态RTL功能仿真，不是门级SDF、物理USB/JTAG或FPGA板测。
 
-桌面适配器仅驱动Debug SBA边界，SoC硬件源码没有变化。构建清单绑定RTL/驱动源码、仿真程序和固件SHA。当前本机Verilator4.225使用`COMMON_CELLS_ASSERTS_OFF`跳过其不支持的FIFO SVA解析，并使用`Wno-BLKANDNBLK`兼容CPU计数器的不同位段赋值；它不是完整断言/时序验收工具。NPU启动次数、DMA描述/字节、CPU栈、窗口调度、Argmax和邮箱有效性另由运行驱动检查。旧完整ModelSim/PVT验收仍分别绑定其注明版本。
+桌面适配器仅驱动Debug SBA边界，SoC硬件源码没有变化。构建清单绑定RTL/驱动源码、仿真程序和固件SHA。当前本地Verilator4.225使用`COMMON_CELLS_ASSERTS_OFF`跳过其不支持的FIFO SVA解析，并使用`Wno-BLKANDNBLK`兼容CPU计数器的不同位段赋值；它不是完整断言/时序验收工具。NPU启动次数、DMA描述/字节、CPU栈、窗口调度、Argmax和邮箱有效性另由运行驱动检查。旧完整ModelSim/PVT验收仍分别绑定其注明版本。
 
 EXE自检使用公开HAPT的160组输入，核对3帧全部64特征、32隐藏值及6分数；已与独立参考逐值一致。还使用此前采集的Mate60真实六轴、经过个人校准的160组输入核对3帧，同样一致；这只是计算正确性检查，没有真实动作标签，不是识别准确率。自检：`SensorHAR_RTL.exe --self-test output.json`。开发集成：`python -m unittest discover -s test/int8 -p test_soc_sensor_runtime.py`。
 
@@ -38,7 +38,7 @@ App构建需官方Android SDK platform31/build-tools34和现有D8：`python mode
 
 采集稳定性修复：App回调只复制物理事件到512项有界队列，独立线程生成完整JSON行并通过缓冲流写入TLS；回调不再格式化或等待网络。队列满会明确报错并停止，不隐瞒丢样。包内附回调序号与同一手机时基的回调时间，诊断仅记录缺口、回调延迟及队列峰值，不记录六轴值。电脑200ms收不到样本时撤销旧预测并使在途RTL结果失效，但保留已有真实滑窗；恢复后时间戳连续即可继续。超过60ms的测量时间戳缺口、回调序号丢失、非法数值仍清空滑窗重新预热，不扩大插值范围。原来的未结束JSON行被误报为“超过长度”，现单列为连接中途关闭。新增回归覆盖真实JVM队列和真实SoC RTL的延迟恢复；该修复的手机动作稳定性以实机更新后的记录为准。
 
-实际修复版40项回归通过，但**快速坐下的源时间戳缺口尚未解决**：两段实机流分别观察到1次111ms和2次121ms的加速度缺口，发送队列峰值2、对应事件回调延迟约9.5～10.0ms，未记录数值越界或回调序号丢失。不能把这些缺口归为Wi-Fi堆积，也不能将软件改动通过等同于动态采集稳定性通过。用户确认失效后主动停止/重连，相关EOF不计作自主网络故障。可用[SensorTiming.java](android/SensorTiming.java)临时比较type1/4/35通道时间戳（不读取values），经`android/build.py --source ... --out ...`构建；45秒统计需全程保持USB。现有一次通道对照仅收到ready，缺少统计，不据此选定替代通道。
+实际修复版40项回归通过，但**快速坐下的源时间戳缺口尚未解决**：两段实机流分别观察到1次111ms和2次121ms的加速度缺口，发送队列峰值2、对应事件回调延迟约9.5～10.0ms，未记录数值越界或回调序号丢失。不能把这些缺口归为Wi-Fi堆积，也不能将软件改动通过等同于动态采集稳定性通过。测试期间在失效后手动停止或重连，相关EOF不计作自主网络故障。可用[SensorTiming.java](android/SensorTiming.java)临时比较type1/4/35通道时间戳（不读取values），经`android/build.py --source ... --out ...`构建；45秒统计需全程保持USB。现有一次通道对照仅收到ready，缺少统计，不据此选定替代通道。
 
 ## 当前默认：64→32→6，一次原生NPU
 
@@ -56,7 +56,7 @@ App构建需官方Android SDK platform31/build-tools34和现有D8：`python mode
 | 原生NPU规则＋浮点特征 | 88.4624% |
 | 片内整数特征＋原生NPU | 88.4550% |
 
-选择蒸馏学生依据验证集macro F1（87.6082%，普通学生87.2405%），没有按测试集挑模型；本次测试中蒸馏没有超过普通学生。片内整数版macro F1为88.4810%。六类与12类任务不同，不把准确率差值解释为同任务的算法提升。
+选择蒸馏学生依据验证集macro F1（87.6082%，普通学生87.2405%），没有按测试集挑模型；该次测试中蒸馏没有超过普通学生。片内整数版macro F1为88.4810%。六类与12类任务不同，不把准确率差值解释为同任务的算法提升。
 
 权重实存2,240 B、bias 152 B，原始滑窗1,536 B；完整代码、参数、状态、256 B栈及64 B邮箱均放在原8 KiB内，剩余1,260 B。网络阶段短流实测1,533拍，每帧36个DMA描述、2,240 B片内权重搬运。特征定义、50 Hz逐样本输入、2.56秒首窗和0.32秒更新间隔保持不变。六类验收证据见 [six_results.json](six_results.json)。
 
@@ -64,7 +64,7 @@ App构建需官方Android SDK platform31/build-tools34和现有D8：`python mode
 
 完整流[通过日志](validation6/full.log)和[逐帧周期表](validation6/raw_cycles.csv)、Verilator短流[周期表](validation6/smoke_cycles.csv)随源码保留。构建目录中的镜像、临时脚本和仿真工作库不纳入版本管理。
 
-连续记录中724个基础活动窗口参与评分，六类准确率85.0829%；转换及空白395个窗口不计分。坐姿仅4/107（3.74%）召回，仍需改善真实人员上的识别质量。本轮14项原编译器回归、5项前处理单测及仓库/硬件来源检查通过；RTL没有变化，未新增EDA或板测结论。
+连续记录中724个基础活动窗口参与评分，六类准确率85.0829%；转换及空白395个窗口不计分。坐姿仅4/107（3.74%）召回，仍需改善真实人员上的识别质量。该次验证14项原编译器回归、5项前处理单测及仓库/硬件来源检查通过；RTL没有变化，未新增EDA或板测结论。
 
 ```bash
 # 当前默认六类：编译＋短流SoC验证
@@ -87,13 +87,13 @@ CUDA_VISIBLE_DEVICES=<one-GPU-UUID> CUBLAS_WORKSPACE_CONFIG=:4096:8 python model
 
 ### USB手机后台六轴输入
 
-经用户确认后，`python model/sensor_distilled/live_pc.py --phone --backend reference`在已授权USB调试的Android兼容手机上运行临时采集进程。该参考模式实测Mate 60、HarmonyOS 4.2.0（Android API 31），两种物理传感器约49.97Hz；有限流测试收到315组六轴输入并完成12次参考预测，结束后临时文件删除验证通过。这些历史即时预测是Python整数功能模型，不是SoC指令/RTL执行；当前默认RTL入口与验收在页首另列。
+经设备所有者授权后，`python model/sensor_distilled/live_pc.py --phone --backend reference`在已授权USB调试的Android兼容手机上运行临时采集进程。该参考模式实测Mate 60、HarmonyOS 4.2.0（Android API 31），两种物理传感器约49.97Hz；有限流测试收到315组六轴输入并完成12次参考预测，结束后临时文件删除验证通过。这些历史即时预测是Python整数功能模型，不是SoC指令/RTL执行；当前默认RTL入口与验收在页首另列。
 
 采集器源码在[android/SensorStream.java](android/SensorStream.java)。它仅订阅包含重力的加速度计与陀螺仪，经ADB标准输出传回电脑；不安装APK，不启动手机界面，不读取个人文件或更改系统设置。传感器工作和后台进程会消耗少量资源；没有唤醒锁，手机休眠导致断流时窗口撤销旧结果。电脑按两种传感器的原始时间戳插值到统一50Hz，不补齐缺失轴，也不外推未来测量。模型使用g和rad/s，Android加速度m/s²除以9.80665；佩戴方向仍需匹配训练场景。
 
-仅向手机`/data/local/tmp/chipdesign_sensor_<随机名>.zip`写入本次临时采集器，退出时取消自己的订阅并删除自己的文件。关闭电脑窗口会停止采集；USB断开后进程通过输出心跳检查退出，本次采集另有30分钟自动结束上限。进程结束后再次采集需重新打开窗口。采集器和依赖留在忽略目录`tools/local/android/`，不随Git分发。
+仅向手机`/data/local/tmp/chipdesign_sensor_<随机名>.zip`写入该次临时采集器，退出时取消自己的订阅并删除自己的文件。关闭电脑窗口会停止采集；USB断开后进程通过输出心跳检查退出，该次采集另有30分钟自动结束上限。进程结束后再次采集需重新打开窗口。采集器和依赖留在忽略目录`tools/local/android/`，不随Git分发。
 
-本地构建需要JDK及[Google D8/R8](https://r8.googlesource.com/r8)（本轮9.5.34），USB连接使用[Google Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（本轮ADB 37.0.3）。准备依赖后执行：
+本地构建需要JDK及[Google D8/R8](https://r8.googlesource.com/r8)（该次验证9.5.34），USB连接使用[Google Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（该次验证ADB 37.0.3）。准备依赖后执行：
 
 ```bash
 python model/sensor_distilled/android/build.py --d8 tools/local/android/r8.jar
@@ -109,13 +109,13 @@ python -m unittest discover -s test/int8 -p test_phone_input.py
 
 采样窗口覆盖过去2.56秒，每0.32秒输出一次；动作变化后要到约2.56～2.88秒后，某次输出窗口才会全部由新动作数据组成。模型可能提前改变类别，也可能仍然误判，不能把0.32秒更新间隔或1ms计算耗时称作动作识别延迟。腰部固定且方向一致也不能消除现有模型的站坐混淆：独立测试坐姿召回77.71%，连续回放坐姿仅4/107，103次错成站姿；这次采集修复没有修改模型权重。
 
-### 可选站立校准与本机带标签验证
+### 可选站立校准与本地带标签验证
 
 窗口新增“站立校准（7秒）”：手机固定在腰部，由用户确认实际站立，先准备2秒，再收集5秒/250组静止六轴数据。程序检查重力模长0.85～1.15g、加速度动态RMS≤0.04g、角速度RMS≤0.08rad/s；不满足条件不替换原参数。通过后将重力方向以一个固定的正交旋转对齐到[训练人员的站立参考](standing_reference.json)，并估计陀螺零偏。参考只使用17名训练人员的3362个低运动站立窗口，没有使用验证/测试人员或实时预测标签。
 
 旋转采用Q15、陀螺零偏采用Q8，与当前输入整数尺度一致；加速度与角速度使用同一个旋转，保留重力、变化方向和姿态间夹角。它不会逐帧重新扶正，也不会按已知姿态强制修改FC分数或类别。单个站立姿态只能确定倾角，绕重力轴的旋转仍不确定；加速度零偏和比例也不能从单个姿态求出。不能保证校准后站坐就能区分，设备/佩戴改变须重新校准。
 
-默认参数保存到忽略目录`tools/local/sensor_distilled/calibration.json`，绑定模型与参考SHA；可用`--calibration`指定本机文件，窗口中可勾选/关闭固定校准并重新预热。此校准是电脑端前处理，原神经网络权重、SoC固件和RTL没有改动；当前没有新增校准版本的芯片全流程或识别准确率结论。
+默认参数保存到忽略目录`tools/local/sensor_distilled/calibration.json`，绑定模型与参考SHA；可用`--calibration`指定本地文件，窗口中可勾选/关闭固定校准并重新预热。此校准是电脑端前处理，原神经网络权重、SoC固件和RTL没有改动；当前没有新增校准版本的芯片全流程或识别准确率结论。
 
 分别点击“记录站立（10秒）”“记录坐姿（10秒）”，由用户保持对应姿态，准备2秒后收集8秒/400组数据。显式参考模式在同一片段内从空窗口分别运行原输入和已保存校准，显示各自判对次数；片段包含18个相互重叠的推理窗口，不能当作18次独立测试或整体准确率。RTL模式只保存真实带标签片段供后续离线RTL对照，不会显示Python分数冒充硬件结果。原始Q8六轴、时间戳、用户标签及校准参数保存在校准文件旁的`calibration_samples/`，参考模式另存两组参考分数；程序不执行上传，文件不提交Git。采集断流会取消片段，不保存不完整片段。
 
@@ -123,16 +123,16 @@ python -m unittest discover -s test/int8 -p test_phone_input.py
 
 ### 离线RTL回放与双姿态候选
 
-[evaluate_recordings.py](evaluate_recordings.py)读取本机带标签片段，以原始输入、片段保存的校准、统一指定的校准分别重放；相同变换的数据只算一次。每个窗口都通过当前完整SoC RTL执行，不使用实时模式的快照跳过；独立整数参考只用于逐值核对CPU特征、隐藏值和分数。报告保存实际RTL类别、每段类别计数、采样质量和拟合片段标记。个人记录和报告默认不进入Git，也不上传服务器。
+[evaluate_recordings.py](evaluate_recordings.py)读取本地带标签片段，以原始输入、片段保存的校准、统一指定的校准分别重放；相同变换的数据只算一次。每个窗口都通过当前完整SoC RTL执行，不使用实时模式的快照跳过；独立整数参考只用于逐值核对CPU特征、隐藏值和分数。报告保存实际RTL类别、每段类别计数、采样质量和拟合片段标记。个人记录和报告默认不进入Git，也不上传服务器。
 
 [fit_two_pose.py](fit_two_pose.py)可从同一佩戴/校准会话的静止站立与坐姿两段记录估计一个额外的刚体旋转候选。训练参考来自[two_pose_reference.json](two_pose_reference.json)中17名训练人员的低运动窗口，不使用验证/测试人员。两条重力方向需夹角7～70°，两段都须通过静止质量检查。它保留个人姿态间夹角，使用同一个旋转处理加速度与角速度，不缩放姿态差异、不修改FC权重或按标签改写预测。
 
 候选保存到单独文件，工具拒绝直接命名为`calibration.json`，不会自动覆盖现用参数。其`fit_recordings`记录用于拟合的文件名；同一段坐姿既参与校准又被正确分类，只能说明拟合可用，不能算独立验证。启用前须用新采集、未参与拟合的坐姿/站姿片段做RTL验收，其他动作效果仍需另测。
 
 ```bash
-python model/sensor_distilled/evaluate_recordings.py --recordings <本机片段目录> --profile <现用校准文件> --out <本机报告路径>
-python model/sensor_distilled/fit_two_pose.py --standing <站立片段.npz> --sitting <坐姿片段.npz> --out <本机双姿态候选.json>
-python model/sensor_distilled/evaluate_recordings.py --recordings <本机片段目录> --profile <本机双姿态候选.json> --out <候选报告路径> --only-profile
+python model/sensor_distilled/evaluate_recordings.py --recordings <本地片段目录> --profile <现用校准文件> --out <本地报告路径>
+python model/sensor_distilled/fit_two_pose.py --standing <站立片段.npz> --sitting <坐姿片段.npz> --out <本地双姿态候选.json>
+python model/sensor_distilled/evaluate_recordings.py --recordings <本地片段目录> --profile <本地双姿态候选.json> --out <候选报告路径> --only-profile
 ```
 
 ## 历史记录：十二类与两遍原生NPU
@@ -170,10 +170,10 @@ python model/sensor_distilled/evaluate_recordings.py --recordings <本机片段�
 结果和来源哈希见 [onchip_results.json](onchip_results.json)。该段有标注记录准确率82.2441%，坐姿召回仅2/107（1.87%）；功能正确不代表识别质量已稳定。
 
 ```bash
-# 编译并进行512组逐样本完整SoC验证，编译使用hina上的Clang
+# 编译并进行512组逐样本完整SoC验证，编译使用compute-server上的Clang
 python model/sensor_distilled/run_onchip.py --out test/int8/runs/onchip_NEW --samples 512 --simulate
 
-# 完整记录：需要hina项目目录内已安装Verilator，仍是同一份RTL和testbench
+# 完整记录：需要compute-server项目目录内已安装Verilator，仍是同一份RTL和testbench
 python model/sensor_distilled/run_onchip.py --out test/int8/runs/onchip_FULL_NEW --samples 0 --verilator
 
 python -m unittest discover -s test/int8 -p test_onchip_features.py
@@ -195,13 +195,13 @@ python -m unittest discover -s test/int8 -p test_onchip_features.py
 
 12 类为：走路、上楼、下楼、坐姿、站姿、躺姿、站→坐、坐→站、坐→躺、躺→坐、站→躺、躺→站。它们属于这个数据集的腰部佩戴场景，不代表任意动作、佩戴位置或传感器都已验证。
 
-输入严格使用过去 128 个样本（2.56 秒），每 16 个样本（0.32 秒）产生一次输出。64 维特征包含六轴统计、前后段均值、轴间相关和模长统计；不使用未来数据或居中滤波。归一化只在训练人员上拟合，再裁剪到 ±6。特征提取在主机侧完成，本轮没有测片上特征提取或传感器驱动的开销。
+输入严格使用过去 128 个样本（2.56 秒），每 16 个样本（0.32 秒）产生一次输出。64 维特征包含六轴统计、前后段均值、轴间相关和模长统计；不使用未来数据或居中滤波。归一化只在训练人员上拟合，再裁剪到 ±6。特征提取在主机侧完成，该次验证没有测片上特征提取或传感器驱动的开销。
 
 标签为窗口最后一个样本的活动，区间按 1 起始、闭区间解释。未标注区间不参与训练或准确率统计，也没有擅自当作“其他动作”训练；回放时仍产生 12 类分数，尚无背景/拒识能力。窗口可包含之前的活动，这是连续使用时实际会出现的情况。
 
 沿用官方按人划分的 9 名测试人员；其余 21 人中，5、16、23、29 号单独用于验证，剩余 17 人训练。所有模型按验证集 macro F1 选轮次，测试人员不用于校准或选模型。重叠窗口按人员隔离，不跨训练/测试集合。
 
-教师是 64→128→64→12，小模型是 64→32→12（2,476 个参数）。同一初值分别训练纯交叉熵基线和蒸馏学生；蒸馏使用温度 3、CE/KL 各 0.5。类别平衡采样、AdamW、180 轮、固定种子 20261130。训练实际使用 `hina` 上一张 A100，路径 `~/advanced_chip_study_sensor_distilled`；训练结束后释放 GPU。完整训练指标在 [metrics.json](export/metrics.json)。
+教师是 64→128→64→12，小模型是 64→32→12（2,476 个参数）。同一初值分别训练纯交叉熵基线和蒸馏学生；蒸馏使用温度 3、CE/KL 各 0.5。类别平衡采样、AdamW、180 轮、固定种子 20261130。训练实际使用 `compute-server` 上一张 A100，路径 `~/advanced_chip_study_sensor_distilled`；训练结束后释放 GPU。完整训练指标在 [metrics.json](export/metrics.json)。
 
 | 独立测试，14,835 个窗口 | 准确率 | macro F1 |
 | --- | ---: | ---: |
@@ -253,7 +253,7 @@ INT8 相比 FP32 的小幅提高是这个测试集上的量化结果，不是普
 
 该段有标注的 811 个窗口准确率为 82.49%，其余 308 个窗口不计分。坐姿仅 3/107（2.80%）召回，不能把总体测试准确率 85.24% 理解成每个人、每类动作都可靠。逐帧时间、标签和经过 SoC 整数核验的预测见 [replay_timeline.csv](replay_timeline.csv)；分类预测来自整数参考，已经由对应帧的 SBA 全张量逐值比较确认相等。
 
-原专用用例回归仍为 41 组计算、8 组 DMA、24 条训练模型样本及完整 SoC/启动调试通过；专用程序硬件计数 2,701 拍、测试台计数 2,706 拍保持不变。另有原编译器 14 项主机回归、新传感器 4 项测试（含三个完整 SoC 尾块场景）通过。RTL 相对基线没有变动，本轮没有新增 EDA 或 SDF 运行，也不将原签核结果冒充为新程序后仿结果。
+原专用用例回归仍为 41 组计算、8 组 DMA、24 条训练模型样本及完整 SoC/启动调试通过；专用程序硬件计数 2,701 拍、测试台计数 2,706 拍保持不变。另有原编译器 14 项主机回归、新传感器 4 项测试（含三个完整 SoC 尾块场景）通过。RTL 相对基线没有变动，该次验证没有新增 EDA 或 SDF 运行，也不将原签核结果冒充为新程序后仿结果。
 
 ## 复现
 
@@ -263,8 +263,8 @@ INT8 相比 FP32 的小幅提高是这个测试集上的量化结果，不是普
 # 获取冻结的公开原始数据；大文件放忽略目录
 python model/sensor_distilled/fetch_data.py --out model/data/sensor_distilled
 
-# hina：只暴露一张 A100；也可使用当前空闲卡的 UUID
-CUDA_VISIBLE_DEVICES=GPU-be0df8ba-d9a9-5853-f1af-ff6955956315 CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONDONTWRITEBYTECODE=1 python model/sensor_distilled/train.py --data model/data/sensor_distilled/hapt --out tools/local/sensor_retrain
+# compute-server：只暴露一张 A100；也可使用当前空闲卡的 UUID
+CUDA_VISIBLE_DEVICES=GPU-UUID CUBLAS_WORKSPACE_CONFIG=:4096:8 PYTHONDONTWRITEBYTECODE=1 python model/sensor_distilled/train.py --data model/data/sensor_distilled/hapt --out tools/local/sensor_retrain
 
 # 无需重新训练，使用保留权重做全量软件评估和连续 SoC RTL 回放
 python model/sensor_distilled/deploy.py --artifacts model/sensor_distilled/export --out test/int8/runs/sensor_replay_NEW

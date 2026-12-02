@@ -2,7 +2,7 @@
 
 已移除固定模型在推理期间的权重重排。完整 32×64 区域由生成固件的 Python 编译器预先排列，DMA 直接读取这些权重；不完整的边缘由 CPU 计算。没有完整区域的模型直接生成纯 CPU 固件。
 
-这采用了原 HAR 的权重准备方式。HAR 原本就把 W1/W2 预先排入固件镜像，没有首版通用 RAW 的运行时打包问题。本轮只修改软件生成和验证流程，RTL、INT22 位宽、乘法器数量和 8 KiB SRAM 均未改变。
+这采用了原 HAR 的权重准备方式。HAR 原本就把 W1/W2 预先排入固件镜像，没有首版通用 RAW 的运行时打包问题。该次验证只修改软件生成和验证流程，RTL、INT22 位宽、乘法器数量和 8 KiB SRAM 均未改变。
 
 ## 实测结果
 
@@ -76,4 +76,4 @@ print(metadata["layer_dispatch"])
 
 计时边界仍为实际 SRAM BEGIN/END 接受边沿，包含初始化、DMA、MMIO、轮询、归约、输出处理和模式恢复。优化版的 CPU 权重打包周期为零；NPU 内部计数在每个 START/DONE 区间累加核对，不替代端到端周期。功能仿真的 10 ns 时钟不代表新的物理时序签核结果。
 
-实现位于 [optimized_firmware.py](../test/int8/optimized_firmware.py)，共享 CPU 算术和自检代码，基准入口与被动监视器仍为 [run_gemv_benchmark.py](../test/int8/run_gemv_benchmark.py) 和 [tb_gemv_benchmark.sv](../test/int8/tb_gemv_benchmark.sv)。本轮本地证据位于被忽略的 `test/int8/runs/gemv_bench_20261118_143841/`，持久结果为上述 JSON。
+实现位于 [optimized_firmware.py](../test/int8/optimized_firmware.py)，共享 CPU 算术和自检代码，基准入口与被动监视器仍为 [run_gemv_benchmark.py](../test/int8/run_gemv_benchmark.py) 和 [tb_gemv_benchmark.sv](../test/int8/tb_gemv_benchmark.sv)。该次验证本地证据位于被忽略的 `test/int8/runs/gemv_bench_20261118_143841/`，持久结果为上述 JSON。

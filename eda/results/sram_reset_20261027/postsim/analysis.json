@@ -1,8 +1,8 @@
 {
   "physical_source_commit": "5191064405ba4242bce70db63577f322899234d5",
   "postsim_source_commit": "bfc53d4b33faceb871aadc804ff8e562f8135096",
-  "physical_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064",
-  "postsim_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_003144_postsim_bfc53d4",
+  "physical_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261026_214621_5191064",
+  "postsim_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261027_003144_postsim_bfc53d4",
   "verified_report_files": 74,
   "review_archive_sha256": "0661151f0434619c83a15178b6b5bf90f5a5d4a240548ff47955e9eb874ac760",
   "sdf_cases": 16,

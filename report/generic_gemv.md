@@ -82,7 +82,7 @@ bias 只加入一次，ReLU、舍入和 INT8 饱和只在该输出的全部输�
 
 比较必须绑定两份源码 SHA，并保持 `xc7a35tcsg324-1`、20 ns、`out_of_context` 和综合选项一致。关注 LUT、FF、DSP、RAM、层次利用率和综合时序；不能把 LUT 比例换算为 TSMC180 面积或 Density。ASIC 仍须用原有 Genus/Innovus 配置完成同条件综合和物理实现后，才能判断新的 Density、布线及时序。
 
-本轮 Vivado 2019.1 比较已实际完成，两次综合均正常完成，批处理退出码为 0。原版基线为 `f0204e656a2d528e59c6382fe7daa62a70c2e92c`，顶层仅为 `simple_npu_top`，不含 CPU、AXI 交叉开关或主 SRAM。双方都使用上述器件、20 ns、`out_of_context` 和 `-flatten_hierarchy rebuilt`。
+该次验证 Vivado 2019.1 比较已实际完成，两次综合均正常完成，批处理退出码为 0。原版基线为 `f0204e656a2d528e59c6382fe7daa62a70c2e92c`，顶层仅为 `simple_npu_top`，不含 CPU、AXI 交叉开关或主 SRAM。双方都使用上述器件、20 ns、`out_of_context` 和 `-flatten_hierarchy rebuilt`。
 
 | NPU 综合指标 | 原版 | 新版 | 差值 |
 | --- | ---: | ---: | ---: |
@@ -94,7 +94,7 @@ bias 只加入一次，ReLU、舍入和 INT8 饱和只在该输出的全部输�
 
 这里的 DSP 是 Vivado 实际映射资源数，不是 RTL INT8 乘法器个数。FF 总数变化来自整体优化，不能用源级新增三个位直接推断。相同 SHA 的 weight store 在两个层次利用率报告中的 LUT 归属也有变化，说明该差值包含综合上下文和资源打包变化，不能将全部 +391 LUT 逐个归因于新增地址译码。综合报告存在 OOC 时钟端口 `HD.CLK_SRC` 未指定的警告，也没有布局布线，因此上述 WNS 不代表实际 FPGA 或 ASIC 时序闭合。
 
-本轮比较脚本、独立源码快照、SHA 清单、综合报告、检查点及 `result.json` 存放在本地忽略的 `test/int8/runs/area_raw_gemv_20261118_001220/`。该目录不会随普通 Git 提交发布。面积结果绑定下列候选源码 SHA；之后若修改这两个 RTL，应重新评估，不将旧报告套到新源码。
+该次验证比较脚本、独立源码快照、SHA 清单、综合报告、检查点及 `result.json` 存放在本地忽略的 `test/int8/runs/area_raw_gemv_20261118_001220/`。该目录不会随普通 Git 提交发布。面积结果绑定下列候选源码 SHA；之后若修改这两个 RTL，应重新评估，不将旧报告套到新源码。
 
 | 文件 | 候选 SHA-256 |
 | --- | --- |
@@ -102,7 +102,7 @@ bias 只加入一次，ReLU、舍入和 INT8 饱和只在该输出的全部输�
 | `rtl/npu/simple_npu_top.sv` | `ed24e874deeccedba01cd013c53ef3e83f47e4d466187c0670ed2e60d3522b72` |
 | `rtl/npu/har_weight_store.sv`（两版相同） | `473106074ca66f795445cd3862104d7e57da364b6ab119996eb612934b7d2913` |
 
-原版/新版利用率报告 SHA 分别为 `a5c32b4af9dc0caa75f10b7f5b52171ec163d57219fcad5971be7bcd4a750703`、`3b32aa5258d40cc189550288093d0fdd5d94102e06780449e1edc443c8a3ff80`。本轮随后完成了全新 Genus/Innovus 01–34、同源 TT SDF 后仿和版图完成与签核，结果见[全流程 EDA 结果](../eda/results/fullflow_fe04981_20261118/README.md)。
+原版/新版利用率报告 SHA 分别为 `a5c32b4af9dc0caa75f10b7f5b52171ec163d57219fcad5971be7bcd4a750703`、`3b32aa5258d40cc189550288093d0fdd5d94102e06780449e1edc443c8a3ff80`。该次验证随后完成了全新 Genus/Innovus 01–34、同源 TT SDF 后仿和版图完成与签核，结果见[全流程 EDA 结果](../eda/results/fullflow_fe04981_20261118/README.md)。
 
 ## 完整SoC后仿入口
 
@@ -113,7 +113,7 @@ bias 只加入一次，ReLU、舍入和 INT8 饱和只在该输出的全部输�
 - CPU固件逐值完成66次RAW部分和读回、INT32归约和输出比较。
 - 固件逐值自检完成后恢复 `MODE=0`，再执行最终异步复位。
 
-后仿矩阵由本地 `scenarios.json` 固定身份，服务器端同时校验firmware、场景形状和输入SHA。legacy矩阵仍为16组SDF加1组unit-delay对照，新增RAW场景后总计18组。绑定物理提交 `fe04981` 的本轮 TT SDF 矩阵18/18通过；RAW场景为188032个CPU观测周期，SDF回标error、缺失实例和缺失检查均为0，全部阶段动态时序违规为0。
+后仿矩阵由本地 `scenarios.json` 固定身份，服务器端同时校验firmware、场景形状和输入SHA。legacy矩阵仍为16组SDF加1组unit-delay对照，新增RAW场景后总计18组。绑定物理提交 `fe04981` 的该次验证 TT SDF 矩阵18/18通过；RAW场景为188032个CPU观测周期，SDF回标error、缺失实例和缺失检查均为0，全部阶段动态时序违规为0。
 
 ## 验证要求
 
@@ -121,7 +121,7 @@ bias 只加入一次，ReLU、舍入和 INT8 饱和只在该输出的全部输�
 
 组合运行时必须在真实 CV32E40P 上执行分块权重打包、RAW 调用、宽位归约及层间转换；通过向 SRAM 灌入预计算最终结果不能替代该验证。至少覆盖输入维大于 64、输出维大于 32、非整块尾部、总和超过 INT22 但仍在 INT32 内，以及三层或更多层的网络。现有 HAR 的物理归档只验证其绑定的历史源码，不能用于证明本分支的物理实现。
 
-本轮结果和源码 SHA 见 [验证汇总](generic_validation.json)。旧 HAR 的 41 组计算、8 组 DMA、完整 SoC 及 80 POR/80 NDM 相位均通过，完整 SoC 仍为 2700/2695 拍。RAW 的 32 组用例逐值核对 2560 个结果，并覆盖连续索引→ACK/START 的流水撤销。CPU 的 260 项参考/拒绝检查和以下完整 SoC 场景全部通过：
+该次验证结果和源码 SHA 见 [验证汇总](generic_validation.json)。旧 HAR 的 41 组计算、8 组 DMA、完整 SoC 及 80 POR/80 NDM 相位均通过，完整 SoC 仍为 2700/2695 拍。RAW 的 32 组用例逐值核对 2560 个结果，并覆盖连续索引→ACK/START 的流水撤销。CPU 的 260 项参考/拒绝检查和以下完整 SoC 场景全部通过：
 
 | CPU 自检场景 | RAW 块数 | 完整周期 |
 | --- | ---: | ---: |

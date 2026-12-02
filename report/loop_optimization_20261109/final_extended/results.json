@@ -4412,7 +4412,7 @@
   ],
   "baseline_mode": "scheduled4",
   "same_input_data": true,
-  "reused_build_from": "/home/s2400012713/chip-loopopt-20261109-v2/suite/test/int8/runs/combo_sweep",
+  "reused_build_from": "/home/USER/chip-loopopt-20261109-v2/suite/test/int8/runs/combo_sweep",
   "compile_seconds": 0,
-  "snapshot_directory": "/home/s2400012713/chip-loopopt-20261109/suite/test/int8/runs/sweep/build/xcelium.d"
+  "snapshot_directory": "/home/USER/chip-loopopt-20261109/suite/test/int8/runs/sweep/build/xcelium.d"
 }

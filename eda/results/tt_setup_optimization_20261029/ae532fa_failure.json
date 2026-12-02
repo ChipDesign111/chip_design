@@ -1,6 +1,6 @@
 {
   "physical_source_commit": "ae532fa8d10d03c0540a1142b128bc158c583d2c",
-  "upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261029_091711_ae532fa",
+  "upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261029_091711_ae532fa",
   "observed_UTC": "2026-10-29T03:32:13.638854+00:00",
   "environment_exit_code": 0,
   "EDA_exit_code": 1,
@@ -31,5 +31,5 @@
   "native_inspection_unmodified_unsaved": true,
   "private_native_inspection_sha256": "b46e03fc6b5d1b408b1735d90c33a8d51ad866c2edad6cefcd44c41b467bb31e",
   "next_action": "Native temporary jumper-only routing trial from accepted pre-route checkpoint; full process must use a new clean source/upload if validated",
-  "current_retired_path": "/home/s2400011041/Desktop/fullstack_chipdesign/history/retired_tt_setup_20261029/20261029_091711_ae532fa"
+  "current_retired_path": "/home/USER/Desktop/fullstack_chipdesign/history/retired_tt_setup_20261029/20261029_091711_ae532fa"
 }

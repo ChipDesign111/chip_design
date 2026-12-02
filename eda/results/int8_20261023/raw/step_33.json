@@ -4,7 +4,7 @@
   "input_manifest_sha256": "3b029821e0d7de870e6c91b5e06844bc3055f808f26f6f05afa6b49b952ecba5",
   "automatic_checks": {
     "placement": {
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_place.rpt",
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_place.rpt",
       "unplaced": 0,
       "expected_io_bond_covers": [
         "i_pad_E_poc",
@@ -48,7 +48,7 @@
     },
     "timing": {
       "Setup": {
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/reports/postFiller/my_soc_top_postRoute.summary.gz",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/reports/postFiller/my_soc_top_postRoute.summary.gz",
         "wns_ns": 0.042,
         "tns_ns": 0.0,
         "violating_paths": 0,
@@ -76,7 +76,7 @@
         "report_sha256": "2b3cbc56986b5e40e4a650d39c2b162b1d0121004b4837564159b533c9c3ac90"
       },
       "Hold": {
-        "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/reports/postFiller/my_soc_top_postRoute_hold.summary.gz",
+        "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/reports/postFiller/my_soc_top_postRoute_hold.summary.gz",
         "wns_ns": 0.021,
         "tns_ns": 0.0,
         "violating_paths": 0,
@@ -88,14 +88,14 @@
       }
     },
     "default_drc": {
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_drc.rpt",
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_drc.rpt",
       "zero_reported_violations": true,
       "scope": "drc",
       "archived_report": "evidence/stage_reports/33/pnr/my_soc_top/my_soc_top_postFiller_drc.rpt",
       "report_sha256": "2938ac0debedd204f5d13fa6b8bc763f90a9621f447bb7ea68033ea1ede59054"
     },
     "signal_connectivity": {
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_signal.rpt",
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_signal.rpt",
       "unresolved_signal_problems": 0,
       "classified_io_abstract_nets": [
         "VDDPST",
@@ -107,14 +107,14 @@
       "report_sha256": "a9ca196456dc26176b797f8f1b9316b1d34babe1d882a4f8f09b08a532e4e9e5"
     },
     "full_core_pg": {
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_pg.rpt",
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_pg.rpt",
       "zero_reported_violations": true,
       "scope": "connectivity",
       "archived_report": "evidence/stage_reports/33/pnr/my_soc_top/my_soc_top_postFiller_pg.rpt",
       "report_sha256": "afdc774b9e2c5b168b04d68fa4364da1866cb5856c7784e076c3435c5ba65309"
     },
     "antenna": {
-      "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_antenna.rpt",
+      "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261023_031855_c97325b/work/pnr/my_soc_top/my_soc_top_postFiller_antenna.rpt",
       "violating_nets": 0,
       "archived_report": "evidence/stage_reports/33/pnr/my_soc_top/my_soc_top_postFiller_antenna.rpt",
       "report_sha256": "1d1df4db4032b2676d7fbd851356f71b562526d63ec5d046d8647be3d29ba4fd"

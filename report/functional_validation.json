@@ -712,7 +712,7 @@
       "rtl/memory/bootram.sv": "3a7930a2052e39d94d58042b27725eb60a16541463cfc92792dc0bb9727e714b"
     },
     "physical_commit": "287ae40129c4e7873dcca2e6281bb1a2f4a414d6",
-    "physical_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40",
+    "physical_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40",
     "tt_postsim": {
       "cases": 17,
       "sdf_cases": 16,

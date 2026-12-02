@@ -1,6 +1,6 @@
-# 六轴动作识别 demo：交给 FPGA 同学的接入说明
+# 六轴动作识别 FPGA 接入与验收
 
-适用版本：六类、单处六轴输入、64→32→6、8KiB SRAM。双处传感器尚未实现。当前桌面SensorHAR EXE运行的是完整SoC RTL仿真，不能插上FPGA后自动切换计算后端。本文附带的`sensor_demo.py`是新增的实体FPGA命令行入口；结果必须来自板上SRAM。尚未做本次传感器demo板测，不能引用旧HAR板测作为本次通过证据。
+适用版本：六类、单处六轴输入、64→32→6、8KiB SRAM。双处传感器尚未实现。当前桌面SensorHAR EXE运行的是完整SoC RTL仿真，不能插上FPGA后自动切换计算后端。本文附带的`sensor_demo.py`是新增的实体FPGA命令行入口；结果必须来自板上SRAM。尚未做该次传感器demo板测，不能引用旧HAR板测作为该次通过证据。
 
 **不要混用main中另一套`fpga/firmware/streaming_har.py`。** 那套接口接收64字节INT8特征，使用原HAR模型和`HAR1`邮箱；本文手机demo接收六个INT16原始测量，使用新传感器模型和CPU特征提取。两者都常驻、都可走原NPU，但模型、输入和邮箱字段不同。`streaming_har.gdb`的`soc-stream-send/result`不能用来操作本文固件。本文使用交付包`firmware.bin + firmware.json + sensor_demo.py`这一组匹配文件。
 
@@ -22,7 +22,7 @@ FPGA：SoC CPU维护128组滑窗、提取64维整数特征和归一化
 
 先加载一次固件和权重，然后持续送样本；不逐帧重装权重，不逐样本halt。首窗128组=2.56秒，之后每16组=0.32秒出新结果；无新结果的样本不能算作一次新识别。当前FPGA入口显示终端结果，不是原桌面图形界面的FPGA模式。
 
-## 2. 同学负责的板级部分
+## 2. 板级集成的板级部分
 
 仓库现成配置为A7-35T、`xc7a35tcsg324-1`、100MHz输入→20MHz SoC，见[板级总说明](https://github.com/ChipDesign111/chip_design/blob/main/fpga/README.md)、[board.json](config/board.json)、[约束](src/fpga_top.xdc)。其他型号需自行适配时钟、引脚、BRAM和调试链路，不能直接使用此引脚表。
 
@@ -54,13 +54,13 @@ openocd -f /path/to/fpga_workspace/config/cv32e40p.cfg
 
 脚本通过Tcl端口6666连接，可用`--host/--port`指定WSL或其他电脑的实际可达地址。GDB端口3333不是这里要连的端口。运行期间不要同时开GDB内存窗口或另一套批测程序操作同一个SoC。
 
-**吞吐必须实测。** 默认配置`adapter speed 10`表示10kHz，只适合低速调试，不能假定能承载50Hz实时闭环。现有TCK约束周期1000ns，修改频率需板级同学核对时序和实际稳定性；不能只调大数字就宣称实时。必要时另做UART到总线的板级桥，但这不是当前已有功能。脚本强制`riscv set_mem_access sysbus`，避免默认progbuf访问干扰运行中的CPU，参见[OpenOCD官方说明](https://openocd.org/doc-release/html/Architecture-and-Core-Commands.html)。
+**吞吐必须实测。** 默认配置`adapter speed 10`表示10kHz，只适合低速调试，不能假定能承载50Hz实时闭环。现有TCK约束周期1000ns，修改频率需板级集成者核对时序和实际稳定性；不能只调大数字就宣称实时。必要时另做UART到总线的板级桥，但这不是当前已有功能。脚本强制`riscv set_mem_access sysbus`，避免默认progbuf访问干扰运行中的CPU，参见[OpenOCD官方说明](https://openocd.org/doc-release/html/Architecture-and-Core-Commands.html)。
 
 ## 3. 交付包和首次板上回放
 
 `fpga_sensor_demo`交付包包含：8192字节`firmware.bin`、对应`firmware.json`符号地址/校验、公开160组输入和3帧期望结果`replay160.json`、命令行入口、手机采集APK/ADB及必要Python源码。无个人校准、私人录制或训练数据；Vivado/OpenOCD/板卡bitstream另行准备。开发者可用`fpga/export_sensor_demo.py --out <仓库外目录>`重新导出，需要已有匹配的桌面RTL资产。
 
-同学解压后进入包根目录，先不连接手机。此步骤只需Python标准库：
+解压后进入包根目录，先不连接手机。此步骤只需Python标准库：
 
 ```powershell
 python fpga/sensor_demo.py --package . --source replay --host 127.0.0.1 --port 6666
@@ -88,15 +88,15 @@ python -m pip install cryptography
 python fpga/sensor_demo.py --package . --source phone-wifi --seconds 120
 ```
 
-手机出现“六轴只读采集”页面后，机主点“开始本次采集并返回”；出现手机ready后可拔掉**手机**USB线，板卡/JTAG线仍保留。脚本不自动安装APK、不改手机设置。若App版本不匹配，按交付包版本更新，不绕过校验。
+手机出现“六轴只读采集”页面后，机主点“开始该次采集并返回”；出现手机ready后可拔掉**手机**USB线，板卡/JTAG线仍保留。脚本不自动安装APK、不改手机设置。若App版本不匹配，按交付包版本更新，不绕过校验。
 
-已有个人校准可显式加`--calibration <本机calibration.json>`；不填时用未校准输入。旧桌面EXE个人参数默认位于`%LOCALAPPDATA%/AdvancedChipStudy/SensorHAR/calibration.json`，不随交付包分享。校准在电脑端，特征与FC在板上。部署另一人/另一手机要重新验证校准和识别质量。
+已有个人校准可显式加`--calibration <本地calibration.json>`；不填时用未校准输入。旧桌面EXE个人参数默认位于`%LOCALAPPDATA%/AdvancedChipStudy/SensorHAR/calibration.json`，不随交付包分享。校准在电脑端，特征与FC在板上。部署另一人/另一手机要重新验证校准和识别质量。
 
 正常帧输出示意：`{"backend":"physical-fpga","sample":128,"new_prediction":true,"label":5,"activity":"standing","scores":[...]}`。分数是原始INT22累加值，负值合法，不是概率。`transaction_ms`包含主机调试链路和计算等待；`service_cycles`是板上CPU记录区间，两者不能混算。
 
 手机模式发现源缺口或超过200ms传输积压会停止并报错，避免掉点后仍称为连续50Hz。恢复后重新运行命令，会重新加载/清空滑窗。不要沿用桌面仿真“最新128组快照、跳过中间窗口”的调度方式做板上连续性能验收。
 
-## 5. 给板级同学的精确接口
+## 5. 固件接口
 
 启动：复位/暂停CPU→boot寄存器`0x0001003c=0`→从`0x80000000`起按升序完整写2048个32位小端字→boot读回`0x800`→向同一寄存器写`0xb007c0de`→读回`0x2800`→从`0x00010000`resume→等待`0x80001fd4=1`。
 
@@ -119,7 +119,7 @@ python fpga/sensor_demo.py --package . --source phone-wifi --seconds 120
 
 ## 6. 验收与已知限制
 
-依次验收：当前main bitstream→启动8KiB检查→160样本全张量一致→链路每20ms可完成一次含推理峰值的事务并留余量→60秒以上真实流无积压→再评价动作准确率。20MHz下旧RTL记录的最慢请求约7.84ms，仅是片上计算依据，不证明JTAG端到端够快；本次板上周期要重新测。
+依次验收：当前main bitstream→启动8KiB检查→160样本全张量一致→链路每20ms可完成一次含推理峰值的事务并留余量→60秒以上真实流无积压→再评价动作准确率。20MHz下旧RTL记录的最慢请求约7.84ms，仅是片上计算依据，不证明JTAG端到端够快；该次板上周期要重新测。
 
 当前单腰部IMU模型站坐可混淆，不能以“板上分数一致”代替识别准确率。Mate60/HarmonyOS4.2还观测到快速坐下时111～121ms的加速度源时间戳缺口；软件发送已解耦，源连续性仍未解决。不要用补零、扩大插值或放大超时掩盖它。首先用公开回放验证板级计算，可将这类手机采集问题与FPGA问题分开定位。
 

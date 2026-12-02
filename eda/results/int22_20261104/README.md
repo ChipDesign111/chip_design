@@ -1,5 +1,7 @@
 # INT22 累加版：物理结果与 SDF 后仿
 
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
 源码 `9970d6f` 的同源 INT8 64→32→6 SoC 已完成 Genus 综合、Innovus 01–34、结果收集和最终网表 SDF 后仿。含 PAD Die 为 **3.7956390976 mm² ≤ 3.8 mm²**，20 ns 下最终 Setup/Hold **+0.032/+0.019 ns**，TNS 和违规路径均为 0。最终关键路径为 CPU ALU，NPU 加法树已退出全局最差路径。
 
 10 组 MAXIMUM SDF 和 1 组无 SDF 门级对照均通过功能自检。SDF 回标 error、缺失实例和未匹配 timing check 均为 0；工作窗口和最终复位阶段动态时序事件为 0。每个 SDF 用例仍有 108 条初始复位事件，另有 10 条负 IOPATH 被仿真器截零，均作为已知限制保留。
@@ -64,13 +66,13 @@ SRAM 输入/输出 Setup/Hold 四类半周期 STA 均全部 MET，最差 Slack �
 物理工作区：
 
 ```text
-/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261103_int22_9970d6f
+/home/USER/chip-fullstack-2026/eda_runs/uploads/20261103_int22_9970d6f
 ```
 
 后仿工作区：
 
 ```text
-/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261104_191006_postsim_5edf6cd
+/home/USER/chip-fullstack-2026/eda_runs/uploads/20261104_191006_postsim_5edf6cd
 ```
 
 物理输入 manifest：

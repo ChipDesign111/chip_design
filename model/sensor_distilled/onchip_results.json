@@ -843,9 +843,9 @@
   },
   "testbench_sha256": "a42815b8940725bed1ce5acaa4332417ab5281858e9ea58d72efeca723e8829a",
   "artifacts": {
-    "full_run": "C:\\Users\\zixiang\\OneDrive\\Desktop\\advanced_chip_study\\tmp\\npu-pvt-signoff\\test\\int8\\runs\\onchip_native_full",
+    "full_run": "<PROJECT_ROOT>\\test\\int8\\runs\\onchip_native_full",
     "remote": "advanced_chip_study_sensor_distilled/rtl_validation/843d99483b34",
-    "modelsim": "C:\\Users\\zixiang\\OneDrive\\Desktop\\advanced_chip_study\\tmp\\npu-pvt-signoff\\test\\int8\\runs\\onchip_native_512",
+    "modelsim": "<PROJECT_ROOT>\\test\\int8\\runs\\onchip_native_512",
     "generated_sha256": {
       "runtime.c": "0606c62e572792a5f087d23c307f01d179ba6ed0ccda280fc128e5dbb78ffa4d",
       "start.S": "53f3018c9bbbb3256d0e519302766456179a070e545260810f69add92c2e0186",

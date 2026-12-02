@@ -19,8 +19,8 @@
     "stored_bias_bytes": 256
   },
   "training": {
-    "server": "hina",
-    "directory": "/home/zixiang/advanced_chip_study_sensor_distilled",
+    "server": "compute-server",
+    "directory": "/home/USER/advanced_chip_study_sensor_distilled",
     "gpu_count": 1,
     "gpu": "NVIDIA A100 80GB PCIe",
     "gpu_released": true,
@@ -873,7 +873,7 @@
         },
         "elapsed_seconds": 13.219,
         "firmware_sha256": "3cb13a0c538416cbc63b7b73cb70e46f81391fa7d6c00ee81fc3c86972434708",
-        "work": "C:\\Users\\zixiang\\OneDrive\\Desktop\\advanced_chip_study\\tmp\\npu-pvt-signoff\\test\\int8\\runs\\sensor_tail_soc_1796022234696471300\\1x1_batch1\\simulation_1796022234755443600",
+        "work": "<PROJECT_ROOT>\\test\\int8\\runs\\sensor_tail_soc_1796022234696471300\\1x1_batch1\\simulation_1796022234755443600",
         "scope": "Unchanged full SoC; accepted BEGIN/END stores; all tensor outputs checked before END and read back by SBA"
       },
       {
@@ -901,7 +901,7 @@
         },
         "elapsed_seconds": 13.563,
         "firmware_sha256": "333cba05d98960f3b5550a19732ca29908f907603161bcdd7d3bee8554668ff4",
-        "work": "C:\\Users\\zixiang\\OneDrive\\Desktop\\advanced_chip_study\\tmp\\npu-pvt-signoff\\test\\int8\\runs\\sensor_tail_soc_1796022234696471300\\7x17_batch2\\simulation_1796022248041396100",
+        "work": "<PROJECT_ROOT>\\test\\int8\\runs\\sensor_tail_soc_1796022234696471300\\7x17_batch2\\simulation_1796022248041396100",
         "scope": "Unchanged full SoC; accepted BEGIN/END stores; all tensor outputs checked before END and read back by SBA"
       },
       {
@@ -929,7 +929,7 @@
         },
         "elapsed_seconds": 14.532,
         "firmware_sha256": "606475626dec2da16d9ae4f06f2ac11d0856a5831f278e62731cc4b41061f0f2",
-        "work": "C:\\Users\\zixiang\\OneDrive\\Desktop\\advanced_chip_study\\tmp\\npu-pvt-signoff\\test\\int8\\runs\\sensor_tail_soc_1796022234696471300\\31x63_batch3\\simulation_1796022261665610500",
+        "work": "<PROJECT_ROOT>\\test\\int8\\runs\\sensor_tail_soc_1796022234696471300\\31x63_batch3\\simulation_1796022261665610500",
         "scope": "Unchanged full SoC; accepted BEGIN/END stores; all tensor outputs checked before END and read back by SBA"
       }
     ]

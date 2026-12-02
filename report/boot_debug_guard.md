@@ -69,7 +69,7 @@ OpenOCD 已认为 CPU halted，它检测复位后可自动重新请求 halt。
 和 Debug ROM，通过实际 haltreq/resumereq 完成控制。只在大镜像写入时驱动
 原有 SBA 主端边界；没有 force CPU、调试请求、恢复请求、DM 状态或 SRAM 数组。
 另行保留的旧 `tb_debug_cold` 兼容检查沿用原来的 force 请求方式。
-不运行 OpenOCD 进程，初始化和复位恢复动作按用户当前版本源码建模。
+不运行 OpenOCD 进程，初始化和复位恢复动作按对应版本源码建模。
 
 测试将“立即写 PASS”的旧程序保留在 SRAM，再按键复位清空装载计数。监视器
 禁止未就绪时的非 debug SRAM 取指和 PASS 写入；同时要求看到多次真实状态读，
@@ -94,7 +94,7 @@ Boot ROM、旧 DM AXI 桥复位接线，要求在对应检查处失败，避免�
 更新来源哈希与验证记录。Boot 指令增加会改变完整 SoC 启动周期；BEGIN/END
 之间的应用性能与 NPU 计数单独比较，不能直接沿用旧完整启动周期。
 
-## 本轮结果
+## 该次验证结果
 
 | 检查 | 结果 |
 |---|---|
@@ -123,8 +123,8 @@ Boot ROM、旧 DM AXI 桥复位接线，要求在对应检查处失败，避免�
 46 份 HAR 镜像的完整硬件计数均比原来增加 6 拍，来自启动检查。
 24 份成对包的应用计数及 NPU/DMA 指标逐项与修复前一致；其中 16 份图包
 全部实际张量的序列化文件 SHA 也一致。完整记录见
-[固件验证](../fpga/results/20261119_boot_debug_guard/firmware_validation.json) 和 [本轮记录](boot_debug_guard.json)。
+[固件验证](../fpga/results/20261119_boot_debug_guard/firmware_validation.json) 和 [该次验证记录](boot_debug_guard.json)。
 
-本次属于 RTL 功能验证，尚未生成此修复的新 bitstream，也未执行 EDA/SDF 或板测。
+该次属于 RTL 功能验证，尚未生成此修复的新 bitstream，也未执行 EDA/SDF 或板测。
 使用 FPGA 时必须重新生成并烧录 bitstream；历史物理密度、时序和板级 PASS 不构成
 这两处新 RTL 的物理验证。

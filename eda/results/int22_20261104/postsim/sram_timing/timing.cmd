@@ -17,7 +17,7 @@ set_global _enable_mmmc_by_default_flow      $CTE::mmmc_default
 suppressMessage ENCEXT-2799
 setMultiCpuUsage -localCpu 1
 is_common_ui_mode
-restoreDesign /home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261103_int22_9970d6f/work/pnr/my_soc_top/backup/step34.enc.dat my_soc_top
+restoreDesign /home/USER/chip-fullstack-2026/eda_runs/uploads/20261103_int22_9970d6f/work/pnr/my_soc_top/backup/step34.enc.dat my_soc_top
 report_clocks > [file join $timing_output clocks.log]
 report_timing -late -to $inputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_input_setup.log]
 report_timing -early -to $inputs -max_paths 20 -path_type full_clock > [file join $timing_output sram_input_hold.log]

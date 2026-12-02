@@ -1,6 +1,8 @@
 # main 266bca3核心整合后的完整流程结果
 
-主线16-MAC/INT22核心与xzx公共复位、TT单元选择、Wire Bond和Lab5流程已整合。本表只使用新源码287ae40129c4e7873dcca2e6281bb1a2f4a414d6的新综合、34步、TT SDF、同数据库STA及Lab5结果。
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
+主线16-MAC/INT22核心与development公共复位、TT单元选择、Wire Bond和Lab5流程已整合。本表只使用新源码287ae40129c4e7873dcca2e6281bb1a2f4a414d6的新综合、34步、TT SDF、同数据库STA及Lab5结果。
 
 ## RTL与回归
 
@@ -10,7 +12,7 @@
 
 ## 综合与实现
 
-| 指标 | main已有基线 | 本次同源实测 |
+| 指标 | main已有基线 | 该次同源实测 |
 | --- | ---: | ---: |
 | Cell面积（含SRAM） | 2,023,900.544 µm² | 2,067,330.381 µm² |
 | 映射实例 | 66,348 | 64,979 |
@@ -36,7 +38,7 @@ VCS16组SDF加1组独立unit-delay功能对照，17/17功能通过；绑定错�
 
 同一最终GDS/CDL：WB 64项、0违规；天线62项、0违规；LVS CORRECT，完整605项属性，无SRAM Box/虚连捷径。WB保留34个Bond PAD在M5/M6的原生信号避让（spacing2.5µm、68分层对象），所有金属仍参与原WB规则检查。
 
-DRC原始2426层次/14515展开，课程DRM/ESD/MOM/LUP之外0；ERC原始7层次/977展开，逐几何核对原生IO/外环课程残项，ERC Clean=False。没有删改原始规则/计数；未知或核心残项不豁免，不称完整foundry签核。
+DRC原始2426层次/14515展开，参考流程DRM/ESD/MOM/LUP之外0；ERC原始7层次/977展开，逐几何核对原生IO/外环参考流程残项，ERC Clean=False。没有删改原始规则/计数；未知或核心残项不豁免，不称完整foundry签核。
 
 含后加Seal Ring外框1979µm，面积3.916441mm²，与含PAD的PNR Die单列。未执行Dummy后重新提取/STA、完整RCminmax/SI/IR/EM或形式等价；有限复位相位测试不是亚稳态MTBF证明。没有相同活动功耗分析，不宣称功耗改善。
 
@@ -54,11 +56,11 @@ DRC原始2426层次/14515展开，课程DRM/ESD/MOM/LUP之外0；ERC原始7层�
 - [仅保留最新服务器版本及容量](storage_policy.json)
 - [ERC逐对象核对](erc_review.json)
 
-物理：`/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40`；Lab5：`/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_225800_lab5_287ae40`。
+物理：`/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40`；Lab5：`/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_225800_lab5_287ae40`。
 本地完整核验包：`lab5/main_266bca3_final_20261113`。大GDS/DEF/SDF/SPEF/DB和授权模型留服务器。
 在最新Lab5的`soc-stu/layout/workspace`执行`source /etc/profile.d/eda.sh`及`virtuoso &`，打开库`my_soc_top_final`、单元`my_soc_top_postDummy`、视图`layout`。项目根README.html链接最新三个关联目录。
 
-本轮用户已授权与main合并；结果仅绑定上述整合源码，不验证后续独立main改动。
+该次验证用户已授权与main合并；结果仅绑定上述整合源码，不验证后续独立main改动。
 
 3591条SWC和1164条IWSBA原文均说明延时仍回标；1条UHICD位于i_pad_tdo/PAD到上层accOutput，原文为上层INTERCONNECT忽略、PAD DEVICE延时应用。保留原警告，不声称外部板级/JTAG线路完整时序验证或100%端口/互连覆盖。回标零缺失指标限于报告的实例和时序检查。
 

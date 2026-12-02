@@ -1,6 +1,8 @@
 # 四角实现首轮：未完成验收
 
-物理源码：`9a6f4eb9bea58615d9137cf87f0705fff425a87f`。独立版本：`/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261027_013823_9a6f4eb`。源包SHA256：`768535bc520a6ad3a741f47d748d7f19e30f0b6b6abc299f45b28b25b728564d`。
+> 历史验证记录：数据仅适用于报告注明的输入版本；“当前”指该次运行时的状态。公开副本经过环境标识脱敏，校验范围见公开材料说明。
+
+物理源码：`9a6f4eb9bea58615d9137cf87f0705fff425a87f`。独立版本：`/home/USER/Desktop/fullstack_chipdesign/uploads/20261027_013823_9a6f4eb`。源包SHA256：`768535bc520a6ad3a741f47d748d7f19e30f0b6b6abc299f45b28b25b728564d`。
 
 环境检查退出0；EDA退出1，已审计完成31步，32步脚本报错。没有最终SDF及完整34步结果，不能作为新版通过证明。
 

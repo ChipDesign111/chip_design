@@ -4,9 +4,9 @@
   "rtl_baseline_commit": "19a0ce2",
   "physical_deployment_commit": "1efd16148fd892bbc050d056949e3a4008a28188",
   "documentation_commit_at_signing": "24f4886",
-  "physical_upload": "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261119_163338_1efd161",
-  "postsim_root": "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261119_163338_1efd161/postsim_tt_1",
-  "layout_signoff_upload": "/home/s2400011035/chip-fullstack-2026/eda_runs/uploads/20261119_095620_layout_signoff_24f4886",
+  "physical_upload": "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261119_163338_1efd161",
+  "postsim_root": "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261119_163338_1efd161/postsim_tt_1",
+  "layout_signoff_upload": "/home/USER/chip-fullstack-2026/eda_runs/uploads/20261119_095620_layout_signoff_24f4886",
   "constraints": {
     "die_max_um": 1950.0,
     "seal_ring_outer_max_um": 1980.0,

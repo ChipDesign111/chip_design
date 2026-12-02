@@ -1,9 +1,9 @@
 {
   "observed_utc": "2026-11-13T15:04:45.963609+00:00",
   "physical_commit": "287ae40129c4e7873dcca2e6281bb1a2f4a414d6",
-  "physical_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40",
+  "physical_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40",
   "lab5_script_commit": "287ae40129c4e7873dcca2e6281bb1a2f4a414d6",
-  "lab5_upload": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_225800_lab5_287ae40",
+  "lab5_upload": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_225800_lab5_287ae40",
   "all_34_steps_same_input": true,
   "lab5_pass": true,
   "physical_files_verified": 675,
@@ -16,7 +16,7 @@
     "net_area_um2": 711004.497,
     "latch_area_um2": 0.0,
     "memory_area_um2": 401443.591,
-    "report": "/home/s2400011041/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40/work/syn/my_soc_top/reports/area/area.rpt",
+    "report": "/home/USER/Desktop/fullstack_chipdesign/uploads/20261113_220745_287ae40/work/syn/my_soc_top/reports/area/area.rpt",
     "mapped_design": {
       "native_main_srams": 1,
       "mapped_leaf_instances": 64979,
