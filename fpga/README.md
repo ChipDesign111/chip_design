@@ -1,6 +1,6 @@
 # FPGA：从新机器准备到板测
 
-实时六轴识别接板另见[传感器demo交接说明](SENSOR_DEMO.md)：使用单独的常驻六类固件，通过`sensor_demo.py`先验证公开回放，再接USB/Wi-Fi手机。原桌面EXE仍是RTL仿真后端；新增实体入口尚待实板验收。
+**首次接手六轴识别请按[从零接入FPGA教程](SENSOR_DEMO.md)操作。** 它包含安装工具、接线、构建烧写、固定验板与手机输入，不要求先掌握本页的批测和GDB流程。电脑图形窗口另见[部署教程](../model/sensor_distilled/DEMO_TUTORIAL.md)。实体入口仍待实板验收。
 
 仓库保存板级源码、配置、执行脚本和[测试报告](results/README.md)。Vivado 工程、IP、固件、bitstream、日志和测试输出全部放在仓库外。默认工作区是仓库的同级目录 `../fpga_workspace`；可用环境变量 `FPGA_WORKSPACE` 或每条命令的 `--workspace` 指定其他外部目录。脚本拒绝将生成目录设在仓库内。
 

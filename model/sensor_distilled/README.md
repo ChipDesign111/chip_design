@@ -1,6 +1,6 @@
 # 传感器六类模型
 
-接实体FPGA请看[给板级集成者的接入与验收说明](../../fpga/SENSOR_DEMO.md)，使用单独的OpenOCD命令行入口；现有桌面EXE不会自动从RTL仿真切换到板上计算。
+**第一次部署请按[电脑Demo从零教程](DEMO_TUTORIAL.md)操作。** 接实体FPGA请按[FPGA从零教程](../../fpga/SENSOR_DEMO.md)操作，使用单独的OpenOCD命令行入口；现有桌面EXE不会自动从RTL仿真切换到板上计算。本页保留模型、实现与历史验证细节。
 
 **当前交互程序默认使用完整SoC RTL功能仿真。** `live_pc.py --phone`与独立EXE均运行由当前`rtl/filelist.f`编译出的SoC，真实CPU执行整数特征提取与归一化，真实NPU执行FC/隐藏量化/ReLU/Argmax，通过SRAM读回分数。此前的即时窗口是Python整数参考，仍可显式指定`--backend reference`，标题会标明“Python参考”，不会自动回退或混用为RTL结果。
 

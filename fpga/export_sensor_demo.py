@@ -24,6 +24,10 @@ def export(out):
         if hashlib.sha256((ROOT/'model/sensor_distilled'/name).read_bytes()).hexdigest()!=meta['generated_sha256'][name]:
             raise ValueError('Resident firmware source changed: '+name)
     for name in ('firmware.bin','firmware.json','rtl_manifest.json'):shutil.copyfile(assets/'desktop_rtl'/name,out/name)
+    # Preserve source and image digests without disclosing a private SSH alias.
+    public_meta=dict(meta)
+    if 'build_host' in public_meta:public_meta['build_host']='external-build-host'
+    (out/'firmware.json').write_text(json.dumps(public_meta,indent=2)+'\n',encoding='utf-8')
     with np.load(ROOT/'model/sensor_distilled/export6/replay.npz') as z:raw=encode(z['samples'][:160])
     reference=LiveEngine();rtl=RtlProcess();frames=[]
     try:
@@ -36,7 +40,8 @@ def export(out):
     finally:rtl.close()
     if len(frames)!=3:raise RuntimeError('Expected three fixture frames')
     (out/'replay160.json').write_text(json.dumps(dict(source='Public HAPT; expected tensors captured from current SoC RTL and compared with integer reference',raw=raw.tolist(),frames=frames),indent=2)+'\n')
-    files=['fpga/sensor_demo.py','fpga/firmware_batch.py','fpga/workspace.py','fpga/SENSOR_DEMO.md',
+    files=['DEMO.md','fpga/sensor_demo.py','fpga/firmware_batch.py','fpga/workspace.py',
+           'fpga/SENSOR_DEMO.md','fpga/SENSOR_DEMO_INTERFACE.md','model/sensor_distilled/DEMO_TUTORIAL.md',
            'fpga/config/board.json','fpga/config/cv32e40p.cfg','fpga/src/fpga_top.xdc']
     files+=['model/sensor_distilled/'+name for name in ('phone_input.py','wifi_input.py','app_paths.py','integer_features.py','calibration.py','standing_reference.json','export6/weights_int8.npz','android/SensorStream.java')]
     for name in files:
@@ -47,7 +52,7 @@ def export(out):
     for name in ('adb.exe','AdbWinApi.dll','AdbWinUsbApi.dll','NOTICE.txt'):
         target=android/'platform-tools'/name;target.parent.mkdir(exist_ok=True)
         if (assets/'android/platform-tools'/name).exists():shutil.copyfile(assets/'android/platform-tools'/name,target)
-    (out/'README.md').write_text('# FPGA sensor demo handoff\n\nRead [the Chinese integration guide](fpga/SENSOR_DEMO.md).\nRun commands from this package root. FPGA bitstream, Vivado and OpenOCD are supplied separately.\n',encoding='utf-8')
+    (out/'README.md').write_text('# 六轴识别 Demo 运行包\n\n首次接手请读[操作入口](DEMO.md)。\n\n- [电脑图形 Demo 部署](model/sensor_distilled/DEMO_TUTORIAL.md)：桌面 EXE 与校验清单另行交付。\n- [FPGA 从零接入](fpga/SENSOR_DEMO.md)：包含工具安装、硬件构建、接线、验板和手机输入。\n\n将本目录放到 `C:\\work\\sensor_demo` 后按教程执行。FPGA bitstream、Vivado、OpenOCD 单独准备；该次传感器 Demo 尚待实板验收。\n',encoding='utf-8')
     hashes={p.relative_to(out).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in out.rglob('*') if p.is_file()}
     (out/'delivery.json').write_text(json.dumps(dict(firmware_sha256=meta['firmware_sha256'],classes=6,files=hashes,
         fixture_rtl_verified=True,physical_fpga_verified=False,contains_personal_calibration=False),indent=2)+'\n')

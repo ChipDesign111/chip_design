@@ -1,126 +1,393 @@
-# 六轴动作识别 FPGA 接入与验收
+# 教程二：从零把六轴识别 Demo 跑在 FPGA 上
 
-适用版本：六类、单处六轴输入、64→32→6、8KiB SRAM。双处传感器尚未实现。当前桌面SensorHAR EXE运行的是完整SoC RTL仿真，不能插上FPGA后自动切换计算后端。本文附带的`sensor_demo.py`是新增的实体FPGA命令行入口；结果必须来自板上SRAM。尚未做该次传感器demo板测，不能引用旧HAR板测作为该次通过证据。
+本文从未配置开发工具的 Windows 11 电脑开始，使用项目现有的 **A7-35T，器件 xc7a35tcsg324-1**。完成后，电脑向 FPGA 送六轴数据，板上 CPU 提特征、NPU 识别，电脑终端读回结果。
 
-**不要混用main中另一套`fpga/firmware/streaming_har.py`。** 那套接口接收64字节INT8特征，使用原HAR模型和`HAR1`邮箱；本文手机demo接收六个INT16原始测量，使用新传感器模型和CPU特征提取。两者都常驻、都可走原NPU，但模型、输入和邮箱字段不同。`streaming_har.gdb`的`soc-stream-send/result`不能用来操作本文固件。本文使用交付包`firmware.bin + firmware.json + sensor_demo.py`这一组匹配文件。
+**该次传感器 Demo 尚待实体 FPGA 验收。** 操作按现有脚本和板级约束整理；下文“应看到”的输出是验收标准，不是已取得的板测记录。
 
-## 1. 跑通后应该看到什么
+## 0. 先认识要搭的系统
 
 ```text
-手机：真实加速度计＋陀螺仪
-    │ USB 或加密Wi-Fi
-    ▼
-电脑：两路时间戳对齐到50Hz，可选个人方向/零偏校准，转换Q8
-    │ OpenOCD → FT232H → 实体JTAG → Debug SBA
-    ▼
-FPGA：SoC CPU维护128组滑窗、提取64维整数特征和归一化
-      DMA搬权重，NPU执行FC1、量化/ReLU、FC2和Argmax
-    │ 从SRAM邮箱/分数区读回
-    ▼
-电脑终端：physical-fpga、walking/upstairs/downstairs/sitting/standing/lying及6个分数
+手机 ──USB / Wi-Fi──→ Windows电脑：采集六轴，每秒50组
+                            │
+                            ▼
+                     OpenOCD（在WSL Ubuntu运行）
+                            │ USB
+                            ▼
+                         FT232H转接板
+                            │ 4根信号线 + GND
+                            ▼
+FPGA开发板：           SoC调试口 → SRAM → CPU → NPU
+                            │                 │
+                            └── 识别结果 ←────┘
+
+电脑 ──另一条USB线──→ FPGA开发板下载口（Vivado烧写硬件）
 ```
 
-先加载一次固件和权重，然后持续送样本；不逐帧重装权重，不逐样本halt。首窗128组=2.56秒，之后每16组=0.32秒出新结果；无新结果的样本不能算作一次新识别。当前FPGA入口显示终端结果，不是原桌面图形界面的FPGA模式。
-
-## 2. 板级集成的板级部分
-
-仓库现成配置为A7-35T、`xc7a35tcsg324-1`、100MHz输入→20MHz SoC，见[板级总说明](https://github.com/ChipDesign111/chip_design/blob/main/fpga/README.md)、[board.json](config/board.json)、[约束](src/fpga_top.xdc)。其他型号需自行适配时钟、引脚、BRAM和调试链路，不能直接使用此引脚表。
-
-| 外接FT232H | 板上信号/引脚 |
+| 名称 | 在这里做什么 |
 |---|---|
-| ADBUS0 | TCK/E15 |
-| ADBUS1 | TDI/E16 |
-| ADBUS2 | TDO/D15 |
-| ADBUS3 | TMS/C15 |
-| GND | 共地 |
+| Vivado | 把RTL硬件源码生成 `.bit` 文件，再写入FPGA |
+| bitstream / `.bit` | FPGA硬件配置，建立CPU、NPU、SRAM和调试逻辑 |
+| `firmware.bin` | FPGA的CPU运行的软件，已经包含模型权重 |
+| FT232H | USB转JTAG转接板，电脑经它与SoC交换数据 |
+| OpenOCD | 控制FT232H的电脑服务，Python经它访问板上SoC |
+| WSL / Ubuntu | Windows内的Linux环境，本文用它运行OpenOCD |
+| ADB | 电脑连接安卓兼容手机的工具，只用于手机一侧 |
 
-按本板LVCMOS33和适配器电平接线。板上USB下载口用于烧bitstream；SoC调试TAP还需要上表外接JTAG，普通USB线/串口不能自动替代它。当前SoC没有供本demo使用的UART/SPI传感器输入协议。
+烧 `.bit` 建立硬件，装 `firmware.bin` 运行模型。固件和权重每次启动会话装一次，之后持续送样本，不会每识别一次重装权重。
 
-先取得完整当前main仓库，在仓库根目录按原流程重建runtime bitstream，完整命令见`fpga/README.md`。交付包仅带运行所需文件，以下构建命令须在完整仓库执行：
+## 1. 准备材料、目录和命令窗口
+
+### 1.1 硬件清单
+
+| 材料 | 要求 |
+|---|---|
+| Windows 11 x64电脑 | 能安装Vivado、WSL，有足够USB接口 |
+| 项目A7-35T开发板 | `xc7a35tcsg324-1`，板载100MHz输入时钟 |
+| 板卡供电与下载线 | 按该板说明书使用 |
+| FT232H转接板、杜邦线 | USB ID `0403:6014`，3.3V JTAG电平 |
+| 安卓兼容手机、数据线 | 有加速度计和陀螺仪；固定回放阶段不需要手机 |
+
+其他FPGA板需先适配器件、时钟和引脚，不能直接套用本引脚表。
+
+### 1.2 文件放在哪里
+
+取得完整源码仓库和配套的 `fpga_sensor_demo` 运行包。运行包解压后，**把包含 `firmware.bin` 的那层目录放到 `C:\work\sensor_demo`**，不要多套一层目录。下文固定使用这些路径：
+
+```text
+C:\work\
+  har_soc\                        第2步克隆的完整源码
+  fpga_workspace\                 第3步自动生成的Vivado工程
+  sensor_demo\                    解压后的运行包
+    firmware.bin                  8192字节
+    firmware.json
+    replay160.json
+    fpga\sensor_demo.py
+    fpga\config\cv32e40p.cfg
+    android\sensor-stream-app.apk
+    android\platform-tools\adb.exe
+    model\sensor_distilled\...
+```
+
+源码、工程、运行包分开放。包内固件和Python文件整套使用，不只替换某一个旧文件。运行包不含Vivado、OpenOCD或bitstream，下面会逐一准备。
+
+### 1.3 命令输入位置
+
+| 标记 | 打开方法 |
+|---|---|
+| **普通PowerShell** | 开始菜单搜索PowerShell，直接打开 |
+| **管理员PowerShell** | 搜索PowerShell，右键“以管理员身份运行” |
+| **Ubuntu** | 安装WSL后从开始菜单打开Ubuntu-24.04 |
+| **Vivado Tcl Console** | Vivado底部的Tcl Console标签 |
+
+只复制代码框内命令，不输入 `PS C:\...>` 等提示符。PowerShell命令不能粘到Ubuntu或Vivado。下文每次切换都会说明；正在运行OpenOCD的窗口要保留。
+
+## 2. 安装电脑软件
+
+### 2.1 Git、Python和运行环境
+
+从 [Git官网](https://git-scm.com/downloads/win)安装Git for Windows，从 [Python官网](https://www.python.org/downloads/windows/)安装Python 3.12 x64，勾选加入PATH。安装后重新打开**普通PowerShell**：
 
 ```powershell
-python fpga/run.py doctor
-python fpga/run.py prepare --workspace ../fpga_workspace --compiler-python <已有PyTorch环境的python.exe>
-python fpga/run.py build --workspace ../fpga_workspace --mode runtime --jobs 4
+git --version
+py -3.12 --version
+New-Item -ItemType Directory -Force C:\work
+git clone https://github.com/ChipDesign111/chip_design.git C:\work\har_soc
+Set-Location C:\work\har_soc
+git rev-parse HEAD
 ```
 
-在Vivado Hardware Manager烧外部工作区`final_project/final_project.runs/impl_2/fpga_top.bit`，之后释放Vivado对下载线的占用。使用空SRAM的runtime模式，不能用预装旧自检程序的preload模式。`prepare`生成的旧HAR自检固件不等于本demo的传感器常驻固件。
+**成功检查：** 前两条打印版本，仓库有 `rtl`、`fpga` 目录。保存最后打印的提交号，作为bitstream来源。仓库要求登录时先完成访问授权。
 
-用项目验证过的riscv-openocd版本/配置启动服务（WSL/Linux或已配置好FTDI驱动的Windows）：
+创建独立Python环境，不需要激活环境或改PowerShell执行策略：
+
+```powershell
+py -3.12 -m venv C:\work\sensor_demo\python
+& C:\work\sensor_demo\python\Scripts\python.exe -m pip install numpy cryptography
+& C:\work\sensor_demo\python\Scripts\python.exe C:\work\sensor_demo\fpga\sensor_demo.py --help
+```
+
+**成功检查：** 帮助列出 `replay`、`phone-usb`、`phone-wifi`。回放只用标准库，两个依赖用于手机模式。接手运行此Demo无需PyTorch、训练环境、GDB或商业仿真器。
+
+### 2.2 Vivado
+
+从 [AMD官方下载页](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/vivado-design-tools/archive.html)获取Vivado。项目工程流程曾用 **2019.1** 验证，首次优先沿用；更换版本需重新检查IP和实现结果。
+
+安装时选择支持Artix-7的版本，包含 **7 Series / Artix-7器件支持**和下载线驱动。示例安装目录为 `C:\Xilinx\Vivado\2019.1`，细节见 [AMD UG973 2019.1](https://docs.amd.com/api/khub/documents/4YHOnQCYSuqK0XjafSA6uw/content)。
+
+在**普通PowerShell**设置实际安装路径：
+
+```powershell
+$env:VIVADO = 'C:\Xilinx\Vivado\2019.1\bin\vivado.bat'
+Test-Path $env:VIVADO
+```
+
+**成功检查：** 输出 `True`。若为 `False`，先修改引号里的路径。环境变量只在当前窗口有效，重开窗口要重新设置。
+
+### 2.3 WSL Ubuntu和USB转发
+
+在**管理员PowerShell**执行：
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+按提示重启，第一次打开 **Ubuntu-24.04**，设置Linux用户名和密码。输密码时不显示字符是正常现象。已有该发行版则直接打开，不重复安装。[微软WSL安装说明](https://learn.microsoft.com/en-us/windows/wsl/install)
+
+回到管理员PowerShell：
+
+```powershell
+wsl --update
+wsl --list --verbose
+winget install --interactive --exact dorssel.usbipd-win
+```
+
+Ubuntu-24.04的VERSION应为 `2`；若为 `1`，执行 `wsl --set-version Ubuntu-24.04 2`。安装后重新打开PowerShell，运行 `usbipd --version` 确认命令存在。usbipd负责把FT232H交给Ubuntu，手机与板卡下载口留在Windows。[微软USB转发说明](https://learn.microsoft.com/en-us/windows/wsl/connect-usb)
+
+### 2.4 在Ubuntu安装指定OpenOCD
+
+在 **Ubuntu** 逐条执行；某条报错先解决，再继续下一条：
 
 ```bash
-openocd -f /path/to/fpga_workspace/config/cv32e40p.cfg
+sudo apt update
+sudo apt install -y build-essential git pkg-config autoconf automake libtool libusb-1.0-0-dev libftdi1-dev libhidapi-dev texinfo usbutils
+mkdir -p ~/fpga-tools
+cd ~/fpga-tools
+git clone https://github.com/riscv-collab/riscv-openocd.git
+cd riscv-openocd
+git checkout 10b7a647da03cb64fd25db76261712c388ad6468
+git submodule update --init --recursive
+./bootstrap
+./configure --enable-ftdi --disable-werror --prefix="$HOME/.local/riscv-openocd"
+make -j2
+make install
+"$HOME/.local/riscv-openocd/bin/openocd" --version
 ```
 
-脚本通过Tcl端口6666连接，可用`--host/--port`指定WSL或其他电脑的实际可达地址。GDB端口3333不是这里要连的端口。运行期间不要同时开GDB内存窗口或另一套批测程序操作同一个SoC。
+**成功检查：** 版本包含 `0.12.0+dev-04406-g10b7a647d`。这是原板级流程使用的 [riscv-openocd版本](https://github.com/riscv-collab/riscv-openocd/commit/10b7a647da03cb64fd25db76261712c388ad6468)。不要替换成任意系统版本，新旧版RISC-V命令有差异。这些是安装步骤，传感器Demo仍需后续验板。
 
-**吞吐必须实测。** 默认配置`adapter speed 10`表示10kHz，只适合低速调试，不能假定能承载50Hz实时闭环。现有TCK约束周期1000ns，修改频率需板级集成者核对时序和实际稳定性；不能只调大数字就宣称实时。必要时另做UART到总线的板级桥，但这不是当前已有功能。脚本强制`riscv set_mem_access sysbus`，避免默认progbuf访问干扰运行中的CPU，参见[OpenOCD官方说明](https://openocd.org/doc-release/html/Architecture-and-Core-Commands.html)。
+## 3. 从源码生成FPGA硬件
 
-## 3. 交付包和首次板上回放
-
-`fpga_sensor_demo`交付包包含：8192字节`firmware.bin`、对应`firmware.json`符号地址/校验、公开160组输入和3帧期望结果`replay160.json`、命令行入口、手机采集APK/ADB及必要Python源码。无个人校准、私人录制或训练数据；Vivado/OpenOCD/板卡bitstream另行准备。开发者可用`fpga/export_sensor_demo.py --out <仓库外目录>`重新导出，需要已有匹配的桌面RTL资产。
-
-解压后进入包根目录，先不连接手机。此步骤只需Python标准库：
+回到设置了 `VIVADO` 的**普通PowerShell**：
 
 ```powershell
-python fpga/sensor_demo.py --package . --source replay --host 127.0.0.1 --port 6666
+Set-Location C:\work\har_soc
+& C:\work\sensor_demo\python\Scripts\python.exe fpga/run.py doctor --workspace C:\work\fpga_workspace
+& C:\work\sensor_demo\python\Scripts\python.exe fpga/run.py build --workspace C:\work\fpga_workspace --mode runtime --jobs 4
 ```
 
-此命令**会复位板上SoC、覆盖SRAM并运行固件**。它按地址顺序装入全部8KiB，提交启动，CPU运行期间通过SBA送160组样本，核对3帧的全部64个特征、32个隐藏值、6个分数和类别。最后应输出`passed: true`、`backend: physical-fpga`、`samples:160`、`inferences:3`、`all_tensors_match:true`。没有板卡时不可用Python参考或仿真程序冒充该通过结果。
+第一条检查路径，第二条自动创建工程、时钟IP，运行综合、布局布线并生成 `.bit`。期间终端可能很久没新文字，可在另一个窗口查看 `C:\work\fpga_workspace\logs` 最新目录下的 `vivado.log`。
 
-低速JTAG下回放可以慢于真实时间，仍可检查计算正确性；这不等于50Hz实时通过。记录打印的`max_transaction_ms`。默认单次ACK超时30秒，可用`--timeout`调整低速bring-up等待；增大超时不能提高吞吐。
+这里直接构建 **runtime空SRAM**。脚本支持从空工作区执行，不必先运行生成旧HAR测试固件的 `prepare`。
 
-## 4. 再接真实手机输入
-
-电脑Python环境安装NumPy；首次回放不依赖它。可先使用USB手机输入：
+**成功检查：** 打印 `FPGA_BITSTREAM_PASS`，再执行：
 
 ```powershell
-python -m pip install numpy
-python fpga/sensor_demo.py --package . --source phone-usb --seconds 60
+Test-Path C:\work\fpga_workspace\final_project\final_project.runs\impl_2\fpga_top.bit
 ```
 
-手机应开启并授权USB调试，只连接一台已授权手机；程序用临时后台采集器读取加速度计和陀螺仪，不安装App。此模式手机USB线需保留；板卡JTAG连接也需保持。
+应输出 `True`。Vivado打开 `C:\work\fpga_workspace\final_project\final_project.xpr`，在Design Runs中选中 `impl_2` → **Open Implemented Design**，查看 **Report Timing Summary** 和 **Report DRC**。确认setup/hold无负裕量、没有阻止生成bitstream的错误。仅存在 `.bit` 不能代替时序检查。SoC时钟为20MHz。
 
-Wi-Fi模式：在手机机主批准后安装包内`android/sensor-stream-app.apk`，手机和电脑同一可互访局域网或电脑连接手机热点。每次启动先接USB完成会话配置：
+构建失败看日志最后的 `ERROR`，常见是Vivado路径、器件支持或时钟IP问题。不要用旧 `.bit` 的存在判断新构建成功。
+
+## 4. 接线并烧写硬件
+
+### 4.1 接好两类USB和JTAG信号
+
+**断电接线。** 按板卡手册查排针与FPGA管脚对应关系；E15等是FPGA管脚名称，不是排针第15脚，未确认映射时不要猜。
+
+| FT232H | 方向（相对FT232H） | 板上信号 | FPGA管脚 |
+|---|---|---|---|
+| ADBUS0 | 输出 | TCK | E15 |
+| ADBUS1 | 输出 | TDI | E16 |
+| ADBUS2 | 输入 | TDO | D15 |
+| ADBUS3 | 输出 | TMS | C15 |
+| GND | 共地 | GND | 开发板GND |
+
+信号为3.3V，对应LVCMOS33。适配器电平按其说明书设置；开发板按手册供电，不将FT232H的5V输出接到FPGA信号或电源脚。电脑分别连接**板卡下载USB口**和 **FT232H USB口**，再上电；手机暂时不接。
+
+### 4.2 Vivado写入bitstream
+
+Vivado → **Open Hardware Manager** → **Open Target → Auto Connect**，确认出现 `xc7a35t`。在底部 **Tcl Console** 输入：
+
+```tcl
+source C:/work/har_soc/fpga/connect_fpga.tcl
+har_program_fpga C:/work/fpga_workspace/final_project/final_project.runs/impl_2/fpga_top.bit
+```
+
+**成功检查：** 没有错误，打印 `Programmed ... with ...fpga_top.bit`。找不到器件时查供电、下载口和下载线驱动，此阶段尚未使用FT232H。
+
+烧完关闭Hardware Manager，避免工具争用。此方式写入FPGA易失配置，断电后要重新烧写；本文没有配置上电自动加载Flash。
+
+## 5. 连接板上SoC
+
+### 5.1 把FT232H交给Ubuntu
+
+保持 **Ubuntu窗口打开**。在**管理员PowerShell**：
 
 ```powershell
-python -m pip install cryptography
-python fpga/sensor_demo.py --package . --source phone-wifi --seconds 120
+usbipd list
 ```
 
-手机出现“六轴只读采集”页面后，机主点“开始该次采集并返回”；出现手机ready后可拔掉**手机**USB线，板卡/JTAG线仍保留。脚本不自动安装APK、不改手机设置。若App版本不匹配，按交付包版本更新，不绕过校验。
+找到VID:PID为 **0403:6014** 的行，记下BUSID。下面 `2-2` 是示例，**先换成实际BUSID**：
 
-已有个人校准可显式加`--calibration <本地calibration.json>`；不填时用未校准输入。旧桌面EXE个人参数默认位于`%LOCALAPPDATA%/AdvancedChipStudy/SensorHAR/calibration.json`，不随交付包分享。校准在电脑端，特征与FC在板上。部署另一人/另一手机要重新验证校准和识别质量。
+```powershell
+usbipd bind --busid 2-2
+usbipd attach --wsl --busid 2-2
+usbipd list
+```
 
-正常帧输出示意：`{"backend":"physical-fpga","sample":128,"new_prediction":true,"label":5,"activity":"standing","scores":[...]}`。分数是原始INT22累加值，负值合法，不是概率。`transaction_ms`包含主机调试链路和计算等待；`service_cycles`是板上CPU记录区间，两者不能混算。
+应显示该设备已Attached。只转发FT232H，不转发手机和板卡下载口。拔插后BUSID可能变化，需重新查询。
 
-手机模式发现源缺口或超过200ms传输积压会停止并报错，避免掉点后仍称为连续50Hz。恢复后重新运行命令，会重新加载/清空滑窗。不要沿用桌面仿真“最新128组快照、跳过中间窗口”的调度方式做板上连续性能验收。
+在 **Ubuntu**：
 
-## 5. 固件接口
+```bash
+lsusb -d 0403:6014
+```
 
-启动：复位/暂停CPU→boot寄存器`0x0001003c=0`→从`0x80000000`起按升序完整写2048个32位小端字→boot读回`0x800`→向同一寄存器写`0xb007c0de`→读回`0x2800`→从`0x00010000`resume→等待`0x80001fd4=1`。
+**成功检查：** 打印一行FT232H设备。没有则先解决转发，不检查模型。
 
-输入是`[ax,ay,az,gx,gy,gz]`，加速度单位g、角速度rad/s，乘256取最近偶数整数，单轴限[-4095,4095]；不传摄像头图片或64维浮点特征。`sensor_sample`地址必须查配套`firmware.json`，不要照抄其他固件地址。三个32位字依次打包`ax|ay<<16`、`az|gx<<16`、`gy|gz<<16`，每项先取16位补码。写完输入后再发布请求序号。
+### 5.2 启动OpenOCD并检查端口
 
-| 地址 | 含义 |
+在 **Ubuntu**：
+
+```bash
+sudo "$HOME/.local/riscv-openocd/bin/openocd" -f /mnt/c/work/sensor_demo/fpga/config/cv32e40p.cfg
+```
+
+Windows的 `C:\work` 在Ubuntu对应 `/mnt/c/work`。输入Linux密码，启动后应看到RISC-V调试目标、`Ready for Remote Connections` 和Tcl端口6666监听信息。
+
+**保留窗口运行。** 不返回提示符是正常现象；不要再开另一套OpenOCD、GDB或批测操作同一SoC。
+
+在**普通PowerShell**：
+
+```powershell
+Test-NetConnection 127.0.0.1 -Port 6666
+```
+
+**成功检查：** `TcpTestSucceeded : True`。6666是Python连接端口，3333是GDB端口。Ubuntu已监听而Windows连不上时，先按 [WSL网络说明](https://learn.microsoft.com/en-us/windows/wsl/networking)检查localhost转发，连通后再继续。
+
+## 6. 首次验板：固定160组输入
+
+此时不需要手机。在**普通PowerShell**：
+
+```powershell
+Set-Location C:\work\sensor_demo
+& .\python\Scripts\python.exe fpga/sensor_demo.py --package . --source replay --host 127.0.0.1 --port 6666 2>&1 | Tee-Object replay_board.log
+```
+
+它会复位SoC、完整装入8KiB固件，送入160组公开数据，核对3次识别的全部64个特征、32个隐藏值、6个分数和类别。正常结束会暂停CPU。低速JTAG下可能等待较久。
+
+**目标输出格式示意**：
+
+```json
+{"passed":true,"backend":"physical-fpga","samples":160,"inferences":3,"all_tensors_match":true,"max_transaction_ms":12.3,"real_time_50hz_verified":false}
+```
+
+`12.3`仅为说明字段的示例，实际延迟由测试产生。前五项应为通过、实体FPGA、160组、3次、全部张量一致。保存 `replay_board.log`；报错或没有末尾通过行不能算通过。
+
+### 6.1 再检查实时速度
+
+**固定回放允许慢于真实时间。** 默认 `adapter speed 10` 是10kHz，只面向低速调试。回放通过不证明50Hz实时通过。
+
+50Hz意味着平均每20ms完成一组，含触发识别的峰值事务也应在预算内并留余量。回放额外读中间张量，其 `max_transaction_ms` 用于保守排查；实时模式仍需单独计时。
+
+链路太慢时，由板级集成者调整运行包本地 `fpga/config/cv32e40p.cfg` 的 `adapter speed`，停止并重启OpenOCD，再回放。当前XDC的TCK周期为1000ns，不能未经约束与稳定性验证超过对应1MHz。增大 `--timeout` 只延长等待，不能提高速度。
+
+若当前链路仍不满足，需要另行实现更快数据通路；当前没有可直接改接COM口的UART输入桥。
+
+## 7. 接真实手机，先用USB
+
+手机准备见[教程一第2节](../model/sensor_distilled/DEMO_TUTORIAL.md#2-准备手机并确认-usb-连接)。保留板卡及FT232H连接，用数据线把手机接到Windows；手机不交给WSL。
+
+在**普通PowerShell**，目录仍为 `C:\work\sensor_demo`：
+
+```powershell
+& .\android\platform-tools\adb.exe devices
+```
+
+只应出现一台状态为 `device` 的USB手机，然后执行：
+
+```powershell
+& .\python\Scripts\python.exe fpga/sensor_demo.py --package . --source phone-usb --seconds 60 2>&1 | Tee-Object phone_usb_board.log
+```
+
+程序先启动板上固件，再把临时采集器放到手机临时目录，后台读取加速度与角速度。不安装App、不占手机前台；退出时尝试停止、清理临时采集器。操作前应获得手机所有者授权。
+
+手机固定在腰部、方向保持一致。接通后首窗积累128组，理论采样需2.56秒，之后每16组、即0.32秒产生新结果。终端应持续出现以下**格式示意**：
+
+```json
+{"backend":"physical-fpga","sample":128,"new_prediction":true,"label":5,"activity":"standing","scores":[-120,30,22,200,400,-9],"transaction_ms":8.0}
+```
+
+示例分数和8.0ms均不是实测结果。类别1～6依次为走路、上楼、下楼、坐、站、躺。分数是整数原始输出，可为负，最大值对应预测类别，不是概率。
+
+2.56秒是首窗采样时间，并非计算延迟。`transaction_ms` 是电脑送一组并等待板卡完成的端到端时间；`feature_cycles`、`network_cycles` 是板上计时，20MHz下20,000周期为1ms。仅新窗口执行网络。
+
+源缺口或超过200ms积压会报错退出。修复后重新运行命令，清空旧窗口重新积累；不能掉点后仍宣称连续实时通过。
+
+## 8. USB稳定后换成Wi-Fi
+
+1. 手机与电脑进入可互访的同一局域网，或电脑连接手机热点，手机USB暂时保留。
+2. 经手机所有者同意，在**普通PowerShell**安装包内App：
+
+   ```powershell
+   Set-Location C:\work\sensor_demo
+   & .\android\platform-tools\adb.exe install -r .\android\sensor-stream-app.apk
+   ```
+
+   手机上若弹安装确认，亲自完成；ADB打印 `Success` 后继续。App仅声明联网和前台服务相关权限，不读取相册、联系人、摄像头。
+
+3. 启动会话：
+
+   ```powershell
+   & .\python\Scripts\python.exe fpga/sensor_demo.py --package . --source phone-wifi --seconds 120 2>&1 | Tee-Object phone_wifi_board.log
+   ```
+
+4. 手机打开“六轴只读采集”页面，点页面下方的“开始”按钮。等电脑显示 **Wi-Fi App已接通**并有输出，再拔**手机USB**；板卡供电与FT232H USB仍保留。
+5. 会话到时停止，也可从手机通知栏停止。下次会话仍需先接手机USB配置一次。
+
+本文使用App方式。旧免安装Wi-Fi方式在已测手机上拔线会退出，不能替代以上流程。
+
+### 8.1 使用个人校准
+
+先按[电脑教程第4节](../model/sensor_distilled/DEMO_TUTORIAL.md#4-固定手机并做站立校准)生成。板上入口没有校准按钮，需显式传入同一佩戴方式的文件：
+
+```powershell
+& .\python\Scripts\python.exe fpga/sensor_demo.py --package . --source phone-usb --seconds 60 --calibration "$env:LOCALAPPDATA\AdvancedChipStudy\SensorHAR\calibration.json"
+```
+
+电脑先做方向/零偏校准；CPU特征提取和NPU网络仍在FPGA。做同输入比较时保持同一模型、校准与数据。
+
+## 9. 结束和下次启动
+
+到时自动结束；提前结束在Python的PowerShell按 `Ctrl+C`。等退出后，在Ubuntu的OpenOCD窗口按 `Ctrl+C`。需把FT232H交还Windows时先查BUSID，再执行 `usbipd detach --busid 2-2`，替换示例值。
+
+下次不用重新安装工具。未断电且硬件没变时从第5节启动OpenOCD、第6节回放开始；板卡断电后先重做第4.2节烧写；RTL变化才需重做构建。每次运行 `sensor_demo.py` 都会重装固件、重置滑窗。
+
+## 10. 按现象排查
+
+| 现象 | 检查与处理 |
 |---|---|
-| `0x80001fc8` | REQUEST，从1开始，每组加1 |
-| `0x80001fcc` | ACK，必须等于REQUEST后才能覆盖输入 |
-| `0x80001fd0` | 最近样本service cycles |
-| `0x80001fd4` | 1就绪、2忙、`0xdeadbeef`错误 |
-| `0x80001fd8 / 1fdc` | 最近样本特征/网络周期 |
-| `0x80001fe0` | 推理次数，不是旧自检PASS标志 |
-| `0x80001fe4` | 类别1走路、2上楼、3下楼、4坐、5站、6躺 |
-| `0x80001fe8` | 已处理样本数 |
-| `0x80001fec` | 输出有效；有效不表示本样本产生新结果 |
-| `0x80001ff0` | 结果对应的窗口结束样本序号 |
+| Vivado找不到器件 | 查板卡供电、下载口、下载驱动；此时还没用FT232H |
+| lsusb没有0403:6014 | 重新查BUSID，确认只attach了FT232H |
+| 无法打开FTDI | 查USB转发、占用和sudo权限 |
+| JTAG/TAP扫描错误 | 断电查共地、四条信号、电平、已烧硬件；保持低速 |
+| RISC-V命令不存在 | 按第2.4节检查OpenOCD版本 |
+| Python连接被拒绝 | OpenOCD保持运行，先让6666端口检查通过 |
+| `Use runtime bitstream` | 重做runtime构建、烧写，不能用preload |
+| `8KiB image not accepted` / `Boot commit failed` | 查bitstream版本及JTAG写入，不跳过装载校验 |
+| `Board replay mismatch` | 固件、fixture和RTL需配套；先低速重新回放 |
+| `ACK timeout` | 查CPU启动、固件和链路；低速调试可延长timeout |
+| `FPGA link backlog >200ms` | 返回第6.1节检查链路吞吐；加长超时无效 |
+| `Source gap` / `Input timestamp gap` | 查手机来源，先做USB对照，恢复后重启会话 |
+| 手机unauthorized | 解锁手机亲自授权USB调试 |
+| App来源校验失败 | 整套更新包和APK，不绕过校验 |
+| 一直站/坐中的一类 | 查佩戴、校准和模型；计算一致不等于准确识别 |
 
-输出分数地址也查`firmware.json`的`output_scores`，读取6个有符号INT32，数值为INT22结果的符号扩展。CPU忙时不改输入、不跳请求序号。错误后不继续喂新样本，需要复位/重装。FPGA顶层原自检LED读取`0x80001fe0`当PASS，此固件把它用作推理计数，因此LED不是本demo识别成功标志。
+已测手机快速坐下曾有111～121ms加速度源缺口，来源问题尚未解决；单腰部IMU也可能无法区分静止站坐。重新积累128组不一定是FPGA故障。
 
-## 6. 验收与已知限制
+## 11. 跑完交回哪些材料
 
-依次验收：当前main bitstream→启动8KiB检查→160样本全张量一致→链路每20ms可完成一次含推理峰值的事务并留余量→60秒以上真实流无积压→再评价动作准确率。20MHz下旧RTL记录的最慢请求约7.84ms，仅是片上计算依据，不证明JTAG端到端够快；该次板上周期要重新测。
+保存源码提交号、bitstream的SHA256、Vivado时序摘要、OpenOCD版本和JTAG频率，以及 `replay_board.log`、60秒以上手机日志；标注手机型号、传输方式与校准是否启用即可。
 
-当前单腰部IMU模型站坐可混淆，不能以“板上分数一致”代替识别准确率。Mate60/HarmonyOS4.2还观测到快速坐下时111～121ms的加速度源时间戳缺口；软件发送已解耦，源连续性仍未解决。不要用补零、扩大插值或放大超时掩盖它。首先用公开回放验证板级计算，可将这类手机采集问题与FPGA问题分开定位。
-
-交接回传：bitstream来源提交/时钟/引脚、OpenOCD版本及adapter speed、回放终端输出、实时模式最大transaction_ms和是否积压、实际手机源缺口次数。没有实测的项目标记“待测”。
+验收依次为：固定张量一致 → 实时无积压和缺口 → 六类动作效果。未测项注明待测，不沿用旧HAR板测。需要改底层驱动时再读[接口参考](SENSOR_DEMO_INTERFACE.md)；另一套 `streaming_har.py` 接收64维特征，不能混用。
