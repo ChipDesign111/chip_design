@@ -2,6 +2,8 @@
 
 适用版本：六类、单处六轴输入、64→32→6、8KiB SRAM。双处传感器尚未实现。当前桌面SensorHAR EXE运行的是完整SoC RTL仿真，不能插上FPGA后自动切换计算后端。本文附带的`sensor_demo.py`是新增的实体FPGA命令行入口；结果必须来自板上SRAM。尚未做本次传感器demo板测，不能引用旧HAR板测作为本次通过证据。
 
+**不要混用main中另一套`fpga/firmware/streaming_har.py`。** 那套接口接收64字节INT8特征，使用原HAR模型和`HAR1`邮箱；本文手机demo接收六个INT16原始测量，使用新传感器模型和CPU特征提取。两者都常驻、都可走原NPU，但模型、输入和邮箱字段不同。`streaming_har.gdb`的`soc-stream-send/result`不能用来操作本文固件。本文使用交付包`firmware.bin + firmware.json + sensor_demo.py`这一组匹配文件。
+
 ## 1. 跑通后应该看到什么
 
 ```text
