@@ -1,5 +1,7 @@
 # FPGA：从新机器准备到板测
 
+实时六轴识别接板另见[传感器demo交接说明](SENSOR_DEMO.md)：使用单独的常驻六类固件，通过`sensor_demo.py`先验证公开回放，再接USB/Wi-Fi手机。原桌面EXE仍是RTL仿真后端；新增实体入口尚待实板验收。
+
 仓库保存板级源码、配置、执行脚本和[测试报告](results/README.md)。Vivado 工程、IP、固件、bitstream、日志和测试输出全部放在仓库外。默认工作区是仓库的同级目录 `../fpga_workspace`；可用环境变量 `FPGA_WORKSPACE` 或每条命令的 `--workspace` 指定其他外部目录。脚本拒绝将生成目录设在仓库内。
 
 板卡为 A7-35T，器件 `xc7a35tcsg324-1`，输入时钟 100 MHz，SoC 时钟 20 MHz。配置入口为 [board.json](config/board.json)，引脚约束见 [fpga_top.xdc](src/fpga_top.xdc)，板级连接见 [fpga_top.sv](src/fpga_top.sv)。本次仅迁移板级文件位置，没有修改硬件逻辑。

@@ -1,5 +1,7 @@
 # 传感器六类模型
 
+接实体FPGA请看[给板级同学的接入与验收说明](../../fpga/SENSOR_DEMO.md)，使用单独的OpenOCD命令行入口；现有桌面EXE不会自动从RTL仿真切换到板上计算。
+
 **当前交互程序默认使用完整SoC RTL功能仿真。** `live_pc.py --phone`与独立EXE均运行由当前`rtl/filelist.f`编译出的SoC，真实CPU执行整数特征提取与归一化，真实NPU执行FC/隐藏量化/ReLU/Argmax，通过SRAM读回分数。此前的即时窗口是Python整数参考，仍可显式指定`--backend reference`，标题会标明“Python参考”，不会自动回退或混用为RTL结果。
 
 ### 双击EXE与硬件仿真范围
