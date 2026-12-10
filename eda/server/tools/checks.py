@@ -129,18 +129,12 @@ def placement(path):
     unplaced = re.search(r'Number of Unplaced Instances\s*=\s*(\d+)', text)
     if not unplaced or int(unplaced.group(1)):
         raise ValueError('Unplaced instances or unreadable placement report: ' + str(path))
-    expected = {'i_pad_' + side + '_' + suffix for side in 'NSWE' for suffix in ['vdd_1', 'vdd_2', 'vddio', 'vss_1', 'vss_2', 'vssio', 'poc']}
-    expected.update('i_pad_' + name for name in ['clk', 'rst_n', 'tck', 'tms', 'tdi', 'tdo'])
-    observed = None
-    for name, body in re.findall(r'set\s+(pchk\w+List)\s+\[list\s*(.*?)\]', text, re.S):
+    lists=re.findall(r'set\s+(pchk\w+List)\s+\[list\s*(.*?)\]', text, re.S)
+    if not lists:raise ValueError('Placement violation lists missing: '+str(path))
+    for name, body in lists:
         items = set(re.findall(r'\{([^}]+)\}', body))
-        if name == 'pchkIoOverlapList':
-            observed = items
-        elif items:
-            raise ValueError('Unexpected placement violation: ' + name)
-    if observed != expected:
-        raise ValueError('IO/Bond overlap objects differ from the current fixed perimeter: ' + str(path))
-    return {'report': str(path), 'unplaced': 0, 'expected_io_bond_covers': sorted(expected), 'no_other_listed_placement_violations': True}
+        if items or body.strip():raise ValueError('Placement violation, including IO/Bond overlaps: '+name)
+    return {'report': str(path), 'unplaced': 0, 'zero_reported_violations': True}
 
 
 def helper(work, name, *args):
@@ -154,12 +148,9 @@ def helper(work, name, *args):
 def io_native(work):
     p = work / 'pnr/my_soc_top/my_soc_top_io_pg_connectivity.rpt'
     text = load_text(p)
-    clean = 'Found no problems or warnings.' in text
-    if not clean:
-        if not io_abstract_only(text):
-            raise ValueError('Unexpected IO PG connectivity problem: ' + str(p))
+    require_clean_report(p,'connectivity')
     if not (work / 'evidence/step_12.json').is_file() or not (work / 'evidence/11_pg_topology.json').is_file():
-        raise ValueError('IO exception requires fresh side continuity and four-net topology checks')
+        raise ValueError('Native IO audit requires fresh side continuity and four-net topology checks')
     config = json.loads((work / 'config/design.json').read_text())
     native = Path(config['pdk_root']) / 'tpd018nv_280a/TSMCHOME/digital/Back_End/gds/tpd018nv_280a/mt_2/6lm/tpd018nv.gds'
     plan = json.loads((work / 'config/io_plan.json').read_text())
@@ -172,7 +163,7 @@ def io_native(work):
         raise ValueError('Incomplete native IO GDS')
     save(work / 'evidence/native_io_gds.json', result)
     helper(work, 'audit_native_io_rails.py')
-    return {'native_rails_and_corner_turns_checked': True, 'actual_perimeter_continuity_checked_at_step': 12, 'io_abstract_no_routing_nets': [] if clean else ['VDDPST', 'VSSPST'], 'scope': 'Native rail geometry + actual placement; not merged-chip LVS/IR/EM/ESD'}
+    return {'native_rails_and_corner_turns_checked': True, 'actual_perimeter_continuity_checked_at_step': 12, 'io_pg_zero_reported_problems': True, 'scope': 'Native rail geometry + actual placement; not merged-chip LVS/IR/EM/ESD'}
 
 
 def io_abstract_only(text):
@@ -182,18 +173,7 @@ def io_abstract_only(text):
 
 
 def signal_connectivity(work, path):
-    text = load_text(path)
-    if 'Found no problems or warnings.' in text:
-        return require_clean_report(path, 'connectivity')
-    proof = work / 'evidence/step_22.json'
-    if not io_abstract_only(text) or not proof.is_file():
-        raise ValueError('Unverified signal connectivity problem: ' + str(path))
-    record = json.loads(proof.read_text())
-    identity = hashlib.sha256((work / 'evidence/input_manifest.json').read_bytes()).hexdigest()
-    native = record.get('automatic_checks', {}).get('io_native_geometry', {})
-    if record.get('input_manifest_sha256') != identity or not native.get('native_rails_and_corner_turns_checked') or native.get('actual_perimeter_continuity_checked_at_step') != 12 or not (work / 'evidence/native_io_rails_check.json').is_file():
-        raise ValueError('IO abstract exception lacks same-run native/placement evidence')
-    return {'report': str(path), 'unresolved_signal_problems': 0, 'classified_io_abstract_nets': ['VDDPST', 'VSSPST'], 'same_input_native_geometry_proof_step': 22, 'not_independent_LVS': True}
+    return require_clean_report(path, 'connectivity')
 
 
 def modules(text):

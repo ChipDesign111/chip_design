@@ -13,9 +13,10 @@
   "measured_pvdd2_pimp_patch": true,
   "seal_ring_inner_gap_um": 5.0,
   "seal_ring_outer_side_um": 1980.0,
-  "pr_tolerance_percent": 3.48,
+  "preserve_native_property_tolerances": true,
+  "acceptance_policy": "raw_zero_no_exclusions_20261210",
   "ordinary_m6_dummy_density_target": 0.35,
   "ordinary_m6_large_dummy_spacing_um": 1.5,
   "stages": ["input_audit", "cdl", "oa_sealring_poc", "drc_preDummy", "dummy_metal", "dummy_od_po", "merge", "drc_postDummy", "lvs_erc", "antenna", "wire_bond"],
-  "note": "Copy layout into this upload's soc-stu/layout; never run inherited runsets or modify shared originals. Teaching exclusions are reported separately from raw results."
+  "note": "Use isolated layout copies and unchanged native checks. All final raw DRC/ERC results must be zero; no teaching exclusions or property tolerance relaxation."
 }

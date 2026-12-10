@@ -1,4 +1,4 @@
-"""Course 版图完成与签核 native tool stages. Report raw errors before teaching exclusions."""
+"""Native layout checks: final raw DRC/ERC must be zero without exclusions."""
 import io
 import json
 from pathlib import Path
@@ -49,16 +49,20 @@ def drc_summary(path):
     text=path.read_text(errors='replace')
     # Native summary totals mandatory. Unknown report syntax never becomes zero.
     checks=re.search(r'TOTAL\s+DRC\s+RuleChecks?\s+Executed\s*[:=]\s*(\d+)',text,re.I)
-    results=re.search(r'TOTAL\s+DRC\s+Results\s+Generated\s*[:=]\s*(\d+)',text,re.I)
+    results=re.search(r'TOTAL\s+DRC\s+Results\s+Generated\s*[:=]\s*(\d+)(?:\s*\((\d+)\))?',text,re.I)
     rows={};expanded={}
-    for name,count,flat in re.findall(r'(?im)^\s*RULECHECK\s+(\S+)\s+\.+\s+TOTAL\s+Result\s+Count\s*=\s*(\d+)\s*\((\d+)\)',text):
+    records=re.findall(r'(?im)^\s*RULECHECK\s+(\S+)\s+\.+\s+TOTAL\s+Result\s+Count\s*=\s*(\d+)\s*\((\d+)\)',text)
+    for name,count,flat in records:
         rows[name]=int(count);expanded[name]=int(flat)
-    excluded={k:v for k,v in rows.items() if re.match(r'^(?:DRM|ESD|MOM|LUP)[.:_]',k)}
-    remaining={k:v for k,v in rows.items() if v and k not in excluded}
+    remaining={k:v for k,v in rows.items() if v or expanded[k]}
+    parsed=bool(checks and results and rows and int(checks.group(1))==len(records)==len(rows)
+                and sum(rows.values())==int(results.group(1))
+                and (results.group(2) is None or sum(expanded.values())==int(results.group(2))))
     return {'checks':int(checks.group(1)) if checks else None,
             'raw_results':int(results.group(1)) if results else None,'rule_results':rows,
-            'expanded_rule_results':expanded,'teaching_excluded':excluded,'remaining_nonzero':remaining,
-            'parsed':bool(checks and results and int(checks.group(1))>0 and rows and sum(rows.values())==int(results.group(1)))}
+            'raw_expanded_results':int(results.group(2)) if results and results.group(2) else None,
+            'expanded_rule_results':expanded,'remaining_nonzero':remaining,
+            'parsed':parsed,'clean':parsed and not remaining and int(results.group(1))==0}
 
 
 def execute(root,physical,config,report,save,sha):
@@ -174,13 +178,14 @@ exit(0)
             if n!=1:raise ValueError('Ambiguous LVS report path')
         else:text=line(text,key,value)
     text+='\nLVS EXECUTE ERC YES\n'
-    # Measured first run: 42 PR-only errors, 3.47%, zero unmatched objects.
-    if config.get('pr_tolerance_percent')!=3.48:raise ValueError('Unreviewed PR tolerance')
-    text,n=re.subn(r'(?im)^(\s*TRACE PROPERTY R\(PR\) R R)\s+(?:2|0)\s*$',r'\g<1> 3.48',text)
-    if n!=3:raise ValueError('Expected exactly three native PR comparison branches')
+    # Preserve every native comparison/tolerance statement; never loosen PR.
+    native_properties=re.findall(r'(?im)^\s*TRACE PROPERTY\b[^\n]*',(rules/'calibre.lvs').read_text(errors='replace'))
+    if not native_properties:raise ValueError('Native LVS property comparisons missing')
+    if re.findall(r'(?im)^\s*TRACE PROPERTY\b[^\n]*',text)!=native_properties:
+        raise ValueError('Native LVS property comparisons changed')
     text=line(text,'LVS REPORT MAXIMUM','ALL')
     deck=rules/'my_soc_top_postDummy.lvs';deck.write_text(text)
-    save(evidence/'lvs_inputs.json',{'gds_sha256':identity,'cdl_sha256':sha(work/'my_soc_top.cdl'),'configured_deck_sha256':sha(deck),'pr_tolerance_percent':3.48,'basis':'b54663c: 42 PR errors at 3.47%, zero unmatched ports/nets/devices; full 605 property statements retained'})
+    save(evidence/'lvs_inputs.json',{'gds_sha256':identity,'cdl_sha256':sha(work/'my_soc_top.cdl'),'configured_deck_sha256':sha(deck),'native_property_comparisons_preserved':True,'native_property_statements':native_properties})
     run(['calibre','-lvs','-hier','-turbo','8',deck],lvsdir,evidence/'lvs.log',save)
     lvs=(lvsdir/'lvs.report').read_text(errors='replace');shutil.copyfile(str(lvsdir/'lvs.report'),str(evidence/'lvs.report'))
     if (lvsdir/'erc.summary').exists():shutil.copyfile(str(lvsdir/'erc.summary'),str(evidence/'erc.summary'))
@@ -206,17 +211,17 @@ exit(0)
     erc=json.loads((evidence/'erc_review.json').read_text())
     report['stages']['lvs_erc']['erc_review']=erc
     errors=[]
-    if not after['parsed'] or after['remaining_nonzero']:errors.append('Final geometry DRC has unresolved/unparsed non-excluded rules')
+    if not after['clean']:errors.append('Final raw DRC is nonzero or incomplete; no rule exclusions allowed')
     if not correct:errors.append('LVS not CORRECT')
-    if not ant['parsed'] or ant['raw_results']!=0:errors.append('Final antenna not clean or report incomplete')
-    if not bond['parsed'] or bond['raw_results']!=0:errors.append('Wire Bond not clean or report incomplete')
-    if not erc['accepted_course_residuals']:errors.append('ERC has unidentified or non-course residual objects')
+    if not ant['clean']:errors.append('Final antenna not clean or report incomplete')
+    if not bond['clean']:errors.append('Wire Bond not clean or report incomplete')
+    if not erc['erc_clean'] or erc['errors']:errors.append('Final raw ERC is nonzero or incomplete; native PAD/substrate exceptions forbidden')
     report['blockers']+=errors
-    report['documented_exceptions']={'erc':erc,'drc_teaching_excluded':after['teaching_excluded']}
-    report['stages']['drc_postDummy']['status']='passed_with_teaching_exclusions' if after['parsed'] and not after['remaining_nonzero'] else 'failed'
-    report['stages']['lvs_erc']['status']='passed_with_reviewed_erc_residuals' if correct and erc['accepted_course_residuals'] else 'failed'
+    report['acceptance_policy']='raw_zero_no_exclusions_20261210'
+    report['stages']['drc_postDummy']['status']='passed' if after['clean'] else 'failed'
+    report['stages']['lvs_erc']['status']='passed' if correct and erc['erc_clean'] and not erc['errors'] else 'failed'
     for name,summary in [('antenna',ant),('wire_bond',bond)]:
-        report['stages'][name]['status']='passed' if summary['parsed'] and summary['raw_results']==0 else 'failed'
+        report['stages'][name]['status']='passed' if summary['clean'] else 'failed'
     report['layout_signoff_pass']=not errors
-    report['status']='failed_checks' if errors else 'course_checks_passed_with_documented_exceptions'
+    report['status']='failed_checks' if errors else 'raw_zero_checks_passed'
     return 1 if errors else 0

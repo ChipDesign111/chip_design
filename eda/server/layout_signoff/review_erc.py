@@ -1,4 +1,4 @@
-"""Identify the course's native IO/outer-substrate ERC residuals by geometry.
+"""Locate native IO/outer-substrate ERC markers without waiving any residual.
 
 The native ERC report is never edited and ERC Clean is a separate field.
 Unknown rules, incomplete markers, or core-region markers require review.
@@ -8,10 +8,10 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import gdstk
 
 
 def review(summary, results, gds):
+    import gdstk
     text=summary.read_text(errors='replace')
     records=re.findall(r'(?im)^RULECHECK\s+(\S+)\s+\.+\s+TOTAL Result Count\s*=\s*(\d+)\s*\((\d+)\)',text)
     rows={n:(int(h),int(e)) for n,h,e in records}
@@ -23,7 +23,8 @@ def review(summary, results, gds):
              'floating.nxwell_float':{'PVSS1CDG'},'npvss49':{'PVSS1CDG'},
              'floating.psub_float':set()}
     nonzero={n:v for n,v in rows.items() if v[0]}
-    errors=['Unknown nonzero ERC rule: '+n for n in nonzero if n not in allowed]
+    errors=['Native ERC results must be zero'] if any(int(total.group(i)) for i in [1,2]) else []
+    errors+=['Unknown nonzero ERC rule: '+n for n in nonzero if n not in allowed]
     lines=results.read_text().splitlines();scale=int(lines[0].split()[-1]);polys={n:[] for n in nonzero};rule=None;i=1
     if lines[0].split()[0]!='my_soc_top_postDummy' or scale!=2000:
         raise ValueError('Unexpected ERC top or database units')
@@ -55,12 +56,12 @@ def review(summary, results, gds):
                 accepted=bool(set(hits)&allowed.get(name,set()))
                 reason='Entire representative marker inside measured native protection PAD master'
             if not accepted:errors.append('Marker outside documented native object: '+name)
-            markers.append({'rule':name,'bbox_um':box,'native_pad_hits':hits,'accepted_course_residual':accepted,'basis':reason})
+            markers.append({'rule':name,'bbox_um':box,'native_pad_hits':hits,'diagnostic_known_native_object':accepted,'basis':reason})
     return {'schema':1,'native_erc_checks':int(checks.group(1)),'native_erc_hierarchical':int(total.group(1)),'native_erc_expanded':int(total.group(2)),
-        'erc_clean':int(total.group(1))==0,'accepted_course_residuals':not errors,'errors':errors,
+        'erc_clean':int(total.group(1))==0 and int(total.group(2))==0,'errors':errors,
         'rule_counts':rows,'markers':markers,'native_report_sha256':hashlib.sha256(results.read_bytes()).hexdigest(),
         'reviewer_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        'scope':'Course handling of specifically identified native IO and isolated outer-substrate residuals; not a formal foundry waiver or ERC Clean assertion.'}
+        'scope':'Marker classification is diagnostic only. Every raw ERC residual blocks acceptance, including native PAD and outer substrate.'}
 
 
 if __name__=='__main__':
