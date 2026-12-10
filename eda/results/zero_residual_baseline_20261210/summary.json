@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-10",
+  "source_commit": "bc27634",
+  "physical_source_commit": "067017e",
+  "acceptance_policy": "raw_zero_no_exclusions_20261210",
+  "status": "failed_checks",
+  "original_inputs_unchanged": true,
+  "drc": {
+    "checks": 523,
+    "raw_results": 2426,
+    "raw_expanded_results": 14515,
+    "remaining_nonzero": {
+      "ESD.24g": 30,
+      "ESD.25g": 2384,
+      "LUP.3.3g_3.3V": 1,
+      "LUP.5.3g_3.3V": 9,
+      "MOM.R.2": 1,
+      "DRM.R.1": 1
+    },
+    "parsed": true,
+    "clean": false
+  },
+  "lvs": {
+    "correct": false,
+    "native_property_comparisons_preserved": true,
+    "pr_property_error_count": 42,
+    "pr_error_percentages": [
+      "3.47"
+    ]
+  },
+  "erc": {
+    "native_erc_checks": 12,
+    "native_erc_hierarchical": 7,
+    "native_erc_expanded": 977,
+    "erc_clean": false,
+    "rule_counts": {
+      "mnpg": [
+        4,
+        832
+      ],
+      "mppg": [
+        0,
+        0
+      ],
+      "mnpg_ldd": [
+        0,
+        0
+      ],
+      "mppg_ldd": [
+        0,
+        0
+      ],
+      "mnpg_hvs": [
+        0,
+        0
+      ],
+      "mppg_hvs": [
+        0,
+        0
+      ],
+      "floating": [
+        0,
+        0
+      ],
+      "floating.HVNW_float": [
+        0,
+        0
+      ],
+      "floating.nxwell_float": [
+        1,
+        72
+      ],
+      "floating.psub_float": [
+        1,
+        1
+      ],
+      "npvss49": [
+        1,
+        72
+      ],
+      "ppvdd49": [
+        0,
+        0
+      ]
+    }
+  },
+  "reference_final_gds_sha256": "dc8b179236981900e28eb873682f0869dabce86897d1624fb6a15a92f0ce4f71",
+  "strict_result_sha256": "db507c7fe852ceaadba0938b184ec1555d52a8a9fae5be37d8878826a7633324",
+  "strict_drc_summary_sha256": "ca6db71755ef311f92279fe41d1732c54699827fd1a150a678d83daf8fc05810",
+  "strict_lvs_report_sha256": "899e9971e649c447f1c6a80d282cf945308fdd89b738051c2f1ab66b1e7ea32c",
+  "note": "Failure is retained. Diagnostic marker classifications do not waive raw violations.",
+  "subsequent_acceptance_review": {
+    "acceptance_policy": "zero_real_violations_native_reminders_20261210",
+    "design_declared_mom_free": true,
+    "rule_sha256": "9e93c38e52383b37000676cf92aa8ee1c4922c567321a3c4c635e13322ac2417",
+    "reviewer_sha256": "12088f942b87de82a04f23d8f9900f8098bbc5e3a7857d2862822f6ba70bdec9",
+    "disposition": {
+      "native_reminders": {
+        "DRM.R.1": 1,
+        "MOM.R.2": 1
+      },
+      "blocking_violations": {
+        "ESD.24g": 30,
+        "ESD.25g": 2384,
+        "LUP.3.3g_3.3V": 1,
+        "LUP.5.3g_3.3V": 9
+      },
+      "passed": false,
+      "raw_counts_unchanged": true
+    }
+  },
+  "native_input_pad_diagnostic": {
+    "scope": "Unmodified vendor input PAD, native 1000 DBU/um; diagnostic only, not whole-chip acceptance",
+    "original_inputs_unchanged": true,
+    "all_raw_nonzero_rules": {
+      "PO.R.4": 31,
+      "PO.R.3": 1,
+      "M5.R.1": 1,
+      "M6.R.1": 1,
+      "ESD.24g": 30,
+      "ESD.25g": 2384,
+      "SR.R.1": 1,
+      "OD.R.3": 1,
+      "PO.R.5": 1,
+      "MOM.R.2": 1,
+      "DRM.R.1": 1
+    },
+    "standalone_cell_not_whole_chip_acceptance": true
+  }
+}

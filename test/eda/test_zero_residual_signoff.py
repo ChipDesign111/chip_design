@@ -59,4 +59,25 @@ class ZeroResidual(unittest.TestCase):
             p.write_text('Number of Unplaced Instances = 0\nset pchkIoOverlapList [list {i_pad_N_vdd_1}]\n')
             with self.assertRaises(ValueError):checks.placement(p)
 
+    def test_reminders_do_not_change_raw_counts(self):
+        r=self.parse([('DRM.R.1',1,1),('MOM.R.2',1,1)],2)
+        d=backend.drc_disposition(r,['DRM.R.1','MOM.R.2'])
+        self.assertTrue(d['passed']);self.assertEqual(r['raw_results'],2)
+        self.assertFalse(r['clean']);self.assertEqual(len(d['native_reminders']),2)
+
+    def test_reminders_cannot_hide_real_esd_violation(self):
+        r=self.parse([('DRM.R.1',1,1),('ESD.25g',1,6)],2,7)
+        d=backend.drc_disposition(r,['DRM.R.1'])
+        self.assertFalse(d['passed']);self.assertIn('ESD.25g',d['blocking_violations'])
+
+    def test_reminder_implementation_must_match(self):
+        source='DRM.R.1 { @ reminder\n COPY CHIPx\n}\nMOM.R.2 { @ no MOM\n MERGE (CHIP NOT INTERACT MOMDMY_ALL)\n}'
+        self.assertEqual(backend.native_notice_rules(source),['DRM.R.1'])
+        self.assertEqual(backend.native_notice_rules(source,True),['DRM.R.1','MOM.R.2'])
+        self.assertEqual(backend.native_notice_rules(source.replace('COPY CHIPx','COPY OTHER')),[])
+
+    def test_extra_reminder_markers_block(self):
+        r=self.parse([('DRM.R.1',2,2)],2)
+        self.assertFalse(backend.drc_disposition(r,['DRM.R.1'])['passed'])
+
 if __name__=='__main__':unittest.main()

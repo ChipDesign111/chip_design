@@ -1,8 +1,8 @@
 # 从本地部署到完整 EDA 结果
 
-**当前验收已于2026-12-10升级为[零残项](docs/零残项签核计划.md)。不再接受Lab/参考流程的DRC/ERC及IO连接例外，旧版结果按新标准未通过；目前正在修复，尚无零残项交付。** 以下历史数值保留追溯，不作为新标准通过声明。
+**当前验收已于2026-12-10升级为[零真实违规](docs/零残项签核计划.md)：原生无条件提醒单列，其余DRC/ERC及IO连接违规均不豁免。** [严格基线复验](results/zero_residual_baseline_20261210/README.md)仍未通过，尚无满足新标准的交付。以下历史数值仅供追溯。
 
-当前活动结果：[main5188d78四角完整验证](results/main_5188d78_pvt_20261130/README.md)，实测源码`067017e`。全新综合/34步、TT/SS125/FF0/FF−40后仿、同DB逐角SRAM STA及Lab5通过；每角26组SDF与1组对照，全程动态时序事件与负IOPATH截零均0。最差Setup/Hold **0.194/0.069ns**，Density **83.666%**，完整SoC **2706拍**不变。
+最近历史四角结果：[main5188d78完整验证](results/main_5188d78_pvt_20261130/README.md)，实测源码`067017e`。该版曾按当时标准完成综合/34步、四角后仿、同DB逐角SRAM STA及Lab5；每角26组SDF与1组对照，动态时序事件与负IOPATH截零均0。最差Setup/Hold **0.194/0.069ns**，Density **83.666%**，完整SoC **2706拍**。其DRC/ERC例外现不再放行，恢复原LVS容差也未通过。
 
 LVS正确，Wire Bond64项、天线62项均0违规。DRC/ERC参考流程残项、同typical RC表和原生warning范围见该次验证摘要；不称完整foundry签核。旧[main266bca3整合结果](results/main_266bca3_integration_20261113/README.md)仅绑定历史输入。正式部署和[版图完成与签核指南](docs/版图完成与签核操作指南.md)继续沿用。
 

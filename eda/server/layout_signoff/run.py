@@ -38,7 +38,7 @@ def bundle(root, report):
     text += '\n'.join('- %s：%s' % (s, r['status']) for s, r in report['stages'].items())
     text += '\n\n' + '\n'.join('- ' + x for x in report['blockers'])
     text += '\n\nCDL转换与输入核验不代表DRC/LVS通过。大型/授权资料留在服务器。\n'
-    text+='\n验收要求：最终原始DRC/ERC均0，不接受参考流程或原生PAD残项；旧版带例外通过状态无效。\n'
+    text+='\n验收要求：真实DRC违规0、原生无条件提醒单列；原始计数保留，ERC必须0，不接受参考流程或原生PAD违规残项。\n'
     (root/'README_layout_signoff.md').write_text(text, encoding='utf-8')
     import html
     (root/'README_layout_signoff.html').write_text('<meta charset="utf-8"><pre>'+html.escape(text)+'</pre>', encoding='utf-8')
@@ -59,7 +59,7 @@ def execute(root, physical):
     deploy = root/'deploy'
     config = json.loads((deploy/'server/config/layout_signoff.json').read_text())
     report = {'schema': 2, 'status': 'running', 'layout_signoff_pass': False,
-              'acceptance_policy': 'raw_zero_no_exclusions_20261210',
+              'acceptance_policy': 'zero_real_violations_native_reminders_20261210',
               'started_utc': datetime.now(timezone.utc).isoformat(),
               'physical_upload': str(physical), 'script_source': json.loads((deploy/'source.json').read_text())['git_commit'],
               'stages': {s: {'status': 'not_run'} for s in config['stages']}, 'blockers': []}

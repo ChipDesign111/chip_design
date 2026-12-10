@@ -20,7 +20,7 @@
 
 ## 验证状态
 
-- **2026-12-10起采用[零残项版图验收](eda/docs/零残项签核计划.md)：不接受Lab/参考流程报错豁免。下述历史版含DRC/ERC残项，未达到新标准，修复中。**
+- **2026-12-10起采用[零真实违规版图验收](eda/docs/零残项签核计划.md)：原生无条件提醒单列，其余Lab/参考流程报错不豁免。[严格复验](eda/results/zero_residual_baseline_20261210/README.md)仍有2424项DRC阻断项、7项ERC及42项LVS属性错误，未达到新标准。**
 
 - RTL功能、整数参考和完整SoC检查见[前仿汇总](report/presim_summary.md)。
 - 物理实现记录中，输入源码`067017e`的四角结果见[版本报告](eda/results/main_5188d78_pvt_20261130/README.md)：34步实现、TT/SS125/FF0/FF−40后仿、同数据库SRAM STA及版图检查。最差Setup/Hold为0.194/0.069 ns，密度83.666%，对应SoC自检2706拍。

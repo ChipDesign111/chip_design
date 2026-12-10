@@ -65,6 +65,32 @@ def drc_summary(path):
             'parsed':parsed,'clean':parsed and not remaining and int(results.group(1))==0}
 
 
+def native_notice_rules(source,mom_free_design=False):
+    """Recognize only the two user-approved native reminder implementations."""
+    expected={'DRM.R.1':'COPY CHIPx'}
+    if mom_free_design:expected['MOM.R.2']='MERGE (CHIP NOT INTERACT MOMDMY_ALL)'
+    found=[]
+    for name,operation in expected.items():
+        match=re.search(r'(?m)^\s*'+re.escape(name)+r'\s*\{([^}]+)\}',source)
+        if not match:continue
+        body=re.sub(r'//[^\n]*','',match.group(1))
+        body=' '.join(x.strip() for x in body.splitlines() if x.strip() and not x.strip().startswith('@'))
+        if body==operation:found.append(name)
+    return found
+
+
+def drc_disposition(summary,permitted_notices=()):
+    """Keep raw counts intact; every other rule remains a blocking violation."""
+    notices={};violations=dict(summary['remaining_nonzero'])
+    for name in permitted_notices:
+        if name not in ('DRM.R.1','MOM.R.2'):raise ValueError('Unsupported reminder rule: '+name)
+        if summary['rule_results'].get(name)==1 and summary['expanded_rule_results'].get(name)==1:
+            notices[name]=violations.pop(name)
+    return {'native_reminders':notices,'blocking_violations':violations,
+            'passed':bool(summary['parsed'] and not violations),
+            'raw_counts_unchanged':True}
+
+
 def execute(root,physical,config,report,save,sha):
     work=root/'layout_signoff';evidence=work/'evidence';soc=root/'soc-stu';layout=soc/'layout'
     if not layout.is_dir():
@@ -164,6 +190,10 @@ exit(0)
          '-attachTechFileOfLib','tsmc18_project','-layerMap',process/'tsmc18/tsmc18.layermap','-dbuPerUU','2000',
          '-reportPrecisionLoss','-logFile',evidence/'strmin_final.log'],workspace,evidence/'strmin_final_stdout.log',save)
     after=drc('drc_postDummy',rules/'calibre.drc',final,'my_soc_top_postDummy',True)
+    permitted=native_notice_rules((rules/'calibre.drc').read_text(errors='replace'),
+                                  config.get('design_contains_mom_capacitors') is False)
+    disposition=drc_disposition(after,permitted)
+    report['stages']['drc_postDummy']['disposition']=disposition
     lvsdir=workspace/'lvs_postDummy';lvsdir.mkdir()
     text=precision((rules/'calibre.lvs').read_text(errors='replace'))
     for key,value in [('LAYOUT PATH','"'+str(final)+'"'),('LAYOUT PRIMARY','"my_soc_top_postDummy"'),
@@ -211,17 +241,18 @@ exit(0)
     erc=json.loads((evidence/'erc_review.json').read_text())
     report['stages']['lvs_erc']['erc_review']=erc
     errors=[]
-    if not after['clean']:errors.append('Final raw DRC is nonzero or incomplete; no rule exclusions allowed')
+    if not disposition['passed']:errors.append('Final DRC has real violations or incomplete reports; native reminders are separate')
     if not correct:errors.append('LVS not CORRECT')
     if not ant['clean']:errors.append('Final antenna not clean or report incomplete')
     if not bond['clean']:errors.append('Wire Bond not clean or report incomplete')
     if not erc['erc_clean'] or erc['errors']:errors.append('Final raw ERC is nonzero or incomplete; native PAD/substrate exceptions forbidden')
     report['blockers']+=errors
-    report['acceptance_policy']='raw_zero_no_exclusions_20261210'
-    report['stages']['drc_postDummy']['status']='passed' if after['clean'] else 'failed'
+    report['acceptance_policy']='zero_real_violations_native_reminders_20261210'
+    report['native_reminders']=disposition['native_reminders']
+    report['stages']['drc_postDummy']['status']='passed' if disposition['passed'] else 'failed'
     report['stages']['lvs_erc']['status']='passed' if correct and erc['erc_clean'] and not erc['errors'] else 'failed'
     for name,summary in [('antenna',ant),('wire_bond',bond)]:
         report['stages'][name]['status']='passed' if summary['clean'] else 'failed'
     report['layout_signoff_pass']=not errors
-    report['status']='failed_checks' if errors else 'raw_zero_checks_passed'
+    report['status']='failed_checks' if errors else 'zero_real_violation_checks_passed'
     return 1 if errors else 0
